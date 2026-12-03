@@ -13,7 +13,7 @@ object OdysseyAssets : RegistryTagManager {
 
     // Built by OdysseyResourcePack/build_pack.py (reproducible zip). Served from the v1.1-26.3 tag so
     // the file can never change under this hash. Swap in a Dropbox link here if preferred; the hash stays.
-    private const val ODYSSEY_RESOURCE_PACK_HASH = "fd0ffaa7284546d000493799b2e26a1f6641ce00"
+    private const val ODYSSEY_RESOURCE_PACK_HASH = "cd4f1e9c5702c8db41136072996f80311d567ec7"
     private const val ODYSSEY_RESOURCE_PACK_LINK = "https://raw.githubusercontent.com/ShadowAlzazel/OdysseyResourcePack/v1.1-26.3/odyssey-resource-pack-v26.3.zip"
 
     // For the Vailcraft Server
