@@ -11,8 +11,10 @@ import java.net.URI
 
 object OdysseyAssets : RegistryTagManager {
 
-    private const val ODYSSEY_RESOURCE_PACK_HASH = "2290800b0500cc838076250af09698c9361cc9a6"
-    private const val ODYSSEY_RESOURCE_PACK_LINK = "https://www.dropbox.com/scl/fi/aiclr8b58ew5bzeb36w76/odyssey-resource-pack-v26.2.zip?rlkey=5fe7yn32f49nwuyowhs8k263n&st=zehi4f01&dl=1"
+    // Built by OdysseyResourcePack/build_pack.py (reproducible zip). Served from the v1.1-26.3 tag so
+    // the file can never change under this hash. Swap in a Dropbox link here if preferred; the hash stays.
+    private const val ODYSSEY_RESOURCE_PACK_HASH = "fd0ffaa7284546d000493799b2e26a1f6641ce00"
+    private const val ODYSSEY_RESOURCE_PACK_LINK = "https://raw.githubusercontent.com/ShadowAlzazel/OdysseyResourcePack/v1.1-26.3/odyssey-resource-pack-v26.3.zip"
 
     // For the Vailcraft Server
     private const val VAILCRAFT_RESOURCE_PACK_HASH = "2368f44985eb5c93eb8a33a7fdaebbee9d27c448"

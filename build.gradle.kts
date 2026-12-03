@@ -5,7 +5,7 @@
  */
 
 group = "me.shadowalzazel"
-version = "1.1-ALPHA (26.2)"
+version = "1.1-ALPHA (26.3)"
 description = "A server side expansion pack for a new minecraft adventure!"
 
 plugins {
@@ -13,7 +13,7 @@ plugins {
     `maven-publish`
     kotlin("jvm") version "2.3.0"
     id("com.gradleup.shadow") version "9.2.2"
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.21" // Check for new versions at https://plugins.gradle.org/plugin/io.papermc.paperweight.userdev
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.24" // Check for new versions at https://plugins.gradle.org/plugin/io.papermc.paperweight.userdev
 }
 
 java {
@@ -25,18 +25,20 @@ kotlin {
 }
 
 repositories {
-    mavenCentral()
     maven {
         name = "papermc"
         url = uri("https://repo.papermc.io/repository/maven-public/")
     }
+    mavenCentral()
 }
 
+val paperBuild = "26.3.build.273-stable" // pin an exact build for reproducible releases
+val pluginApiVersion = "26.3"
+
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.2.build.+")
+    compileOnly("io.papermc.paper:paper-api:$paperBuild")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
-    // Use a specific version instead of .build.+
-    paperweight.paperDevBundle("26.2.build.+")
+    paperweight.paperDevBundle(paperBuild)
 }
 
 paperweight {
@@ -72,7 +74,7 @@ tasks {
             "name" to project.name,
             "version" to project.version,
             "description" to project.description,
-            "apiVersion" to "26.1.2"
+            "apiVersion" to pluginApiVersion
         )
         inputs.properties(props)
         filesMatching("plugin.yml") {
