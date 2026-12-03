@@ -146,7 +146,8 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                     .type(animationType)
                     .duration(animationDuration) // In Ticks
                     .build()
-                this.setData(DataComponentTypes.SWING_ANIMATION, swingAnimation)
+                // 26.3 split swing_animation into attack_animation + interact_animation
+                this.setData(DataComponentTypes.ATTACK_ANIMATION, swingAnimation)
             }
 
             // Interaction and Attack Ranges
