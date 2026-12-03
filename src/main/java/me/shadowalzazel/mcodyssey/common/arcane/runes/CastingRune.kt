@@ -337,11 +337,11 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         override val defersCompletion = true
 
         override fun build(builder: CastingBuilder) {
-            builder.damage = 3.0
-            builder.range = 24.0
-            builder.spread = 0.6      // orb radius
+            builder.damage = 4.0
+            builder.range = 32.0
+            builder.spread = 2.0     // orb radius
             builder.speed = 0.4
-            builder.gravity = false
+            builder.gravity = true
         }
 
         override fun manifest(source: ArcaneSource, context: CastingContext, builder: CastingBuilder, onComplete: () -> Unit) {
@@ -349,6 +349,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
                 .runTaskTimer(Odyssey.instance, 0, 1)
         }
     }
+
 
     // -----------------------------------------------------------------------------------
     //  BOLT — a fast particle dart. Tight trail; the Gravity rune makes it arc.
@@ -362,8 +363,8 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
             builder.damage = 4.0
             builder.range = 32.0
             builder.spread = 0.25     // dart radius
-            builder.speed = 1.1
-            builder.gravity = false   // enabled by the Gravity rune
+            builder.speed = 2.0
+            builder.gravity = true
         }
 
         override fun manifest(source: ArcaneSource, context: CastingContext, builder: CastingBuilder, onComplete: () -> Unit) {

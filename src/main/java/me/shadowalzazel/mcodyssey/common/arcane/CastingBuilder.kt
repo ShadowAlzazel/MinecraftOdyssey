@@ -25,7 +25,7 @@ data class CastingBuilder(
     var aimAssist: Double = 0.0,                    // Convergence-> accuracy / snap
     var delayInTicks: Long = 0L,                    // Delay
     // --- Toggles ---
-    var gravity: Boolean = false,                   // Gravity    -> projectiles fall
+    var gravity: Boolean = true,                   // Gravity    -> projectiles fall
     var invert: Boolean = false,                    // Invert     -> flip a rune's shape (e.g. cone apex)
     // --- Runes waiting to be folded in ---
     val storedRunes: MutableList<ArcaneRune> = mutableListOf()
@@ -42,10 +42,13 @@ data class CastingBuilder(
      */
     fun applyModifier(rune: ModifierRune) {
         when (rune) {
-            is ModifierRune.Amplify     -> damage       += rune.value
-            is ModifierRune.Range       -> range        += rune.value
-            is ModifierRune.Spread      -> spread       += rune.value
-            is ModifierRune.Speed       -> speed        += rune.value
+            // Percentage Modifiers
+            is ModifierRune.Amplify     -> damage       *= rune.value
+            is ModifierRune.Range       -> range        *= rune.value
+            is ModifierRune.Spread      -> spread       *= rune.value
+            is ModifierRune.Speed       -> speed        *= rune.value
+
+            // Flat Modifiers
             is ModifierRune.Convergence -> aimAssist    += rune.value
             is ModifierRune.Delay       -> delayInTicks += (rune.value * 20).toLong()
             is ModifierRune.Gravity     -> gravity = true

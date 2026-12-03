@@ -54,7 +54,7 @@ sealed class ArcaneRune : RuneDataManager {
             "teleport" -> AugmentRune.Teleport
             "heal" -> AugmentRune.Heal(value ?: 4.0)
             // Modifier (generic, signed — now respect the stored value)
-            "amplify" -> ModifierRune.Amplify(value ?: 4.0)
+            "amplify" -> ModifierRune.Amplify(value ?: 1.0)
             "spread", "wide" -> ModifierRune.Spread(value ?: 1.0)
             "speed" -> ModifierRune.Speed(value ?: 0.5)
             "delay" -> ModifierRune.Delay(value ?: 2.0)
@@ -69,8 +69,9 @@ sealed class ArcaneRune : RuneDataManager {
         fun fromRawItem(item: ItemStack): ArcaneRune? = when (item.getItemNameId()) {
             // Casting
             "alexandrite" -> CastingRune.Beam()
-            "snowball" -> CastingRune.Zone()
+            "snowball" -> CastingRune.Ball()
             "arrow" -> CastingRune.Bolt()
+            "prismarine_shard" -> CastingRune.Zone()
             "iron_nugget" -> CastingRune.Point()
             "glass_bottle" -> CastingRune.Disperse()
             "obsidian" -> CastingRune.Wall()
