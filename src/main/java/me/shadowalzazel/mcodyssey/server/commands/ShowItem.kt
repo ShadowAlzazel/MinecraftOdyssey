@@ -24,19 +24,16 @@ class ShowItem : CommandExecutor {
             return true
         }
 
-        // Get display name (custom name if set, otherwise the item's default translated name)
         val displayName = if (item.hasItemMeta() && item.itemMeta.hasDisplayName()) {
             item.itemMeta.displayName()!!
         } else {
             item.effectiveName()
         }
 
-        // Build the hoverable component
         val itemComponent = displayName
             .decoration(TextDecoration.ITALIC, false)
             .hoverEvent(item.asHoverEvent())
 
-        // Build the full chat message: "<PlayerName> shows off [Item Name]"
         val message = Component.text()
             .append(Component.text(sender.name, NamedTextColor.YELLOW))
             .append(Component.text(" shows off ", NamedTextColor.GRAY))

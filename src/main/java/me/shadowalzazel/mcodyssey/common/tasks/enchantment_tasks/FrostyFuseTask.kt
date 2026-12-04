@@ -9,7 +9,6 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.scheduler.BukkitRunnable
 
-// FROSTY_FUSE task
 class FrostyFuseTask(
     private val victim: LivingEntity,
     private val modifier: Int,
@@ -17,7 +16,7 @@ class FrostyFuseTask(
 {
     private var counter = 0
 
-    override fun run() {    // Run every 5 ticks
+    override fun run() {
         victim.also { victim ->
             if (victim.isDead) { this.cancel() }
             if (EffectTags.FROSTY_FUSED !in victim.scoreboardTags) { this.cancel() }
@@ -33,7 +32,6 @@ class FrostyFuseTask(
             }
             if (counter > fuseCount) {
                 victim.scoreboardTags.remove(EffectTags.FROSTY_FUSED)
-                // Explosion Particles
                 with(victim.world) {
                     val freezingBlock = org.bukkit.Material.BLUE_ICE.createBlockData()
                     val freezingDust = org.bukkit.Material.LAPIS_BLOCK.createBlockData()
@@ -44,23 +42,11 @@ class FrostyFuseTask(
                     spawnParticle(Particle.ITEM_SNOWBALL, explosionLocation, 45, 0.5, 1.0, 0.5)
                     playSound(victim.location, Sound.ENTITY_DRAGON_FIREBALL_EXPLODE, 4.2F, 0.5F)
                 }
-                // Damage
                 victim.location.getNearbyLivingEntities(3.0).forEach {
                     it.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, ((20 * modifier) + 3), 0))
                     it.damage(modifier * 2.5)
                     it.freezeTicks = 15 + (20 * modifier)
                 }
-
-                // Create ice pillar?
-                /*
-                if (victim.eyeLocation.block.type in listOf(Material.AIR, Material.WATER)) {
-                    victim.eyeLocation.block.type = Material.PACKED_ICE
-                }
-                if (victim.eyeLocation.clone().subtract(0.0, 1.0, 0.0).block.type in listOf(Material.AIR, Material.WATER)) {
-                    victim.eyeLocation.clone().subtract(0.0, 1.0, 0.0).block.type = Material.PACKED_ICE
-                }
-
-                 */
 
                 this.cancel()
             }

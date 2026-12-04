@@ -17,7 +17,6 @@ class EquipToMob : CommandExecutor {
         val item = sender.inventory.itemInMainHand
         entity.equipment?.setItemInMainHand(item) ?: return false
 
-        // Caster
         MobSpellCastManager.registerCaster(
             entity = entity,
             spell = MobSpellCastManager.MobSpell.SPELL_SCROLL,

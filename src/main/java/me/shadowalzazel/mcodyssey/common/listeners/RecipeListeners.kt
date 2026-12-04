@@ -15,10 +15,6 @@ import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerRecipeDiscoverEvent
 import org.bukkit.inventory.ItemStack
 
-/**
- * Pure plumbing. All unlock logic lives in OdysseyUnlocks.
- * Delete any handler you don't want — the engine doesn't care which triggers exist.
- */
 object RecipeListeners : Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -44,16 +40,9 @@ object RecipeListeners : Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun onPickup(event: EntityPickupItemEvent) {
         val player = event.entity as? Player ?: return
-        if (!RecipeUnlocks.hasRulesFor(UnlockTrigger.PICKUP)) return  // before unlockId()
+        if (!RecipeUnlocks.hasRulesFor(UnlockTrigger.PICKUP)) return
         RecipeUnlocks.onItem(player, event.item.itemStack, UnlockTrigger.PICKUP)
     }
-
-    /*
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun onPlace(event: BlockPlaceEvent) {
-        RecipeUnlocks.onItem(event.player, event.itemInHand, UnlockTrigger.MANUAL)
-    }
-     */
 
     @EventHandler
     fun onJoin(event: PlayerJoinEvent) {

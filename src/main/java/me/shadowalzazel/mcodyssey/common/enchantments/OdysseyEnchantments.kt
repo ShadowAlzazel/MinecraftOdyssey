@@ -10,7 +10,6 @@ object OdysseyEnchantments : EnchantmentManager, RegistryTagManager {
     private val enchantmentRegistry = getPaperRegistry(RegistryKey.ENCHANTMENT)
     private val getRegisteredEnchant: (String) -> (Enchantment) = { enchantmentRegistry.get(createOdysseyKey(it))!!}
 
-    // Armor
     val ANALYSIS: Enchantment = getRegisteredEnchant("analysis")
     val ANTIBONK: Enchantment = getRegisteredEnchant("antibonk")
     val BEASTLY: Enchantment = getRegisteredEnchant("beastly")
@@ -40,7 +39,6 @@ object OdysseyEnchantments : EnchantmentManager, RegistryTagManager {
     val VEILED_IN_SHADOW: Enchantment = getRegisteredEnchant("veiled_in_shadow")
     val VIGOR: Enchantment = getRegisteredEnchant("vigor")
 
-    // Melee
     val AGILE: Enchantment = getRegisteredEnchant("agile")
     val ARCANE_CELL: Enchantment = getRegisteredEnchant("arcane_cell")
     val ASPHYXIATE: Enchantment = getRegisteredEnchant("asphyxiate")
@@ -75,7 +73,6 @@ object OdysseyEnchantments : EnchantmentManager, RegistryTagManager {
     val VOID_STRIKE: Enchantment = getRegisteredEnchant("void_strike")
     val WHIRLWIND: Enchantment = getRegisteredEnchant("whirlwind")
 
-    // Ranged
     val ALCHEMY_ARTILLERY: Enchantment = getRegisteredEnchant("alchemy_artillery")
     val BALLISTICS: Enchantment = getRegisteredEnchant("ballistics")
     val BOLA_SHOT: Enchantment = getRegisteredEnchant("bola_shot")
@@ -101,15 +98,12 @@ object OdysseyEnchantments : EnchantmentManager, RegistryTagManager {
     val TEMPORAL: Enchantment = getRegisteredEnchant("temporal")
     val VULNEROCITY: Enchantment = getRegisteredEnchant("vulnerocity")
 
-    // Misc
     val CHITIN: Enchantment = getRegisteredEnchant("chitin")
     val SHADE_AID: Enchantment = getRegisteredEnchant("shade_aid")
     val O_SHINY: Enchantment = getRegisteredEnchant("o_shiny")
-    // Curses
     val ENCUMBERING_CURSE: Enchantment = getRegisteredEnchant("encumbering_curse")
     val PARASITIC_CURSE: Enchantment = getRegisteredEnchant("parasitic_curse")
 
-    // Other
     val BOMB_OB: Enchantment = getRegisteredEnchant("bomb_ob")
     val HOOK_SHOT: Enchantment = getRegisteredEnchant("hook_shot")
     val LENGTHY_LINE: Enchantment = getRegisteredEnchant("lengthy_line")
@@ -120,10 +114,6 @@ object OdysseyEnchantments : EnchantmentManager, RegistryTagManager {
     val MIRROR_FORCE: Enchantment = getRegisteredEnchant("mirror_force")
     val VOID_JUMP: Enchantment = getRegisteredEnchant("antibonk")
 
-    /*-----------------------------------------------------------------------------------------------*/
-    //getTagFromRegistry(RegistryKey.ENCHANTMENT, "curse") -> returns enchants in datapack with curse
-
-
     val inTableMelee = getCollectionFromKey(RegistryKey.ENCHANTMENT, "in_table/melee", "odyssey")
     val nonTableMelee = getCollectionFromKey(RegistryKey.ENCHANTMENT, "non_table/melee", "odyssey")
 
@@ -133,7 +123,7 @@ object OdysseyEnchantments : EnchantmentManager, RegistryTagManager {
 
     val meleeSet = inTableMelee + nonTableMelee
 
-    val EXOTIC_LIST = setOf(SINGULARITY_SHOT, GRAVITY_WELL, SCULK_SENSITIVE, STYX_ROSE) // To exclude from enchantment table
+    val EXOTIC_LIST = setOf(SINGULARITY_SHOT, GRAVITY_WELL, SCULK_SENSITIVE, STYX_ROSE)
 
 
 

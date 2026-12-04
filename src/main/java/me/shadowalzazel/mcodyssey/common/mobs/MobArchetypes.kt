@@ -14,21 +14,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.entity.*
 import java.util.Random
 
-
-// ──────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────── ARCHETYPE CATALOGUE ──────────────────────────────
-// ──────────────────────────────────────────────────────────────────────────────
-
-/**
- * Every reusable mob type lives here. Want a Vanguard in a new dungeon, a boss arena, or an
- * admin command? `MobArchetypes.VANGUARD.applyTo(mob, factory)`. Nothing about the shadow
- * chambers is baked in.
- */
 object MobArchetypes {
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // Bosses
-
     val BOSS_HOG_RIDER = MobArchetype(
         id = "hog_rider",
         predicate = { mob -> mob.scoreboardTags.contains("odyssey.hog_rider") && mob is PiglinBrute},
@@ -36,9 +22,6 @@ object MobArchetypes {
             BossManager.summon(Odyssey.instance, "hog_rider", mob.location)
         }
     )
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // Regular Mobs
 
     val TRIAL_ELITE_SHINY = MobArchetype(
         id = "trial_elite_shiny",
@@ -50,7 +33,6 @@ object MobArchetypes {
         decorate = { mob -> createShinyMob(mob, EquipmentPresets.shadowElite(), true) },
     )
 
-    /** The "menacing" oversized mob. Same numbers in shadow chambers and sunken library. */
     val GIANT = MobArchetype(
         id = "giant",
         predicate = hasTag(EntityTags.GIANT),
@@ -62,7 +44,6 @@ object MobArchetypes {
         },
     )
 
-    /** Sunken library only wants giant *spiders*. */
     val GIANT_SPIDER = GIANT.onlyIf(isA<Spider>()).copy(id = "giant_spider")
 
     val VANGUARD = MobArchetype(
@@ -79,7 +60,7 @@ object MobArchetypes {
             mob.equipment?.also {
                 it.setItemInOffHand(ItemStack(Material.SHIELD))
                 it.setItemInMainHand(weapon)
-                it.itemInMainHandDropChance = 0.03F // TODO: scale with difficulty
+                it.itemInMainHandDropChance = 0.03F
             }
             createArmoredMob(mob, EquipmentPresets.vanguard(), enchantWeapon = true, replaceOldWeapon = false)
         },
@@ -150,7 +131,7 @@ object MobArchetypes {
 
     val TERMINAL_GRID_BASIC = MobArchetype(
         id = "terminal_grid_basic",
-        predicate = { true }, // used as a fallback, so it matches whatever is left
+        predicate = { true },
         stats = statProfile {
             attack(1.0, AttributeTags.MOB_ATTACK_DAMAGE)
             health(10.0, AttributeTags.MOB_HEALTH)
@@ -160,12 +141,6 @@ object MobArchetypes {
         },
     )
 
-    /**
-     * NOTE: the original checked `mob is Skeleton`, which does *not* match WitherSkeleton,
-     * Stray or Bogged (they're siblings under AbstractSkeleton). The comment said
-     * "Guard Skeletons and Wither Skeletons", so the code and comment disagreed.
-     * Preserving the original behaviour — swap to `isA<AbstractSkeleton>()` if the comment was right.
-     */
     val HYPERCUBIC_GUARD = MobArchetype(
         id = "hypercubic_guard",
         predicate = isA<Skeleton>(),
@@ -200,11 +175,9 @@ object MobArchetypes {
         },
         decorate = { mob ->
             createArmoredMob(mob, EquipmentPresets.gildedMarauder(), enchantWeapon = true, replaceOldWeapon = true)
-            //mob.type
         },
     )
 
-    /** Creaking stats differ per structure, so this is a factory rather than a constant. */
     fun creaking(health: Double, attack: Double, speed: Double? = null) = MobArchetype(
         id = "creaking",
         predicate = isA<Creaking>(),
@@ -215,16 +188,10 @@ object MobArchetypes {
         },
     )
 
-
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // Weapon builder helpers
-
     internal fun MobFactory.buildVanguardWeapon(): ItemStack {
         val type = listOf(ToolType.POLEAXE, ToolType.HALBERD).random()
         val weapon = createToolStack(ToolMaterial.IRON, type)
 
-        // Borrow a random enchant roll from a golden sword, then keep only what fits the polearm.
         val rolled = ItemStack(Material.GOLDEN_SWORD).enchantWithLevels(30, false, Random()).enchantments
 
         return weapon.apply {
@@ -257,7 +224,6 @@ object MobArchetypes {
         }
     }
 
-    // TODO: slots + enchants still unresolved from the original — left as a bare weapon until that's decided.
     internal fun MobFactory.buildPreacherWeapon(): ItemStack {
         return createToolStack(ToolMaterial.NETHERITE, ToolType.CLAYMORE)
     }

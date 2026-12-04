@@ -8,7 +8,7 @@ import org.bukkit.NamespacedKey
 import org.bukkit.inventory.*
 
 @Suppress("UnstableApiUsage")
-class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH ARE AVAILABLE TO BE MODIFIED
+class UtilitySmithing : ChoiceManager {
 
     fun getRecipes(): List<Recipe> {
         return listOf(
@@ -23,8 +23,6 @@ class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH
         )
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // TODO: Test method to write runes and create a spell_scroll
     private fun runeInscribing(): SmithingTransformRecipe {
         val result = Item.SPELL_SCROLL.newItemStack()
         val template = Item.SPELL_SCROLL.toRecipeChoice()
@@ -37,7 +35,6 @@ class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH
         )
     }
 
-    // Book/Tome + Book/Tome
     private fun bookCombining(): SmithingTransformRecipe {
         val result = ItemStack(Material.ENCHANTED_BOOK)
         val template = RecipeChoice.MaterialChoice(Material.ENCHANTED_BOOK)
@@ -50,7 +47,6 @@ class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH
         )
     }
 
-    // Book/Tome + Item
     private fun bookSmithing(): SmithingTransformRecipe {
         val result = ItemStack(Material.ENCHANTED_BOOK)
         val template = RecipeChoice.MaterialChoice(Material.ENCHANTED_BOOK)
@@ -69,19 +65,15 @@ class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH
                 ItemType.NETHERITE_CHESTPLATE, ItemType.DIAMOND_CHESTPLATE, ItemType.IRON_CHESTPLATE, ItemType.GOLDEN_CHESTPLATE, ItemType.CHAINMAIL_CHESTPLATE, ItemType.LEATHER_CHESTPLATE,
                 ItemType.NETHERITE_HELMET, ItemType.DIAMOND_HELMET, ItemType.IRON_HELMET, ItemType.GOLDEN_HELMET, ItemType.CHAINMAIL_HELMET, ItemType.LEATHER_HELMET,
                 ItemType.NETHERITE_SPEAR, ItemType.DIAMOND_SPEAR, ItemType.IRON_SPEAR, ItemType.GOLDEN_SPEAR, ItemType.STONE_SPEAR, ItemType.WOODEN_SPEAR,
-                // Copper
                 ItemType.COPPER_SWORD, ItemType.COPPER_SPEAR, ItemType.COPPER_SHOVEL, ItemType.COPPER_PICKAXE, ItemType.COPPER_AXE, ItemType.COPPER_HOE,
                 ItemType.COPPER_HELMET, ItemType.COPPER_CHESTPLATE, ItemType.COPPER_LEGGINGS, ItemType.COPPER_BOOTS,
 
-                // Special
                 ItemType.ELYTRA, ItemType.SHIELD, ItemType.BOW, ItemType.CROSSBOW, ItemType.TRIDENT, ItemType.FISHING_ROD, ItemType.MACE
             ),
             RecipeChoice.itemType(ItemType.LAPIS_LAZULI)
         )
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // For Upgrading a tool material
     private fun toolUpgrading(): SmithingTransformRecipe {
         val template = RecipeChoice.itemType(ItemType.PAPER)
         val addition = RecipeChoice.itemType(ItemType.IRON_INGOT)
@@ -115,8 +107,6 @@ class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH
         )
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // Amethyst Engraving
     private fun engraving(): SmithingTransformRecipe {
         val result = ItemStack(Material.AMETHYST_SHARD)
         val template = RecipeChoice.MaterialChoice(Material.PAPER)
@@ -144,8 +134,6 @@ class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH
         )
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // For Cloning Glyphs
     private fun glyphAugmenting(): SmithingTransformRecipe {
         val result = ItemStack(Material.BRICK)
         val template = RecipeChoice.MaterialChoice(Material.BRICK, Material.CLAY_BALL)
@@ -171,8 +159,6 @@ class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH
         )
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // For Custom Trims
     private fun customArmorTrimming(): SmithingTrimRecipe {
         val templates = RecipeChoice.itemType(
             ItemType.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE,
@@ -223,8 +209,6 @@ class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH
         )
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // For Custom Parts
     private fun customPartUpgrading(): SmithingTrimRecipe {
         val pattern = RecipeChoice.MaterialChoice(
             Material.PAPER
@@ -239,7 +223,7 @@ class UtilitySmithing : ChoiceManager { // USE THIS CLASS TO CREATE RECIPE WHICH
             pattern,
             tool,
             RecipeChoice.MaterialChoice(
-                Material.IRON_INGOT, // For iridium
+                Material.IRON_INGOT,
                 Material.GOLD_INGOT
             )
         )

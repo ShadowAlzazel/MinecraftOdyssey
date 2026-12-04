@@ -11,12 +11,6 @@ import org.bukkit.entity.LivingEntity
 import org.bukkit.inventory.ItemStack
 import org.bukkit.util.Vector
 
-// =====================================================================================
-//  ARCANE CASTER  --  Holds who/what is casting (entity or block)
-// =====================================================================================
-/**
- * This caster can be an ENTITY or a BLOCK
- */
 class ArcaneCaster(
     val entityCaster: org.bukkit.entity.Entity? = null,
     val blockCaster: Block? = null
@@ -41,7 +35,7 @@ class ArcaneCaster(
     fun getLocation(): org.bukkit.Location {
         return if (isEntity) {
             entityCaster!!.location
-        } else { // isBlock
+        } else {
             blockCaster!!.location.toCenterLocation()
         }
     }
@@ -53,12 +47,6 @@ class ArcaneCaster(
     }
 }
 
-// =====================================================================================
-//  ARCANE TARGET  --  Holds who/what is being targeted (entity or block)
-// =====================================================================================
-/**
- * This target can be an ENTITY or a BLOCK
- */
 class ArcaneTarget(
     val entityTarget: org.bukkit.entity.Entity? = null,
     val blockTarget: Block? = null
@@ -75,7 +63,7 @@ class ArcaneTarget(
     fun getLocation(): org.bukkit.Location {
         return if (isEntity) {
             entityTarget!!.location
-        } else { // isBlock
+        } else {
             blockTarget!!.location
         }
     }
@@ -87,15 +75,6 @@ class ArcaneTarget(
     }
 }
 
-// =====================================================================================
-//  ARCANE SOURCE  --  The element of the spell; does not change once casting.
-//
-//  Each element defines its own behaviour by overriding two hooks:
-//    - affectEntity(...) : what it does to a living target (default: scaled damage)
-//    - affectBlock(...)  : what it does to a block         (default: nothing)
-//  Adding a new element is just a new `data object` with those overrides — no central
-//  `when` to edit, nothing else to touch.
-// =====================================================================================
 sealed class ArcaneSource(
     val name: String,
     val damageType: DamageType,
@@ -103,10 +82,8 @@ sealed class ArcaneSource(
 ) : AttackHelper {
 
     companion object : RuneDataManager {
-        /** This gets an Arcane source from an item */
         fun getSourceFromRawItem(item: ItemStack): ArcaneSource? {
             return when (item.getItemNameId()) {
-                // GEM-SOURCES
                 "ruby" -> Fire
                 "neptunian" -> Frost
                 "amethyst_shard" -> Magic
@@ -114,21 +91,17 @@ sealed class ArcaneSource(
                 "jade" -> Aero
                 "ender_eye" -> Void
                 "soul_quartz" -> Soul
-                // TOOL-SOURCES
                 "arcane_blade" -> Magic
                 "arcane_book" -> Magic
                 "arcane_wand" -> Magic
                 "warping_wand" -> Soul
                 "arcane_scepter" -> Magic
-                // Special
                 "arcane_pen" -> Magic
-                // Scrolls
                 "spell_scroll" -> Magic
                 else -> null
             }
         }
 
-        // Extend this set to teach new elements what counts as undead.
         private val UNDEAD = setOf(
             EntityType.ZOMBIE, EntityType.ZOMBIE_VILLAGER, EntityType.HUSK, EntityType.DROWNED,
             EntityType.ZOMBIFIED_PIGLIN, EntityType.SKELETON, EntityType.STRAY, EntityType.BOGGED,
@@ -139,12 +112,8 @@ sealed class ArcaneSource(
         fun isUndead(entity: LivingEntity): Boolean = entity.type in UNDEAD
     }
 
-    /** Base damage this element applies before the spell's bonus is added. Each element scales differently. */
     abstract val damageMultiplier: Double
 
-    /**
-     * MAIN entry. Dispatches to the element's entity/block behaviour based on the target.
-     */
     fun invoke(target: ArcaneTarget, caster: ArcaneCaster, direction: Vector, bonus: Double = 0.0) {
         val entity = target.entityTarget
         if (target.isEntity && entity is LivingEntity) {
@@ -156,15 +125,12 @@ sealed class ArcaneSource(
         }
     }
 
-    /** What this element does to a living entity. Default: deal scaled damage. Override to customise. */
     protected open fun affectEntity(target: LivingEntity, caster: ArcaneCaster, direction: Vector, bonus: Double) {
         dealDamage(target, caster, damageMultiplier + bonus)
     }
 
-    /** What this element does to a block. Default: nothing. Override to customise. */
     protected open fun affectBlock(block: Block, caster: ArcaneCaster, direction: Vector, bonus: Double) {}
 
-    /** Standard armour-respecting damage, attributed to the caster when it is an entity. */
     protected fun dealDamage(target: LivingEntity, caster: ArcaneCaster, amount: Double) {
         if (amount <= 0.0) return
         if (caster.isEntity) {
@@ -174,11 +140,6 @@ sealed class ArcaneSource(
         }
     }
 
-    // ---------------------------------------------------------------------------------
-    //  ATRIBUTES
-    // ---------------------------------------------------------------------------------
-
-    // FIRE — burns entities, and ignites the space above a struck block.
     data object Fire : ArcaneSource("fire", DamageType.ON_FIRE, Particle.FLAME) {
         override val damageMultiplier = 2.0
 
@@ -193,7 +154,6 @@ sealed class ArcaneSource(
         }
     }
 
-    // FROST — chills entities, and freezes water solid (glazes lava too).
     data object Frost : ArcaneSource("frost", DamageType.FREEZE, Particle.SNOWFLAKE) {
         override val damageMultiplier = 2.0
 
@@ -211,12 +171,10 @@ sealed class ArcaneSource(
         }
     }
 
-    // MAGIC — the reliable baseline: pure, high scaling, no side effects.
     data object Magic : ArcaneSource("magic", DamageType.MAGIC, Particle.WITCH) {
         override val damageMultiplier = 3.0
     }
 
-    // RADIANT — smites the undead for double, but MENDS the living it touches.
     data object Radiant : ArcaneSource("radiant", DamageType.MAGIC, Particle.WAX_OFF) {
         override val damageMultiplier = 2.0
 
@@ -230,7 +188,6 @@ sealed class ArcaneSource(
         }
     }
 
-    // SOUL — true damage: bypasses armour and resistance by reducing health directly.
     data object Soul : ArcaneSource("soul", DamageType.MAGIC, Particle.SCULK_SOUL) {
         override val damageMultiplier = 1.0
 
@@ -241,7 +198,6 @@ sealed class ArcaneSource(
         }
     }
 
-    // AERO — knocks entities back, and blasts loose blocks into flying debris.
     data object Aero : ArcaneSource("aero", DamageType.MAGIC, Particle.SMALL_GUST) {
         override val damageMultiplier = 2.0
 
@@ -252,19 +208,9 @@ sealed class ArcaneSource(
         }
 
         override fun affectBlock(block: Block, caster: ArcaneCaster, direction: Vector, bonus: Double) {
-            /*
-            if (block.type.isAir || block.isLiquid) return
-            val debris = block.world.spawnFallingBlock(block.location.toCenterLocation(), block.blockData.clone())
-            block.type = Material.AIR
-            debris.setHurtEntities(true)
-            debris.velocity = direction.clone().normalize().multiply(0.9).setY(0.35)
-
-             */
         }
     }
 
-    // VOID — displaces entities with a disorienting blink, and unmakes blocks (no drops).
-    //        (Proposal — the "blink" is the most fun hook to iterate on.)
     data object Void : ArcaneSource("void", DamageType.OUT_OF_WORLD, Particle.ENCHANT) {
         override val damageMultiplier = 3.0
 
@@ -275,7 +221,6 @@ sealed class ArcaneSource(
 
         override fun affectBlock(block: Block, caster: ArcaneCaster, direction: Vector, bonus: Double) {
             block.world.spawnParticle(Particle.PORTAL, block.location.toCenterLocation(), 20, 0.3, 0.3, 0.3)
-            //block.type = Material.AIR
         }
 
         private fun blink(target: LivingEntity) {

@@ -7,7 +7,6 @@ import org.bukkit.entity.Projectile
 import org.bukkit.scheduler.BukkitRunnable
 import org.bukkit.util.Vector
 
-// BURST_BARRAGE
 class BurstBarrageTask(
     private val shooter: LivingEntity,
     private val amount: Int,
@@ -19,13 +18,10 @@ class BurstBarrageTask(
 
     override fun run() {
         counter += 1
-        // Check if tag removed
         if (EntityTags.IS_BURST_BARRAGING !in shooter.scoreboardTags) { this.cancel() }
-        // Spawn projectile and set velocity
         shooter.launchProjectile(projectile.javaClass).also {
             it.cloneAndTag(projectile)
             it.addScoreboardTag(EntityTags.REPLICATED_ARROW)
-            // Projectile
             it.velocity = shooter.eyeLocation.direction.clone().normalize().multiply(velocity.length() - (0.01))
         }
         if (counter > amount) {

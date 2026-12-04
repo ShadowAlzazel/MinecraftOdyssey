@@ -33,9 +33,7 @@ object PetListener : Listener, AttributeManager, DataTagManager {
         val entity = event.rightClicked as LivingEntity
         val pet = event.rightClicked
 
-        // Wolf
         if (pet.type == EntityType.WOLF) {
-            // Permanent
             when (mainHand.getItemNameId()) {
                 "dog_spinach" -> {
                     entity.setAttributeModifier(
@@ -64,10 +62,7 @@ object PetListener : Listener, AttributeManager, DataTagManager {
                 }
             }
         }
-        // Horse
         if (pet.type == EntityType.HORSE) {
-            // CHANGE BASE STAT
-            // so parent can get it
         }
 
     }

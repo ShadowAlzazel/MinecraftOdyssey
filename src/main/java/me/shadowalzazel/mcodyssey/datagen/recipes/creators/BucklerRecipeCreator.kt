@@ -34,12 +34,10 @@ class BucklerRecipeCreator : ChoiceManager {
     )
 
     private fun createBucklerRecipe(material: String): Recipe {
-        // Create Result
         val itemName = "${material}_buckler"
         val result = Item.DataItem(itemName).newItemStack(1)
         val resultKey = NamespacedKey("odyssey", itemName)
 
-        // Get ingredients
         val ingredientMap = materialKeys[material]!!.toMutableMap()
 
         val recipe = ShapedRecipe(resultKey, result).apply {

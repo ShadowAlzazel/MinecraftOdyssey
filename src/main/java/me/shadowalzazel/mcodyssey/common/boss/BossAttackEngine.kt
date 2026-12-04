@@ -6,36 +6,25 @@ import org.bukkit.entity.*
 import org.bukkit.plugin.java.JavaPlugin
 import org.bukkit.scheduler.BukkitTask
 
-/**
- * Everything an attack needs to run, decoupled from any specific boss.
- * Because an attack only ever touches [AttackContext], the same attack object
- * can be reused by any boss (or fired manually anywhere).
- */
 class AttackContext(
     val plugin: JavaPlugin,
     val source: LivingEntity,
     val world: World,
-    val origin: Location,        // where the attack is centred
-    val targets: List<Player>,   // the players this cast should primarily hit
-    val nearby: List<Player>,    // everyone in range (for wider AoE / effects)
+    val origin: Location,
+    val targets: List<Player>,
+    val nearby: List<Player>,
 )
 
-/** A reusable, self-contained boss attack. */
 fun interface BossAttack {
     fun execute(ctx: AttackContext)
 }
 
-/** How the scheduler picks where an attack lands. */
 enum class TargetMode {
     RANDOM_PLAYER,
     ALL_PLAYERS,
     SELF
 }
 
-/**
- * One entry in a boss's attack rotation: an attack, how heavily it's weighted,
- * who it targets, and an optional line of dialogue to fire when it triggers.
- */
 class AttackOption(
     val weight: Int,
     val attack: BossAttack,
@@ -56,10 +45,6 @@ class AttackOption(
     }
 }
 
-/**
- * Runs a boss's weighted attack rotation on a timer. Owned by the base class;
- * you never touch this directly, you just supply [AttackOption]s.
- */
 class AttackScheduler(private val boss: OdysseyBoss) {
 
     private var task: BukkitTask? = null

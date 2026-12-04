@@ -18,10 +18,7 @@ class AttributeStatusEffect(
     var isRunning: Boolean = true
     val key: NamespacedKey = NamespacedKey("odyssey",name)
 
-
-    // Every 0.2 Seconds, Runs to check if to apply this Attribute Or remove
     override fun run() {
-        // Stop
         if (this.stopNow) {
             entity.removeAttributeModifier(key, attribute)
         }

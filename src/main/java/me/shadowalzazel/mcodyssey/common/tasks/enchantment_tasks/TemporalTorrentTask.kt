@@ -13,21 +13,7 @@ class TemporalTorrentTask (
 {
     private var counter = 0
 
-    // This one has a bounce
-    /*
-    override fun run() { // Every 4 ticks / 0.2 secs
-        counter += 1
-        if (!projectile.scoreboardTags.contains(EntityTags.TEMPORAL_TORRENT_ARROW)) return
-
-        if (counter > level) {
-            projectile.velocity = initialVelocity.clone().multiply(1.0 + (0.1 * level))
-            this.cancel()
-        }
-        // USE THIS FOR REDIRECT
-    }
-     */
-
-    override fun run() { // Every 4 ticks / 0.2 secs
+    override fun run() {
         counter += 1
         if (!projectile.scoreboardTags.contains(EntityTags.TEMPORAL_ARROW)) return
         if (projectile.isDead) this.cancel()

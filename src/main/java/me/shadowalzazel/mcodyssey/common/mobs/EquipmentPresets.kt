@@ -13,10 +13,6 @@ import org.bukkit.inventory.meta.trim.TrimMaterial
 import org.bukkit.inventory.meta.trim.TrimPattern
 import java.util.Random
 
-// ──────────────────────────────────────────────────────────────────────────────
-// ─────────────────────────── EQUIPMENT CATALOGUE ──────────────────────────────
-// ──────────────────────────────────────────────────────────────────────────────
-
 /**
  * Functions, not `val`s: `EquipmentRandomBuilder` is a builder, so sharing one instance across
  * every spawn risks leaking state. If it's genuinely immutable, flip these to `val`.

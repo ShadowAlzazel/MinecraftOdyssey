@@ -24,5 +24,4 @@ class RecipeLoader {
         }
         return recipeList
     }
-    // hierarchy
 }

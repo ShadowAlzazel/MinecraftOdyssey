@@ -20,12 +20,7 @@ import org.bukkit.event.Listener
 import org.bukkit.event.entity.CreatureSpawnEvent
 import org.bukkit.event.world.ChunkPopulateEvent
 
-/**
- * Pure event plumbing. Every "what does a mob get" decision lives in [SpawnProfiles].
- */
 object SpawningListeners : Listener, MobFactory, StructureHelper, RegistryTagManager {
-
-    /** Spawner-driven structure spawns. Runs first so NATURAL handling can bail out. */
     @EventHandler(priority = EventPriority.LOWEST)
     fun onStructureSpawn(event: CreatureSpawnEvent) {
         val mob = event.entity
@@ -33,16 +28,8 @@ object SpawningListeners : Listener, MobFactory, StructureHelper, RegistryTagMan
 
         val profile = mob.structureKeys().firstNotNullOfOrNull(SpawnRegistry::spawner) ?: return
         profile.applyTo(mob, this)
-
-        /*
-        if (mob.scoreboardTags.contains("odyssey.hog_rider")) {
-            BossManager.summon(Odyssey.instance, "hog_rider", mob.location)
-            mob.remove()
-        }
-         */
     }
 
-    /** Natural spawns: structure loot rules, elites, edge-world buffs. */
     @EventHandler(priority = EventPriority.LOW)
     fun onNaturalSpawn(event: CreatureSpawnEvent) {
         if (event.spawnReason != CreatureSpawnEvent.SpawnReason.NATURAL) return
@@ -58,7 +45,6 @@ object SpawningListeners : Listener, MobFactory, StructureHelper, RegistryTagMan
         if (mob.location.world == Odyssey.instance.edge) SpawnProfiles.EDGE.applyTo(mob)
     }
 
-    /** Structure chunks generating for the first time: duplicate the hand-placed guards. */
     @EventHandler(priority = EventPriority.LOWEST)
     fun onStructurePopulate(event: ChunkPopulateEvent) {
         val structures = event.chunk.structures.ifEmpty { return }
@@ -73,12 +59,6 @@ object SpawningListeners : Listener, MobFactory, StructureHelper, RegistryTagMan
         }
     }
 
-    /* ---------- helpers ---------- */
-
-    /**
-     * The `getBoundedStructures -> registry.getKey -> when (name)` dance appeared twice.
-     * Now it's one lazy sequence and the `when` is a map lookup.
-     */
     private fun LivingEntity.structureKeys(): Sequence<String> {
         val bounded = getBoundedStructures(this) ?: return emptySequence()
         val registry = getPaperRegistry(RegistryKey.STRUCTURE)

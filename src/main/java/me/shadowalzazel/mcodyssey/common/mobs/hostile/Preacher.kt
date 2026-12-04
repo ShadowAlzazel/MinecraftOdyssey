@@ -14,7 +14,7 @@ object Preacher {
 
     fun spawn(world: World, location: Location): WitherSkeleton {
         val mob = world.spawnEntity(location, EntityType.WITHER_SKELETON) as WitherSkeleton
-        mob.addScoreboardTag(EntityTags.PREACHER) // <- required: PREACHER.predicate matches on this
+        mob.addScoreboardTag(EntityTags.PREACHER)
         mob.customName(Component.text("Preacher", TextColor.color(40, 6, 25)))
         MobFactory.factory.applyArchetype(mob, MobArchetypes.PREACHER)
         return mob

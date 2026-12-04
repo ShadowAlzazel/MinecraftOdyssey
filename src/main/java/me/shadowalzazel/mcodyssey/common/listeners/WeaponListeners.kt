@@ -35,12 +35,8 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
     private val currentGrappleShotTasks = mutableMapOf<UUID, GrapplingHookShot>()
     private val currentGrapplePullTasks = mutableMapOf<UUID, GrapplingHookPull>()
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ──────────────────────────────── CONTEXTS ────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
     private const val VANILLA_CRIT_MULTIPLIER = 1.5
-    private const val DEFAULT_CRIT_BONUS = 0.5  //  vanilla 50%
+    private const val DEFAULT_CRIT_BONUS = 0.5  // vanilla 50%
 
     private class WeaponContext(
         val event: EntityDamageByEntityEvent,
@@ -48,25 +44,25 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         val victim: LivingEntity,
         val mainWeapon: ItemStack,
         val offHandWeapon: ItemStack,
-        val isTwoHanding: Boolean, // empty off-hand
+        val isTwoHanding: Boolean,
         val hasShield: Boolean,
         val isMounted: Boolean,
         val isSneaking: Boolean,
         val isCrit: Boolean,
-        val fullAttack: Boolean,  // attackCooldown > 0.99
-        val attackPower: Double,   // min(attackCooldown, 1.0) — swing charge
+        val fullAttack: Boolean,
+        val attackPower: Double,
     ) {
-        var critBonus: Double = DEFAULT_CRIT_BONUS   // weapons may override
+        var critBonus: Double = DEFAULT_CRIT_BONUS
     }
 
     private data class ThrowableSpec(
-        val tag: String,                 // scoreboard tag stamped on the projectile
+        val tag: String,
         val speed: Double,
         val cooldownTicks: Int,
         val gravity: Boolean = true,
-        val dualThrowable: Boolean = false,         // also fire the off-hand copy
-        val consume: (ItemStack, Player) -> Unit,   // durability vs stack
-        val onSpawn: ((Snowball, ItemStack, Player) -> Unit)? = null,  // e.g. chakram return
+        val dualThrowable: Boolean = false,
+        val consume: (ItemStack, Player) -> Unit,
+        val onSpawn: ((Snowball, ItemStack, Player) -> Unit)? = null,
     )
 
     private val THROWABLES: Map<String, ThrowableSpec> = mapOf(
@@ -96,11 +92,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         ),
     )
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ───────────────────────────────── EFFECTS ────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
-    /** Cone/circle AOE around the contact point. deg = arc width, radius optional. */
     private fun WeaponContext.sweep(
         deg: Double,
         multiplier: Double = 1.0,
@@ -111,21 +102,11 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         else doWeaponAOESweep(player, victim, dmg, rads)
     }
 
-    // weaponType (ItemDataTags.TOOL_TYPE) -> bonus effect.
-    // `it` is the WeaponContext: conditions + event.damage + settable critBonus.
     private val weaponEffects: Map<String, (WeaponContext) -> Unit> = mapOf(
-        // --- circle sweepers (hit around the player) ---
-        // "sickle"     to { it.sweep(deg = 100.0, radius = 2.0) },
-        // "dagger"     to { it.sweep(deg = 80.0,  radius = 1.75) },
         "chakram"       to { it.sweep(deg = 175.0, radius = 1.5) },
 
-        // --- cone sweepers ---
         "scythe"        to { it.sweep(deg = 120.0, radius = 3.0) },
-        // "zweihander" to { it.sweep(deg = 120.0, radius = 2.0) },
-        // "glaive"     to { it.sweep(deg = 65.0) },   // near contact
-        // "poleaxe"    to { it.sweep(deg = 25.0) },   // near contact
 
-        // --- conditional bonuses ---
         "katana"        to { it.critBonus = 0.6 },
         "longaxe"       to { it.critBonus = 0.75 },
     )
@@ -153,8 +134,8 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
             attackPower = player.attackCooldown.toDouble()
         )
 
-        if (weaponType != null) applyDamageAttributes(ctx, weaponType)   // damage-type layer
-        weaponEffects[weaponType]?.invoke(ctx)    // per-weapon bonus
+        if (weaponType != null) applyDamageAttributes(ctx, weaponType)
+        weaponEffects[weaponType]?.invoke(ctx)
 
         // Rebase vanilla 1.5x crit onto our desired multiplier (runs AFTER overrides)
         if (ctx.isCrit) {
@@ -162,28 +143,12 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         }
     }
 
-    /**
-     * Damage-type attributes layered onto the weapon's base hit. Each is driven by
-     * its own map keyed on weapon type; a missing entry means no effect.
-     *
-     *   Piercing    – converts up to `pierce` damage into TRUE damage, capped at the
-     *                 target's armor. Effectively "ignores this much armor".
-     *   Lacerating  – flat bonus blunted point-for-point by armor: max(lac - armor, 0).
-     *                 Strong vs light targets, useless vs heavy.
-     *   Bludgeoning – flat bonus that GROWS with armor: min(blunt, armor / 2).
-     *                 Weak vs light targets, strong vs heavy.
-     *
-     * Lacerate + bludgeon feed back into event_damage so later crit math scales them.
-     * Piercing is dealt straight to health and removed from event_damage so armor
-     * can't soften it. All three scale with attack charge.
-     */
     private fun applyDamageAttributes(ctx: WeaponContext, weaponType: String) {
         val victim = ctx.victim
         if (victim.isDead) return
         val armor = victim.getAttribute(Attribute.ARMOR)?.value ?: 0.0
         val power = ctx.attackPower
 
-        // Piercing → true damage, bypasses armor
         val pierce = WeaponMaps.PIERCE_TRUE_DAMAGE_MAP[weaponType]?.let { minOf(armor, it) } ?: 0.0
         val trueDamage = pierce * power
         if (trueDamage > 0.0) {
@@ -191,12 +156,9 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
             ctx.event.damage -= trueDamage
         }
 
-        // Lacerating + bludgeoning → normal bonus damage
         val lacerate = WeaponMaps.LACERATE_DAMAGE_MAP[weaponType]?.let { maxOf(it - armor, 0.0) } ?: 0.0
         val bludgeon = WeaponMaps.BLUNT_DAMAGE_MAP[weaponType]?.let { minOf(it, armor / 2.0) } ?: 0.0
         ctx.event.damage += power * (lacerate + bludgeon)
-
-        // cleaving (WeaponMaps.CLEAVE_MAP) — computed in the old code but never applied; reserved.
     }
 
     private fun applyMinRangeFalloff(
@@ -211,7 +173,7 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
             player.eyeLocation.distance(victim.eyeLocation),
         )
         if (closest < minRange) {
-            event.damage *= closest / minRange   // == 1 - (minRange - closest) /minRange
+            event.damage *= closest / minRange
         }
     }
 
@@ -233,23 +195,17 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         spec.onSpawn?.invoke(projectile, weapon, player)
     }
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ──────────────────────────────── HANDLERS ────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
     @EventHandler(priority = EventPriority.LOWEST)
     fun mainWeaponDamageHandler(event: EntityDamageByEntityEvent) {
-        // Phase 0 — only real player melee hits on a living target
         val player = event.damager as? Player ?: return
         val victim = event.entity as? LivingEntity ?: return
         if (event.cause != EntityDamageEvent.DamageCause.ENTITY_ATTACK &&
             event.cause != EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK) return
-        if (event.damage <= 0.0) return  // shielded / already-cancelled hit
+        if (event.damage <= 0.0) return
 
         val mainWeapon = player.equipment.itemInMainHand
         val weaponType = mainWeapon.getStringTag(ItemDataTags.TOOL_TYPE)
 
-        // Phase 1 — base normalisation (applies to AOE-spawned hits too)
         if (weaponType != null) {
             event.damage = maxOf(0.0, event.damage - 1.0)  // attribute +1 base bug
         }
@@ -259,13 +215,10 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
 
         val wasThrowable = victim.removeScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
 
-        // Phase 2 — stop AOE-spawned hits from recursing into bonuses / range
         if (victim.removeScoreboardTag(EntityTags.HIT_BY_AOE_SWEEP)) return
 
-        // Phase 3 — per-weapon bonus effects + crit
         applyWeaponEffects(event, player, victim, mainWeapon, weaponType)
 
-        // Phase 4 — range falloff (direct hits only)
         if (!wasThrowable) applyMinRangeFalloff(event, player, victim, weaponType)
 
         event.damage = maxOf(0.0, event.damage)
@@ -287,19 +240,17 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         val mainWeapon = player.equipment.itemInMainHand
         val offHand = player.equipment.itemInOffHand
 
-        // Off-hand melee dual-wield
         val offHandType = offHand.getStringTag(ItemDataTags.TOOL_TYPE)
         if (offHandType in WeaponMaps.DUAL_WIELDABLE) {
             val target = getRayTraceTarget(player, offHandType!!)
             if (target is LivingEntity) dualWieldAttack(player, target) else player.swingOffHand()
         }
 
-        // Main-hand throwable
         val mainType = mainWeapon.getStringTag(ItemDataTags.TOOL_TYPE)
         THROWABLES[mainType]?.let { spec ->
             throwWeapon(player, mainWeapon, spec)
             if (spec.dualThrowable && offHandType == mainType) {
-                throwWeapon(player, offHand, spec)   // off-hand copy
+                throwWeapon(player, offHand, spec)
             }
         }
     }
@@ -307,40 +258,29 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
     private fun leftClickHandler(event: PlayerInteractEvent) {
         val player = event.player
         val mainWeapon = player.equipment.itemInMainHand
-        // Sentries
-        // DEPRECATED
     }
-
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ────────────────────────────── WEAPON EFFECTS ────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
 
     fun voidKunaiHandler(event: PlayerSwapHandItemsEvent) {
         if (!event.mainHandItem.hasItemMeta()) return
         val mainHand = event.mainHandItem
         if (!mainHand.itemMeta.hasCustomModelData()) return
         val player = event.player
-        // Kunai
         if (mainHand.getItemNameFromData() == "void_linked_kunai") {
             val target = markedVoidTargets[player.uniqueId] ?: return
-            // Create task to run AFTER event
-            val voidLinkedChunk = target.chunk // First fire load
-            voidLinkedChunk.load() // VERY TEMP!!!!!!!!
+            val voidLinkedChunk = target.chunk
+            voidLinkedChunk.load()
             val task = VoidLinkedKunaiAttack(player, mainHand, target)
             task.runTask(Odyssey.instance)
         }
 
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // Handler for projectile based throwable weapons
     @EventHandler(priority = EventPriority.LOWEST)
     fun mainWeaponProjectileHitHandler(event: ProjectileHitEvent) {
         val projectile: Projectile = event.entity
         if (event.hitEntity is LivingEntity) {
             if (projectile.scoreboardTags.isEmpty()) return
-            val tags = projectile.scoreboardTags.toSet() // Prevent async problems
+            val tags = projectile.scoreboardTags.toSet()
             for (tag in tags) {
                 when (tag) {
                     EntityTags.THROWN_KUNAI -> {
@@ -360,7 +300,7 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         }
         else if (event.hitBlock != null) {
             if (projectile.scoreboardTags.isEmpty()) return
-            val tags = projectile.scoreboardTags.toSet() // Prevent async problems
+            val tags = projectile.scoreboardTags.toSet()
             for (tag in tags) {
                 when (tag) {
                     EntityTags.THROWN_CHAKRAM -> {
@@ -377,19 +317,16 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         }
     }
 
-    // For thrown kunai hitting target
     private fun kunaiHitEntityHandler(event: ProjectileHitEvent) {
         val projectile: Projectile = event.entity
         if (projectile !is ThrowableProjectile) return
         val damage = projectile.getIntTag(EntityTags.THROWABLE_DAMAGE) ?: return
         val victim = event.hitEntity ?: return
         if (victim !is LivingEntity) return
-        // Damage hit entity
         victim.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
         if (projectile.shooter != null) {
             val thrower = projectile.shooter ?: return
             victim.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
-            // Match same weapon
             if (thrower is HumanEntity && thrower.equipment.itemInMainHand.getItemNameId() == projectile.item.getItemNameId()) {
                 thrower.attack(victim)
                 victim.damage(damage * 1.0, createEntityDamageSource(thrower, projectile, DamageType.PLAYER_ATTACK))
@@ -402,7 +339,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         }
     }
 
-    // For thrown chakram hitting target
     private fun chakramHitEntityHandler(event: ProjectileHitEvent) {
         val projectile: Projectile = event.entity
         if (projectile !is ThrowableProjectile) return
@@ -411,7 +347,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         if (target !is LivingEntity) return
         val targetIsThrower = target == projectile.shooter
         var returnChakram = false
-        // Damage if not owner
         if (projectile.shooter != null && !targetIsThrower) {
             val thrower = projectile.shooter ?: return
             if (thrower !is LivingEntity) return
@@ -420,7 +355,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
             target.damage(damage * 1.0, createEntityDamageSource(thrower, projectile, DamageType.PLAYER_ATTACK))
             returnChakram = true
         }
-        // If hit owner, reset Cooldown
         else if (targetIsThrower) {
             if (target is HumanEntity) {
                 target.setCooldown(projectile.item.type, 0)
@@ -433,14 +367,8 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
             target.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
             target.damage(damage * 1.0)
         }
-        // Respawn Chakram
         if (returnChakram) {
             respawnChakramProjectile(projectile, damage)
-            /*
-            event.isCancelled = true // EITHER DO THIS OR SPAWN NEW ONE???
-            projectile.velocity = projectile.velocity.multiply(-1)
-            projectile.setHasLeftShooter(false)
-             */
         }
     }
 
@@ -450,7 +378,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         val damage = projectile.getIntTag(EntityTags.THROWABLE_DAMAGE) ?: return
         val victim = event.hitEntity ?: return
         if (victim !is LivingEntity) return
-        // Damage hit entity
         victim.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
         if (projectile.shooter != null) {
             val thrower = projectile.shooter ?: return
@@ -465,12 +392,8 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         val projectile: Projectile = event.entity
         if (projectile !is ThrowableProjectile) return
         if (projectile.shooter !is LivingEntity) return
-        // Prevent multi bounce
         if (projectile.scoreboardTags.contains(EntityTags.CHAKRAM_HAS_BOUNCED)) return
-        //val block = event.hitBlock ?: return
-        // Check Damage
         val damage = projectile.getIntTag(EntityTags.THROWABLE_DAMAGE) ?: return
-        // Respawn
         respawnChakramProjectile(projectile, damage)
     }
 
@@ -478,13 +401,10 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         val thrower = projectile.shooter as LivingEntity
         val weapon = projectile.item
         (thrower.world.spawnEntity(projectile.location, EntityType.SNOWBALL) as Snowball).also {
-            // Set Item
             it.item = weapon
-            // Tags
             it.setIntTag(EntityTags.THROWABLE_DAMAGE, damage)
             it.addScoreboardTag(EntityTags.THROWN_CHAKRAM)
             it.addScoreboardTag(EntityTags.CHAKRAM_HAS_BOUNCED)
-            // Velocity (MAYBE SPEED IS STORED IN COMPONENT??)
             it.velocity = projectile.velocity.multiply(-0.7)
             it.setGravity(false)
             it.shooter = thrower
@@ -494,36 +414,28 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         }
     }
 
-
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Event for detecting when entity shoots bow
-
     @EventHandler(priority = EventPriority.LOWEST)
     fun bowShootHandler(event: EntityShootBowEvent) {
         val bow = event.bow ?: return
-        // Projectile takes priority
         if (event.consumable != null) {
             val consumable = event.consumable!!
             if (consumable.getItemNameFromData() == "explosive_arrow") {
                 explosiveArrowShootHandler(event)
             }
         }
-        // Match Shoot
         when(val itemName = bow.getItemNameFromData()) {
             "crossbolter" -> crossbolterShooting(event)
             "auto_crossbow" -> autoCrossbowShooting(event)
-            "warped_bow" -> return // Has +2 damage but -10% accuracy
-            "tinkered_musket" -> tinkeredMusketShooting(event) // Shoot projectiles at 400% speed
-            "tinkered_bow" -> return // Has 50% greater accuracy
-            "alchemical_driver" -> alchemicalWeaponShooting(event, itemName) // Launches potions
-            "alchemical_diffuser" -> alchemicalWeaponShooting(event, itemName) // Sprays a mist with the potion effect
-            "alchemical_bolter" -> alchemicalWeaponShooting(event, itemName) // Shoots arrows of tipped with the effect
+            "warped_bow" -> return
+            "tinkered_musket" -> tinkeredMusketShooting(event)
+            "tinkered_bow" -> return
+            "alchemical_driver" -> alchemicalWeaponShooting(event, itemName)
+            "alchemical_diffuser" -> alchemicalWeaponShooting(event, itemName)
+            "alchemical_bolter" -> alchemicalWeaponShooting(event, itemName)
             "chain_hook" -> grapplingHookShooting(event)
         }
     }
 
-    // Event for detecting when entity loads a crossbow
     @EventHandler
     fun crossbowLoadHandler(event: EntityLoadCrossbowEvent) {
         val crossbow = event.crossbow
@@ -531,18 +443,14 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         when(val itemName = crossbow.getItemNameFromData()) {
             "crossbolter" -> crossbolterLoading(event)
             "compact_crossbow" -> compactCrossbowLoading(event)
-            "tinkered_musket" -> tinkeredMusketLoading(event) // Requires x2 reload (gunpowder -> iron both have to be in hand)
+            "tinkered_musket" -> tinkeredMusketLoading(event)
             "alchemical_driver" -> event.isCancelled = alchemicalWeaponLoading(event.entity, crossbow, itemName)
             "alchemical_diffuser" -> event.isCancelled = alchemicalWeaponLoading(event.entity, crossbow, itemName)
             "alchemical_bolter" -> event.isCancelled = alchemicalWeaponLoading(event.entity, crossbow, itemName)
         }
     }
 
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // GRAPPLING HOOK (cross hook)
     private fun grapplingHookShooting(event: EntityShootBowEvent, power: Double = 0.2) {
-        //println("CALLED SHOOT")
         if (event.entity.scoreboardTags.contains(EntityTags.HAS_SHOT_GRAPPLE)) {
             event.entity.removeScoreboardTag(EntityTags.HAS_SHOT_GRAPPLE)
             event.entity.removeScoreboardTag(EntityTags.IS_GRAPPLING)
@@ -551,7 +459,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         val grapplingHook = event.bow ?: return
         val projectile = event.projectile
         if (projectile !is Projectile) return
-        // Maybe use same technique as Overcharge
         val hookerId = event.entity.uniqueId
         val task = GrapplingHookShot(event.entity, projectile, grapplingHook)
         if (currentGrappleShotTasks[hookerId] != null) {
@@ -562,16 +469,13 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         projectile.velocity = projectile.velocity.multiply(2.0)
         currentGrappleShotTasks[hookerId] = task
         task.runTaskTimer(Odyssey.instance, 1, 1)
-        //println("FINISHED SHOOT")
     }
 
     private fun grapplingHookHitHandler(event: ProjectileHitEvent) {
-        //println("CALLED PULL")
         val projectile = event.entity
         val hooker = projectile.shooter
         if (hooker !is LivingEntity) return
         if (!hooker.scoreboardTags.contains(EntityTags.HAS_SHOT_GRAPPLE)) return
-        // Remove Has Shot Grapple via TASK (WIP)
         val hookerId = hooker.uniqueId
         if (currentGrappleShotTasks[hookerId] == null) {
             return
@@ -584,15 +488,13 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         if (currentGrapplePullTasks[hookerId] != null) {
             currentGrapplePullTasks[hookerId]?.cancel()
         }
-        // Max distance for pull
-        val maxPullDistance = 50 // Get From Tags later
+        val maxPullDistance = 50
         val distance = projectile.location.distance(hooker.location)
         if (distance > maxPullDistance) return
 
         hooker.addScoreboardTag(EntityTags.IS_GRAPPLING)
         currentGrapplePullTasks[hookerId] = task
         task.runTaskTimer(Odyssey.instance, 1, 1)
-        //println("FINISHED PULL CALL")
     }
 
 

@@ -33,25 +33,16 @@ object ArcaneListeners: Listener, DataTagManager {
         val mainhand = equipment.itemInMainHand
         val item = event.item
         val itemName = item.getItemNameId()
-        // Detect magic items
         when (itemName) {
-            // TODO -> Disabled decryption for now
             "scroll" -> {
-                //scrollConsumingHandler(event)
                 ArcaneSpellItems.castScroll(player, item)
             }
             "spell_scroll" -> {
-                // Scroll damage
                 ArcaneSpellItems.castScroll(player, item)
 
                 val scroll = item
                 scroll.damage(1, player)
                 event.replacement = scroll
-
-
-
-                // do spell
-                //spellScrollCastingHandler(player, mainhand)
             }
         }
 
@@ -62,17 +53,9 @@ object ArcaneListeners: Listener, DataTagManager {
         val dispensedItem = event.item
         val itemName = dispensedItem.getItemNameId()
         if (itemName == "spell_scroll" || itemName == "scroll") {
-            // Triggered for block
             val direction = event.velocity
             val spellScroll = event.item
-            // Check if we can build spell
-            //val spellBuilder = ArcaneSpellBuilder(arcaneItem = spellScroll)
-            //val canBuildSpell = spellBuilder.canBuildSpell()
-            //if (!canBuildSpell) return
 
-
-
-            // Do stuff to item
             if (itemName == "spell_scroll") {
                 event.item = ItemStack(Material.AIR)
                 val currentDamage = spellScroll.getData(DataComponentTypes.DAMAGE) ?: 0
@@ -81,7 +64,6 @@ object ArcaneListeners: Listener, DataTagManager {
                 event.item = ItemStack(Material.AIR)
             }
 
-            // Run caster
             val block = event.block
             val faceDirection = event.block.location.direction.clone().normalize()
             val normalizedDirection = direction.normalize().clone()
@@ -96,9 +78,6 @@ object ArcaneListeners: Listener, DataTagManager {
             )
 
             ArcaneCasting.castFromItem(event.item, spellContext)
-            // Build Spell
-            //val spell = spellBuilder.buildSpell(spellContext)
-            //spell.castSpell()
         }
 
     }
@@ -109,15 +88,12 @@ object ArcaneListeners: Listener, DataTagManager {
         val equipment = player.equipment
         val mainhand = event.item ?: return
         val itemName = mainhand.getItemNameId()
-        // Sentries Passed
         when (itemName) {
-            // Tools
             "arcane_wand" -> ArcaneSpellItems.castBuiltInWand(player)
             "arcane_scepter" -> ArcaneSpellItems.castBuiltInScepter(player)
-            // Others
             "arcane_pen" -> ArcaneSpellItems.openPenWriter(player, mainhand)
             "arcane_stylus" -> null
-            "arcane_blade" -> null //arcaneBladeHandler(event)
+            "arcane_blade" -> null
         }
 
     }

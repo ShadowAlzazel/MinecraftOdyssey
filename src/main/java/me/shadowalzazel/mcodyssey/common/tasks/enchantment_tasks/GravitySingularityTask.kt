@@ -7,7 +7,6 @@ import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.scheduler.BukkitRunnable
 
-// GRAVITY_WELL and SINGULARITY_SHOT
 class GravitySingularityTask (
     private val entity: Entity,
     private val attacker: LivingEntity,
@@ -21,14 +20,11 @@ class GravitySingularityTask (
     override fun run() {
         entity.also { singularity ->
             counter += 1
-            // Check if Gravity Well entity has tag
             if (EffectTags.GRAVITY_WELLED !in singularity.scoreboardTags) { this.cancel() }
-            // Check if Moving
             val movableSingularity = isMovingSingularity(singularity)
             if (movableSingularity) {
                 singularityLocation = singularity.location.clone()
             }
-            // Spawn particles and get nearby entities
             with(singularity.world) {
                 val someLocation = singularityLocation.clone().add(0.0, 0.25, 0.0)
                 spawnParticle(Particle.END_ROD, someLocation, 15, 0.5, 0.5, 0.5)
@@ -36,7 +32,6 @@ class GravitySingularityTask (
                 spawnParticle(Particle.PORTAL, someLocation, 55, 0.5, 0.4, 0.5)
                 spawnParticle(Particle.SONIC_BOOM, someLocation, 2, 0.0, 0.0, 0.0)
             }
-            // Pull
             singularity.location.getNearbyLivingEntities(3.25)
                 .filter { it != attacker && !isMovingSingularity(it)
                 }
@@ -44,7 +39,6 @@ class GravitySingularityTask (
                 it.teleport(singularityLocation.clone().add((-3..3).random() * 0.08, 0.1, (-3..3).random() * 0.08))
                 it.damage(0.5 * modifier)
                 }
-            // Timer
             val timeElapsed = System.currentTimeMillis() - timer
             val isDead = singularity.isDead
             if (counter > maxCount || isDead || timeElapsed > (maxCount / 2) * 1000) {

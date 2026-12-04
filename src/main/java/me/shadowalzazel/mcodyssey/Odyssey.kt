@@ -31,12 +31,9 @@ import java.net.URI
 
 @Suppress("UnstableApiUsage")
 class Odyssey : JavaPlugin() {
-
-    // Managers
     val worldEventManager: WorldEventsManager
     val structureDetector: StructureDetector
 
-    // Overworld
     lateinit var overworld: World
     lateinit var edge: World
     var seed: Long = 0
@@ -55,20 +52,14 @@ class Odyssey : JavaPlugin() {
         server.pluginManager.registerEvents(listener, this@Odyssey)
     }
 
-    // Plugin startup logic
     override fun onEnable() {
-        // Start Timer
         val timerStart: Long = System.currentTimeMillis()
 
-        // Config start up
         saveResource("config.yml",false)
         saveDefaultConfig()
-        //saveConfig()
 
-        // Datapack data and folder
         val datapackManager = OdysseyDatapack(this)
 
-        // Need to find the main world for others
         logger.info("Finding Main World...")
         for (world in server.worlds) {
             overworld = world
@@ -83,7 +74,6 @@ class Odyssey : JavaPlugin() {
         }
         seed = overworld.seed
 
-        // Find the Odyssey Datapack as it is required
         logger.info("Finding Odyssey Datapack...")
         val foundPack = datapackManager.findOdysseyDatapack()
         if (!foundPack) {
@@ -92,50 +82,38 @@ class Odyssey : JavaPlugin() {
             return
         }
 
-        // Set Worlds
         edge = server.getWorld(NamespacedKey(instance, "edge"))!!
 
-        // Summon Bosses
         logger.info("Waking up the big bosses...")
         BossManager.register(TheAmbassador.KEY) { plugin, loc -> TheAmbassador(plugin, loc) }
         BossManager.register(HogRider.KEY) { plugin, loc -> HogRider(plugin, loc) }
         BossManager.register(SlimeKing.KEY) { plugin, loc -> SlimeKing(plugin, loc) }
 
-        // Enable Magic
         logger.info("Drawing Magic Circles...")
         MobSpellCastManager.init(this)
 
-        // Enable Status Effects
         logger.info("Checking the status of the effects...")
         StatusEffectManager.init(this)
 
-        // Enable Enchants
         logger.info("Enabling Enchantments...")
 
-        // Register Recipes
         logger.info("Crafting Recipes...")
         OdysseyUnlocks.register()
         RecipeLoader().createAllRecipes().forEach {
             Bukkit.addRecipe(it)
         }
 
-        // Register Potion Mixes
         logger.info("Mixing Brews...")
         PotionMixes.getMixes().forEach {
             server.potionBrewer.addPotionMix(it)
         }
 
-
-        // Register Events
         logger.info("Registering Events...")
         listOf(
-            // Classes
             OdysseyListeners,
             BossListener(),
             AmbassadorListeners,
-            //DragonListeners, Moved to Command
 
-            // Objects
             ArcaneListeners,
             SmithingListeners,
             AlchemyListeners,
@@ -167,7 +145,6 @@ class Odyssey : JavaPlugin() {
             registerEventListeners(it)
         }
 
-        // Set Commands
         logger.info("Setting Commands...")
         mapOf(
             "summon_boss" to SummonBoss(),
@@ -179,38 +156,29 @@ class Odyssey : JavaPlugin() {
             getCommand(it.key)?.setExecutor(it.value)
         }
 
-        // Starting World Events
         logger.info("Initializing World Events...")
-        //dateTimeSyncer.runTaskTimer(this, 20, 20 * 10) // Run every 200 ticks = 10 secs
 
-        // Structures
         structureDetector.runTaskTimer(this, 20L, 20 * 10)
 
-        // Wiki
         val wikiLink = "https://odyssey-wiki.netlify.app/"
         val wikiLinkDisplay = Component.text("Odyssey Wiki")
         server.serverLinks.addLink(wikiLinkDisplay, URI(wikiLink))
-        // Github
         val pluginLink = "https://github.com/ShadowAlzazel/MinecraftOdyssey"
         val pluginLinkDisplay = Component.text("Github - Odyssey Plugin")
         server.serverLinks.addLink(pluginLinkDisplay, URI(pluginLink))
-        // Server Map
         if (config.get("server-map.enabled") == true) {
             val mapLink = config.get("server-map.link") as String
             val mapLinkDisplay = Component.text(config.get("server-map.name") as String)
             server.serverLinks.addLink(mapLinkDisplay, URI(mapLink))
         }
 
-        // Hello World!
         val timeElapsed = (System.currentTimeMillis() - timerStart).div(1000.0)
         logger.info("Odyssey start up sequence in ($timeElapsed) seconds!")
         logger.info("The Odyssey has just begun! Good luck.")
     }
 
     override fun onDisable() {
-        // Plugin shutdown logic
         logger.info("The Odyssey will wait another day...")
-        // Shutdown status
         StatusEffectManager.shutdown()
         MobSpellCastManager.shutdown()
     }

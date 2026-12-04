@@ -36,17 +36,12 @@ import kotlin.math.sin
 
 @Suppress("UnstableApiUsage")
 object RangedListeners : Listener, EnchantmentManager {
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ──────────────────────────────── CONTEXTS ────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
     private val currentOverchargeTasks = mutableMapOf<UUID, OverchargeTask>()
 
     private class DamageMods {
-        var flat: Float = 0.0f         // raw base added before percent
-        var percent: Float = 0.0f      // summed, applied as (1 + percent)
-        var postPercent: Float = 1.0f  // multiplied last (e.g. magic)
+        var flat: Float = 0.0f
+        var percent: Float = 0.0f
+        var postPercent: Float = 1.0f
     }
 
     private data class BowShotContext(
@@ -83,13 +78,6 @@ object RangedListeners : Listener, EnchantmentManager {
         val level: Int,
     )
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ──────────────────────────────── MAPPINGS ────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
-    // Fired on shoot. Side effects on the projectile/shooter; iteration order is
-    // the bow's enchantment order (the map is lookup only), so "priority in order"
-    // is preserved.
     private val bowShotEnchantmentsMap: Map<String, (BowShotContext) -> Unit> = mapOf(
         "alchemy_artillery" to { c -> alchemyArtilleryShoot(c.projectile, c.level) },
         "ballistics"        to { c -> ballisticsEnchantmentShoot(c.projectile, c.level) },
@@ -120,11 +108,6 @@ object RangedListeners : Listener, EnchantmentManager {
         "vulnerocity"       to { c -> vulnerocityEnchantmentShoot(c.projectile, c.level) },
     )
 
-    // On-hit damage.
-    // (Base Damage + flat) * (1 + percent) * postPercent
-    // Entries below are currently FLAT (behaviour-identical to the old `event.damage += …`).
-    // To convert one to a percent modifier: change the enchant fn to return a fraction,
-    // then swap `c.mods.flat` -> `c.mods.percent` on its line.
     private val projectileDamageEnchantmentsMap: Map<String, (ProjectileDamageContext) -> Unit> = mapOf(
         EntityTags.AMBUSH_ARROW           to { c -> c.mods.percent += ambushEnchantmentHit(c.projectile, c.victim) },
         EntityTags.BALLISTICS_ARROW       to { c -> c.mods.percent += ballisticsEnchantmentHit(c.projectile) },
@@ -136,12 +119,10 @@ object RangedListeners : Listener, EnchantmentManager {
         EntityTags.SHARPSHOOTER_ARROW     to { c -> c.mods.percent += sharpshooterEnchantmentHit(c.projectile) },
         EntityTags.SINGLE_OUT_ARROW       to { c -> c.mods.percent += singleOutEnchantmentHit(c.projectile, c.victim) },
 
-        // side effects only — don't touch mods
         EntityTags.DYNAMO_ARROW           to { c -> dynamoEnchantmentHit(c.projectile, c.victim) },
         EntityTags.SOUL_REND_ARROW        to { c -> soulRendEnchantmentHit(c.shooter, c.projectile, c.victim) },
     )
 
-    // On-hit, entity only. Side effects.
     private val projectileHitEnchantmentsMap: Map<String, (ProjectileHitContext) -> Unit> = mapOf(
         EntityTags.BOLA_SHOT_ARROW        to { c -> bolaShotEnchantmentHit(c.projectile, c.victim) },
         EntityTags.CHAIN_REACTION_ARROW   to { c -> chainReactionEnchantmentHit(c.projectile, c.victim) },
@@ -151,12 +132,10 @@ object RangedListeners : Listener, EnchantmentManager {
         EntityTags.RAIN_OF_ARROWS_ARROW   to { c -> rainOfArrowsEnchantmentHit(c.projectile, c.victim) },
     )
 
-    // On kill. Side effects.
     private val projectileDeathEnchantmentsMap: Map<String, (ProjectileDeathContext) -> Unit> = mapOf(
-        "THERMO_TEST" to { c -> dynamoEnchantmentKill(c.projectile, c.victim) }, // FIXME: looks like a placeholder tag
+        "THERMO_TEST" to { c -> dynamoEnchantmentKill(c.projectile, c.victim) },
     )
 
-    // On arrow ready.
     private val bowReadyEnchantmentsMap: Map<String, (BowReadyContext) -> Unit> = mapOf(
         "overcharge" to { c -> overchargeEnchantmentLoad(c.player, c.bow, c.level) },
     )
@@ -180,11 +159,6 @@ object RangedListeners : Listener, EnchantmentManager {
         for (tag in tags) map[tag]?.invoke(context)
     }
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ──────────────────────────────── HANDLERS ────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
-    // Main function for enchantments relating to shooting bows
     @EventHandler
     fun mainBowShotHandler(event: EntityShootBowEvent) {
         if (event.bow?.hasItemMeta() == false) return
@@ -198,7 +172,6 @@ object RangedListeners : Listener, EnchantmentManager {
         }
     }
 
-    // Main function for enchantments relating to projectile damage
     @EventHandler
     fun mainProjectileDamageHandler(event: EntityDamageByEntityEvent) {
         if (event.cause != EntityDamageEvent.DamageCause.PROJECTILE) return
@@ -211,17 +184,15 @@ object RangedListeners : Listener, EnchantmentManager {
 
         val mods = DamageMods()
         dispatchTags(
-            projectile.scoreboardTags.toSet(), // defensive copy
+            projectile.scoreboardTags.toSet(),
             projectileDamageEnchantmentsMap,
             ProjectileDamageContext(event, projectile, shooter, victim, mods),
         )
 
-        // (Base Damage + flat) * (1 + percent) * postPercent
         event.damage = (event.damage + mods.flat) * (1 + mods.percent) * mods.postPercent
         if (event.damage < 0.0) event.damage = 0.0
     }
 
-    // Main function for enchantments relating to projectile hits
     @EventHandler
     fun mainProjectileHitHandler(event: ProjectileHitEvent) {
         val projectile: Projectile = event.entity
@@ -229,7 +200,7 @@ object RangedListeners : Listener, EnchantmentManager {
             val victim = event.hitEntity as LivingEntity
             if (projectile.scoreboardTags.isEmpty()) return
             dispatchTags(
-                projectile.scoreboardTags.toSet(), // Prevent async problems
+                projectile.scoreboardTags.toSet(),
                 projectileHitEnchantmentsMap,
                 ProjectileHitContext(event, projectile, victim),
             )
@@ -240,7 +211,6 @@ object RangedListeners : Listener, EnchantmentManager {
         }
     }
 
-    // Main function for enchantments relating to entity deaths
     @EventHandler
     fun mainProjectileDeathHandler(event: EntityDeathEvent) {
         if (event.entity.killer !is LivingEntity) return
@@ -250,22 +220,16 @@ object RangedListeners : Listener, EnchantmentManager {
         val victim: LivingEntity = event.entity
 
         dispatchTags(
-            projectile.scoreboardTags.toSet(), // Prevent async problems
+            projectile.scoreboardTags.toSet(),
             projectileDeathEnchantmentsMap,
             ProjectileDeathContext(event, projectile, victim),
         )
     }
 
-    // Main function for enchantments relating to loading crossbows
     @EventHandler
     fun crossbowLoadingHandler(event: EntityLoadCrossbowEvent) {
-        // Currently a no-op: crossbow enchant handling is not implemented yet.
-        // NOTE: the original guard returned when the crossbow *had* meta (inverted),
-        // and the body was commented out — so nothing ran in either branch.
-        // When you wire this up, the guard should be `if (!event.crossbow.hasItemMeta()) return`.
     }
 
-    // Main function for readying arrows
     @EventHandler
     fun bowReadyHandler(event: PlayerReadyArrowEvent) {
         if (!event.bow.hasItemMeta()) return
@@ -274,9 +238,7 @@ object RangedListeners : Listener, EnchantmentManager {
         }
     }
 
-    // Helper function to clone projectiles and their tags and to omit provided ones
     internal fun Projectile.cloneAndTag(projectile: Projectile, omitList: List<String> = listOf()) {
-        // CAN HAVE SET SHOOT ON to launch event again but need to fix bugs
         if (this is AbstractArrow && projectile is AbstractArrow) {
             itemStack = projectile.itemStack
             isPersistent = false
@@ -297,35 +259,24 @@ object RangedListeners : Listener, EnchantmentManager {
         }
         if (this is Firework) {
             fireworkMeta = (projectile as Firework).fireworkMeta
-            //setGravity(false)
         }
-        // Tags
         for (tag in projectile.scoreboardTags) {
             if (tag in omitList) continue
-            //if (tag == EntityTags.ORIGINAL_ARROW)
             this.addScoreboardTag(tag)
         }
-        // Stats
         fireTicks = projectile.fireTicks
-        setGravity(projectile.hasGravity()) // Perpetual
-        // Shooter
+        setGravity(projectile.hasGravity())
         shooter = projectile.shooter
         setHasLeftShooter(false)
     }
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ─────────────────────────────── ENCHANTMENTS ─────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
 
     private fun alchemyArtilleryShoot(projectile: Entity, level: Int) {
         val durationScale = 1 + (0.2 * level)
         val speedScale = 1 + (0.1 * level)
 
-        // Extension functions
         fun PotionEffect.scaled() = PotionEffect(type, (duration * durationScale).toInt(), amplifier)
         fun List<PotionEffect>.scaleAll() = map { it.scaled() }
 
-        // Get contents
         val contents = when (projectile) {
             is Arrow ->  {
                 val entityPotionContents = projectile.getData(DataComponentTypes.POTION_CONTENTS)
@@ -352,7 +303,6 @@ object RangedListeners : Listener, EnchantmentManager {
             }
             .build()
 
-        // Build contents
         when(projectile) {
             is Arrow -> {
                 projectile.itemStack.setData(DataComponentTypes.POTION_CONTENTS, newContents)
@@ -381,7 +331,7 @@ object RangedListeners : Listener, EnchantmentManager {
             victim.world.spawnParticle(Particle.ELECTRIC_SPARK, victim.location, 10 * modifier, 0.75, 0.5, 0.75)
             val dynamoDamage = (0.4 * modifier) * arrowSpeed
             val damageSource = DamageSource.builder(DamageType.LIGHTNING_BOLT).build()
-            victim.damage(dynamoDamage, damageSource) // Create Damage Source
+            victim.damage(dynamoDamage, damageSource)
         }
         return
     }
@@ -397,7 +347,7 @@ object RangedListeners : Listener, EnchantmentManager {
                 nearby.forEach {
                     it.world.spawnParticle(Particle.ELECTRIC_SPARK, it.location, 15, 0.25, 0.25, 0.25)
                     val damageSource = DamageSource.builder(DamageType.LIGHTNING_BOLT).build()
-                    it.damage(dynamoDamage, damageSource) // Create Damage Source
+                    it.damage(dynamoDamage, damageSource)
                 }
             }
         }
@@ -425,7 +375,7 @@ object RangedListeners : Listener, EnchantmentManager {
                 nearby.forEach {
                     it.world.spawnParticle(Particle.ELECTRIC_SPARK, it.location, 15, 0.25, 0.25, 0.25)
                     val damageSource = DamageSource.builder(DamageType.LIGHTNING_BOLT).build()
-                    it.damage(dynamoDamage, damageSource) // Create Damage Source
+                    it.damage(dynamoDamage, damageSource)
                 }
             }
         }
@@ -468,7 +418,6 @@ object RangedListeners : Listener, EnchantmentManager {
 
     private fun bolaShotEnchantmentHit(projectile: Projectile, victim: LivingEntity) {
         if (victim.location.block.type != Material.AIR) return
-        // Get modifier
         val modifier = projectile.getIntTag(EntityTags.BOLA_SHOT_MODIFIER) ?: return
         victim.location.block.type = Material.COBWEB
         victim.addPotionEffects(listOf(
@@ -491,7 +440,6 @@ object RangedListeners : Listener, EnchantmentManager {
             }
             shooter.addScoreboardTag(EntityTags.IS_BURST_BARRAGING)
             val initialVelocity = projectile.velocity.clone()
-            // Tasks
             val task = BurstBarrageTask(shooter, level, initialVelocity, projectile)
             task.runTaskTimer(Odyssey.instance, 1, 1)
         }
@@ -510,13 +458,11 @@ object RangedListeners : Listener, EnchantmentManager {
         if (projectile.scoreboardTags.contains(EntityTags.CHAIN_REACTION_SPAWNED)) return
         val modifier = projectile.getIntTag(EntityTags.CHAIN_REACTION_MODIFIER) ?: return
         if (modifier <= 1) return
-        // Get Entities
         val lastHitID = projectile.getIntTag(EntityTags.CHAIN_REACTION_LAST_HIT) ?: 0
         val origin = projectile.location.clone()
         val nearby = victim.location.getNearbyLivingEntities(12.0).filter {
             (it != projectile.shooter && it != victim && it.entityId != lastHitID)
         }
-        // Get Nearest
         if (nearby.isEmpty()) return
         var closest = nearby.first()
         var distance = closest.location.distance(origin)
@@ -531,10 +477,8 @@ object RangedListeners : Listener, EnchantmentManager {
                 }
             }
         }
-        // Velocity
         val destination = closest.location.clone()
         val velocity = destination.clone().subtract(origin).toVector().normalize().multiply(speed)
-        // Prevent infinite spawns
         if (!projectile.scoreboardTags.contains(EntityTags.ORIGINAL_ARROW)) {
             projectile.addScoreboardTag(EntityTags.CHAIN_REACTION_SPAWNED)
         }
@@ -564,14 +508,11 @@ object RangedListeners : Listener, EnchantmentManager {
         }
     }
 
-    // Shoots in a radial
     private fun clusterShotEnchantmentHit(projectile: Projectile, victim: LivingEntity) {
         if (!projectile.scoreboardTags.contains(EntityTags.ORIGINAL_ARROW)) return
         val modifier = projectile.getIntTag(EntityTags.CLUSTER_SHOT_MODIFIER) ?: return
-        // Radius
         val radiusAmount = (modifier * 4)
-        for (x in 1..radiusAmount) { // 4/8/12/16
-            // Math
+        for (x in 1..radiusAmount) {
             val angle = Math.PI * 2 * (x / (radiusAmount * 1.0))
             val angularCoordinates: Pair<Double, Double> = Pair(5 * cos(angle), 5 * sin(angle))
             val origin = victim.eyeLocation.clone()
@@ -579,7 +520,6 @@ object RangedListeners : Listener, EnchantmentManager {
             val newVelocity = destination.subtract(origin).toVector().normalize().multiply(1.77)
             val spawnLocation = origin.clone().add(0.0, 0.5, 0.0)
             (projectile.world.spawnEntity(spawnLocation, projectile.type) as Projectile).also {
-                // Projectile
                 it.velocity = newVelocity
                 it.shooter = projectile.shooter
                 it.cloneAndTag(projectile, listOf(EntityTags.CLUSTER_SHOT_ARROW))
@@ -625,14 +565,11 @@ object RangedListeners : Listener, EnchantmentManager {
         (shooter.world.spawnEntity(shooter.eyeLocation, projectile.type) as Projectile).also {
             it.cloneAndTag(projectile)
             it.addScoreboardTag(EntityTags.DOUBLE_TAP_SHOT)
-            //val speed = projectile.velocity.clone().length() * 0.95
-            //it.velocity = shooter.eyeLocation.direction.clone().normalize().multiply(speed)
             it.velocity = projectile.velocity.clone().multiply(0.95)
         }
 
     }
 
-    // Quantum Entanglement does TP (legendary affix)
     private fun entanglementEnchantmentShoot(projectile: Entity, level: Int) {
         with(projectile) {
             addScoreboardTag(EntityTags.ENTANGLEMENT_ARROW)
@@ -648,7 +585,6 @@ object RangedListeners : Listener, EnchantmentManager {
         }
         if (nearby.isEmpty()) return
         val other = nearby.first()
-        // Math
         val origin1 = victim.eyeLocation.clone()
         val destination1 = other.eyeLocation.clone()
         val origin2 = other.eyeLocation.clone()
@@ -665,7 +601,6 @@ object RangedListeners : Listener, EnchantmentManager {
     private fun fanFireEnchantmentShoot(projectile: Entity, shooter: LivingEntity, level: Int) {
         if (projectile !is Projectile) return
         if (projectile.scoreboardTags.contains(EntityTags.FAN_FIRE_SHOT)) return
-        // Math
         val vector1 = shooter.eyeLocation.direction
         val getVector2 = { destination: Location, orig: Location -> destination.clone().subtract(orig).toVector() }
         val nearby = shooter.world.getNearbyLivingEntities(shooter.location, 8.0).filter {
@@ -674,13 +609,11 @@ object RangedListeners : Listener, EnchantmentManager {
         if (nearby.isEmpty()) return
         val counter = minOf(nearby.size, level)
         val origin = shooter.eyeLocation.clone()
-        // Run shoot
         for (x in 1..counter) {
             val target = nearby[x - 1]
             (shooter.world.spawnEntity(shooter.eyeLocation, projectile.type) as Projectile).also {
                 it.cloneAndTag(projectile)
                 it.scoreboardTags.add(EntityTags.FAN_FIRE_SHOT)
-                // Velocity
                 val speed = projectile.velocity.length() * 0.5
                 val destination = target.eyeLocation.clone()
                 val velocity = destination.subtract(origin).toVector().normalize().multiply(speed)
@@ -722,26 +655,22 @@ object RangedListeners : Listener, EnchantmentManager {
     private fun overchargeEnchantmentLoad(player: Player, bow: ItemStack, level: Int) {
         if (player.scoreboardTags.contains(EntityTags.OVERCHARGING)) return
         player.scoreboardTags.add(EntityTags.OVERCHARGING)
-        // Prevent Spam
         player.setIntTag(EntityTags.OVERCHARGE_MODIFIER, 0)
-        // Task
         val task = OverchargeTask(player, bow, level)
         val delay = (20 * 2)
         if (currentOverchargeTasks[player.uniqueId] != null) {
             currentOverchargeTasks[player.uniqueId]?.cancel()
         }
         currentOverchargeTasks[player.uniqueId] = task
-        task.runTaskTimer(Odyssey.instance, delay.toLong(), 10) // Run Effects every other
+        task.runTaskTimer(Odyssey.instance, delay.toLong(), 10)
     }
 
     private fun overchargeEnchantmentShoot(projectile: Entity, shooter: LivingEntity, bow: ItemStack) {
         if (!shooter.scoreboardTags.contains(EntityTags.OVERCHARGING)) return
         val modifier = shooter.getIntTag(EntityTags.OVERCHARGE_MODIFIER) ?: return
-        // Remove all responsible tags
         shooter.removeScoreboardTag(EntityTags.OVERCHARGING)
         shooter.removeTag(EntityTags.OVERCHARGE_MODIFIER)
         if (modifier == 0) return
-        // Get task
         val task = currentOverchargeTasks[shooter.uniqueId] ?: return
         val taskBow = task.bow
         task.cancel()
@@ -776,32 +705,25 @@ object RangedListeners : Listener, EnchantmentManager {
     }
 
     private fun rainOfArrowsEnchantmentHit(projectile: Projectile, victim: LivingEntity) {
-        //if (!projectile.scoreboardTags.contains(EntityTags.ORIGINAL_ARROW)) return
         val modifier = projectile.getIntTag(EntityTags.RAIN_OF_ARROWS_MODIFIER) ?: return
 
         val arrowCount = modifier * 6
         val strikeLocation = victim.location.clone()
 
-        // 1s delay before arrows launch
         Odyssey.instance.server.scheduler.runTaskLater(Odyssey.instance, Runnable {
-
-            // Warning particles at ground target during the delay (spawned immediately, visible before arrows fall)
             strikeLocation.world?.spawnParticle(Particle.ELECTRIC_SPARK, strikeLocation, 30, 0.6, 0.1, 0.6, 0.05)
 
             for (x in 1..arrowCount) {
-                // Spread arrows evenly in a radial pattern
                 val angle = Math.PI * 2 * (x / (arrowCount * 1.0))
-                val spreadRadius = 0.6 // Tight spread at launch so they fan out naturally
+                val spreadRadius = 0.6
                 val lateralX = spreadRadius * cos(angle)
                 val lateralZ = spreadRadius * sin(angle)
 
-                // Launch from slightly above victim location so arrows clear the target
                 val spawnLocation = strikeLocation.clone().add(lateralX, 1.0, lateralZ)
 
-                // Upward velocity with slight outward spread — goes up 6-10 blocks then arcs down
                 val upwardVelocity = org.bukkit.util.Vector(
-                    lateralX * 0.25,  // slight outward drift
-                    1.8,              // ~8 block apex
+                    lateralX * 0.25,
+                    1.8,
                     lateralZ * 0.25
                 )
 
@@ -811,7 +733,7 @@ object RangedListeners : Listener, EnchantmentManager {
                     it.cloneAndTag(projectile, listOf(EntityTags.RAIN_OF_ARROWS_ARROW))
                 }
             }
-        }, 20L) // 20 ticks = 1 second
+        }, 20L)
     }
 
     private fun ricochetEnchantmentShoot(projectile: Entity, level: Int) {
@@ -830,19 +752,16 @@ object RangedListeners : Listener, EnchantmentManager {
     private fun ricochetEnchantmentBlockHit(projectile: Projectile, normalVector: Vector) {
         val bounce = projectile.getIntTag(EntityTags.RICOCHET_BOUNCE) ?: return
         val modifier = projectile.getIntTag(EntityTags.RICOCHET_MODIFIER) ?: return
-        // Check if it can bounce more
         if (bounce < modifier) {
             projectile.setIntTag(EntityTags.RICOCHET_BOUNCE, bounce + 1)
         }
         else {
             return
         }
-        // Spawn New Arrow
         (projectile.world.spawnEntity(projectile.location.clone(), projectile.type) as Projectile).also {
             it.cloneAndTag(projectile)
             it.setIntTag(EntityTags.RICOCHET_BOUNCE, bounce + 1)
             it.setIntTag(EntityTags.RICOCHET_MODIFIER, modifier)
-            // Math
             val normal = normalVector.clone().normalize()
             val input = projectile.velocity.clone().normalize()
             it.velocity = input.subtract(normal.multiply(input.dot(normal) * 2.0)).normalize().multiply(max(projectile.velocity.length() - 0.3, 0.0))
@@ -881,7 +800,6 @@ object RangedListeners : Listener, EnchantmentManager {
 
     private fun singularityShotEnchantmentShoot(projectile: Entity, level: Int, shooter: LivingEntity) {
         with(projectile) {
-            // Task
             addScoreboardTag(EffectTags.GRAVITY_WELLED)
             addScoreboardTag(EntityTags.MOVING_SINGULARITY)
             val modifier = (level * 1) + 1
@@ -920,7 +838,6 @@ object RangedListeners : Listener, EnchantmentManager {
             val isSoulRended = it.getIntTag(EntityTags.SOUL_RENDED_BY) == activator.entityId
             if (isSoulRended) {
                 val modifier = it.getIntTag(EntityTags.SOUL_REND_MODIFIER)!!
-                // Damage
                 val soulRendDamage = it.arrowsInBody * (modifier * 1.0)
                 it.damage(soulRendDamage, activator)
                 it.arrowsInBody = 0
@@ -937,10 +854,9 @@ object RangedListeners : Listener, EnchantmentManager {
             if (projectile !is Projectile) return
             addScoreboardTag(EntityTags.TEMPORAL_ARROW)
             setIntTag(EntityTags.TORRENT_MODIFIER, level)
-            // Task
             val task = TemporalTorrentTask(level, projectile.velocity.clone(), projectile)
             projectile.velocity = projectile.velocity.clone().multiply(1.0 - (0.1 * level))
-            task.runTaskTimer(Odyssey.instance, 0, 4) // Every 4 ticks / 0.2 secs
+            task.runTaskTimer(Odyssey.instance, 0, 4)
         }
     }
 

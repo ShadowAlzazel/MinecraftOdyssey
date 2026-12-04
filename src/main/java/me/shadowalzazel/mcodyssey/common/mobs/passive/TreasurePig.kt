@@ -68,7 +68,7 @@ object TreasurePig : OdysseyMob(
     class DroppingLootTask(private val pig: Pig) : BukkitRunnable() {
         private var counter = 0
         override fun run() {
-            if (pig.isDead || counter >= 40) { // 20 seconds
+            if (pig.isDead || counter >= 40) {
                 cancel()
                 return
             }

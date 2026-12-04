@@ -14,31 +14,21 @@ import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
-/* ============================================================================
- *  1. SPEECH
- *  Every line the Ambassador can say. Names describe *when* the line fires;
- *  the text is entirely yours to edit. Add as many variants per line as you
- *  like — one is chosen at random each time. Use <player> / <host> tokens.
- * ========================================================================== */
-
 enum class AmbassadorLine : DialogueKey {
-    // Arrival / departure
     ARRIVAL,
     DEFEATED,
     DEPARTED,
 
-    // Being struck (trading phase)
-    FIRST_STRIKE,          // a player's very first hit
-    STRUCK_NEUTRAL,        // ordinary hit, uses <player>
-    STRUCK_DISLIKED,       // hit from a low-likeness player, uses <player>
-    STRUCK_LIKED,          // likeness >= 25
-    STRUCK_BELOVED,        // likeness >= 65
-    APPEASEMENT_WARNING,   // appeasement dipping dangerously low
-    ENRAGED,               // patience broken -> combat begins
-    NONPLAYER_STRUCK,      // damaged by something that isn't a player
+    FIRST_STRIKE,
+    STRUCK_NEUTRAL,
+    STRUCK_DISLIKED,
+    STRUCK_LIKED,
+    STRUCK_BELOVED,
+    APPEASEMENT_WARNING,
+    ENRAGED,
+    NONPLAYER_STRUCK,
     NONPLAYER_PATIENCE_BROKEN,
 
-    // Attacks
     SKY_BOMBARD,
     GRAVITY_LAUNCH,
     HIJACK,
@@ -46,7 +36,6 @@ enum class AmbassadorLine : DialogueKey {
     FALLING_SINGULARITY,
     VOID_PULL,
 
-    // Gifts
     GIFT_COOLDOWN,
     GIFT_MAXED,
     GIFT_REJECT_ENCHANTS,
@@ -145,20 +134,9 @@ object AmbassadorDialogue {
         pack.send(audience, line, vars)
 }
 
-/* ============================================================================
- *  2. THE TRADE ECONOMY
- *  Was a 200-line `when` block; now it's a table you can read at a glance.
- *
- *  Each entry says how much a gift shifts likeness/patience, what line (if any)
- *  it triggers, and what the player gets back. Rewards run in a [GiftContext],
- *  so they can branch on the boss's current appeasement or the giver's rank.
- * ========================================================================== */
-
-/** Context handed to a reward block: who gave, to whom, and the current mood. */
 class GiftContext(
     val player: Player,
     val boss: TheAmbassador,
-    /** 1..N scaling factor derived from the giver's likeness (higher = better rewards). */
     val extraValue: Int,
 ) {
     val appeasement: Double get() = boss.appeasement
@@ -180,14 +158,11 @@ class GiftReaction(
 )
 
 class GiftTable private constructor(private val reactions: Map<Material, GiftReaction>) {
-
-    /** null = the Ambassador simply isn't interested; the item is handed back. */
     fun reactionFor(material: Material): GiftReaction? = reactions[material]
 
     class Builder {
         private val reactions = mutableMapOf<Material, GiftReaction>()
 
-        /** Register one reaction for one or more materials. */
         fun gift(
             vararg materials: Material,
             likeness: Int = 0,
@@ -203,7 +178,6 @@ class GiftTable private constructor(private val reactions: Map<Material, GiftRea
     }
 
     companion object {
-        // Sapling -> (log, planks) so nine near-identical blocks collapse to a loop.
         private val SAPLINGS = mapOf(
             Material.OAK_SAPLING to (Material.OAK_LOG to Material.OAK_PLANKS),
             Material.BIRCH_SAPLING to (Material.BIRCH_LOG to Material.BIRCH_PLANKS),
@@ -228,7 +202,6 @@ class GiftTable private constructor(private val reactions: Map<Material, GiftRea
             Material.MUSIC_DISC_OTHERSIDE, Material.MUSIC_DISC_STRAD, Material.MUSIC_DISC_WAIT, Material.MUSIC_DISC_CAT,
         )
 
-        /** The Ambassador's palate. Edit freely — this is the whole economy. */
         fun ambassador(): GiftTable = Builder().apply {
             gift(Material.NETHER_STAR, likeness = 30) {
                 val enchantments = ItemEnchantments.itemEnchantments().add(
@@ -322,7 +295,6 @@ class GiftTable private constructor(private val reactions: Map<Material, GiftRea
                 give(Material.COAST_ARMOR_TRIM_SMITHING_TEMPLATE)
             }
 
-            // All the tree saplings, generated instead of hand-written.
             SAPLINGS.forEach { (sapling, wood) ->
                 val (log, planks) = wood
                 gift(sapling, likeness = 5) {

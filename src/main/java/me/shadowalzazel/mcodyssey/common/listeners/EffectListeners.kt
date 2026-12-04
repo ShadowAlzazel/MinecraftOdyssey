@@ -30,13 +30,11 @@ object EffectListeners : Listener, EffectsManager {
     fun mainDamageHandler(event: EntityDamageEvent) {
         if (event.entity !is LivingEntity) return
         val entity = event.entity as LivingEntity
-        // Accursed
         if (!entity.isDead) {
             if (entity.scoreboardTags.contains(EffectTags.ACCURSED)) event.damage *= 1.30
         }
 
         if (entity.scoreboardTags.contains(EffectTags.BARRIER)) {
-            // maybe make a PDC
             event.damage = maxOf(event.damage - 3.0, 0.0)
         }
 
@@ -65,17 +63,12 @@ object EffectListeners : Listener, EffectsManager {
         }
     }
 
-
-    /*-----------------------------------------------------------------------------------------------*/
-
-    // Main Consumption Handler
     @EventHandler
     fun potionConsumeHandler(event: PlayerItemConsumeEvent) {
         if (!event.item.hasItemMeta()) return
         if (event.item.itemMeta !is PotionMeta) return
         when(event.item.type) {
             Material.POTION -> {
-                //potionDrinkHandler(event)
                 auraPotionDrinking(event)
             }
             else -> {
@@ -96,10 +89,8 @@ object EffectListeners : Listener, EffectsManager {
         val item = event.item
         if (item.getItemNameFromData() != "aura_potion") return
         if (item.getData(DataComponentTypes.POTION_CONTENTS) == null) return
-        // Task
         val effects = getPotionEffects(item) ?: return
         val task = AuraPotionEffect(event.player, effects, 20, Color.GREEN)
-        // TODO: Stacking Aura Effects
         task.runTaskTimer(Odyssey.instance, 0, 20)
     }
 
@@ -107,14 +98,12 @@ object EffectListeners : Listener, EffectsManager {
 
     private fun potionDrinkHandler(event: PlayerItemConsumeEvent) {
         if (event.item.type != Material.POTION) return
-        // Potion Item Tag Getters
         val item = event.item
         val isOdysseyEffect = item.hasOdysseyEffectTag() && item.hasItemIdTag()
         if (isOdysseyEffect) {
             val effect = item.getCustomEffectTag()
             val duration = item.getCustomEffectTimeInTicks()
             val amplifier = item.getCustomEffectAmplifier()
-            // Apply to Player
             event.player.addOdysseyEffect(effect, duration, amplifier)
         }
 
@@ -122,27 +111,18 @@ object EffectListeners : Listener, EffectsManager {
 
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // Main Splash Handler
     fun splashPotionHandler(event: PotionSplashEvent) {
-        // Potion Item Tag Getters
         if (!event.potion.item.hasItemMeta()) return
         if (!event.potion.item.hasOdysseyEffectTag()) return
         if (!event.potion.item.hasItemIdTag()) return
         val effect = event.potion.item.getCustomEffectTag()
         val duration = event.potion.item.getCustomEffectTimeInTicks()
         val amplifier = event.potion.item.getCustomEffectAmplifier()
-        // Assign Per Entity for Intensity
         for (entity in event.affectedEntities) {
-            // For Vials -> Lower Intensity
-            // For Large Potions -> Increase Intensity
-            //entity.addOdysseyEffect(effect, duration, amplifier, event.getIntensity(entity))
         }
     }
 
-    // Main function regarding lingering potions
     fun lingeringSplashHandler(event: LingeringPotionSplashEvent) {
-        // Potion Item Tag Getters
         val potionItem = event.entity.item
         if (!potionItem.hasItemMeta()) return
         val potionMeta = potionItem.itemMeta as PotionMeta
@@ -155,9 +135,7 @@ object EffectListeners : Listener, EffectsManager {
         }
         if (!potionItem.hasItemIdTag()) return
         if (!potionItem.hasOdysseyEffectTag()) return
-        // Huge buff to lingering if made sticky
         val isSticky = potionItem.hasTag(ItemDataTags.IS_LINGERING_STICKY)
-        // Create Cloud
         event.areaEffectCloud.also {
             it.addCustomEffect(PotionEffect(PotionEffectType.UNLUCK, 0, 0), false)
             it.radius = 3F
@@ -176,23 +154,17 @@ object EffectListeners : Listener, EffectsManager {
         createOdysseyEffectCloud(event.entity, event.areaEffectCloud)
     }
 
-    // Main function for detecting entity clouds from alchemy potions
     @EventHandler
     fun effectCloudApplyHandler(event: AreaEffectCloudApplyEvent) {
         if (!event.entity.scoreboardTags.contains(EntityTags.CUSTOM_EFFECT_CLOUD)) return
         val effect = event.entity.getCloudEffectTag()
         val duration = event.entity.getCloudEffectTimeInTicks()
         val amplifier = event.entity.getCloudEffectAmplifier()
-        //if (!event.entity.scoreboardTags.contains(EntityTags.TIMED_CLOUD)) return
-        // Assign per Entity
         for (entity in event.affectedEntities) {
             entity.addOdysseyEffect(effect, duration, amplifier)
         }
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-
-    // Main function for potion arrows application
     @EventHandler
     fun tippedArrowApplyHandler(event: ProjectileHitEvent) {
         if (event.entity !is Arrow) return
@@ -200,18 +172,14 @@ object EffectListeners : Listener, EffectsManager {
         if (event.hitEntity !is LivingEntity) return
         val arrow = event.entity as Arrow
         if (arrow.itemStack.type != Material.TIPPED_ARROW) return
-        // Check Custom Effect Tags
         val item = arrow.itemStack
         if (!item.hasOdysseyEffectTag()) return
-        // Apply effect
         val effect = item.getCustomEffectTag()
         val duration = item.getCustomEffectTimeInTicks()
         val amplifier = item.getCustomEffectAmplifier()
-        // Apply to Player
         (event.hitEntity as LivingEntity).addOdysseyEffect(effect, duration, amplifier)
     }
 
-    // Main function for potion arrow creation
     @EventHandler
     fun fletchingTableTippedArrowHandler(event: PlayerInteractEvent) {
         if (event.clickedBlock == null) return
@@ -221,7 +189,6 @@ object EffectListeners : Listener, EffectsManager {
         if (equipment.itemInMainHand.type != Material.ARROW) return
         if (equipment.itemInMainHand.amount < 1) return
         if (equipment.itemInOffHand.type != Material.LINGERING_POTION) return
-        // Get Effect
         val potion = equipment.itemInOffHand
         val effect = potion.getCustomEffectTag()
         val duration = potion.getCustomEffectTimeInTicks()
@@ -235,7 +202,6 @@ object EffectListeners : Listener, EffectsManager {
         }
 
         equipment.itemInMainHand.subtract(1)
-        //equipment.itemInOffHand.subtract(1)
         event.player.inventory.addItem(arrows)
     }
 

@@ -13,12 +13,10 @@ internal fun cloneIllagerSanctum(illager: Illager) : Illager {
         illager.location,
         illager.type,
         CreatureSpawnEvent.SpawnReason.CUSTOM) as Illager).apply {
-        // Set data
         isPersistent = true
         removeWhenFarAway = false
         scoreboardTags.addAll(illager.scoreboardTags)
         scoreboardTags.add(EntityTags.CLONED)
-        // Copy equipment
         MobFactory.factory.copyAndSetEquipment(this, illager)
     }
 }
@@ -28,7 +26,6 @@ internal fun clonePiglinBrute(brute: PiglinBrute) : PiglinBrute {
         brute.location,
         brute.type,
         CreatureSpawnEvent.SpawnReason.CUSTOM) as PiglinBrute).apply {
-        // Set Data
         isPersistent = true
         removeWhenFarAway = false
         scoreboardTags.addAll(brute.scoreboardTags)
@@ -36,10 +33,8 @@ internal fun clonePiglinBrute(brute: PiglinBrute) : PiglinBrute {
         server.scoreboardManager.mainScoreboard.getEntityTeam(brute)?.addEntity(this)
         customName(brute.customName())
 
-        // Copy equipment
         MobFactory.factory.copyAndSetEquipment(this, brute)
 
-        // Roll for trim
         var promoted = true
         var rank = 0
         var trimMaterial: TrimMaterial? = null
@@ -63,17 +58,14 @@ internal fun clonePiglinBrute(brute: PiglinBrute) : PiglinBrute {
             else -> promoted = false
         }
         if (promoted) {
-            // TrimMaterials
             val newTrim = ArmorTrim(trimMaterial!!, TrimPattern.SNOUT)
             MobFactory.factory.trimMobArmor(this, newTrim)
-            // New stats based on rank
             val bonusHealth = (rank * 4.0)
             val bonusDamage = (rank * 1.0)
             MobFactory.factory.setHealthAttribute(this, bonusHealth)
             MobFactory.factory.addAttackAttribute(this, bonusDamage)
         }
-        // Random Enchant
-        val eMax = maxOf((rank * 5), 1) // Clamp from 1..x
+        val eMax = maxOf((rank * 5), 1)
         MobFactory.factory.enchantMobWornArmorRandomly(this, 1..eMax)
 
     }

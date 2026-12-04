@@ -12,20 +12,6 @@ import java.util.concurrent.ThreadLocalRandom
 
 private fun chance(percent: Int) = ThreadLocalRandom.current().nextInt(100) < percent
 
-// ──────────────────────────────────────────────────────────────────────────────
-// ────────────────────── SPAWN CLASS DEFINITIONS ───────────────────────────────
-// ──────────────────────────────────────────────────────────────────────────────
-
-/**
- * What happens to a mob spawned by a spawner *inside* a given structure.
- *
- * Order of operations mirrors the original:
- *   1. every matching archetype runs (they can stack: a trial elite can also be a giant)
- *   2. if none matched, the fallback runs
- *   3. handler tags go on
- *   4. the structure-wide baseline buff lands on top
- *   5. factory is a generic object that has the interface [MobFactory]
- */
 class StructureSpawnProfile(
     val key: String,
     private val archetypes: List<MobArchetype> = emptyList(),
@@ -43,7 +29,6 @@ class StructureSpawnProfile(
     }
 }
 
-/** Natural spawns inside a structure: tag it, maybe reroll its loot table. */
 class NaturalSpawnProfile(
     val key: String,
     private val tag: String,
@@ -61,10 +46,6 @@ class NaturalSpawnProfile(
     }
 }
 
-/**
- * What happens when a structure chunk first generates: clone the hand-placed guards.
- * [bonusChance] is the odds of a third clone for mobs passing [bonusFilter].
- */
 class ChunkPopulateProfile<T : LivingEntity>(
     val key: String,
     private val type: Class<T>,
@@ -82,15 +63,7 @@ class ChunkPopulateProfile<T : LivingEntity>(
     }
 }
 
-// ──────────────────────────────────────────────────────────────────────────────
-// ───────────────────────── SPAWN PROFILE DATA ─────────────────────────────────
-// ──────────────────────────────────────────────────────────────────────────────
-
 object SpawnProfiles {
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // spawner-driven structures
-
     val SHADOW_CHAMBERS = StructureSpawnProfile(
         key = "shadow_chambers",
         archetypes = listOf(
@@ -100,7 +73,6 @@ object SpawnProfiles {
         ),
         fallback = MobArchetypes.SHADOW_BASIC,
         tags = listOf(EntityTags.SPAWN_HANDLED, EntityTags.SHADOW_MOB),
-        // TODO: +20% per 16 blocks of dungeon depth
         baseline = statProfile {
             health(20.0, AttributeTags.SHADOW_CHAMBERS_HEALTH_BONUS)
             attack(3.0, AttributeTags.SHADOW_CHAMBERS_ATTACK_BONUS)
@@ -157,21 +129,15 @@ object SpawnProfiles {
         ),
     )
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // natural spawns
-
     val MINESHAFT = NaturalSpawnProfile("mineshaft", EntityTags.IN_MINESHAFT, "structure_spawns/mineshaft")
     val MINESHAFT_MESA = NaturalSpawnProfile("mineshaft_mesa", EntityTags.IN_MINESHAFT, "structure_spawns/mineshaft")
     val SUPERSHAFT = NaturalSpawnProfile("supershaft", EntityTags.IN_SUPERSHAFT, "structure_spawns/supershaft")
     val LINE_MINE = NaturalSpawnProfile("line_mine", EntityTags.IN_LINE_MINE, "structure_spawns/line_mine")
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // chunk populate
-
     val FORBIDDEN_CASTLE = ChunkPopulateProfile(
         key = "forbidden_castle",
         type = PiglinBrute::class.java,
-        bonusChance = 30, // was `(0..10).random() > 3`, i.e. ~64% despite the "30%" comment
+        bonusChance = 30,
         bonusFilter = { it.scoreboardTags.contains("in.knight") },
         clone = { clonePiglinBrute(it) },
     )
@@ -179,13 +145,10 @@ object SpawnProfiles {
     val SANCTUM = ChunkPopulateProfile(
         key = "sanctum",
         type = Illager::class.java,
-        bonusChance = 30, // same comment/behaviour mismatch as above
+        bonusChance = 30,
         bonusFilter = { it is Vindicator },
         clone = { cloneIllagerSanctum(it) },
     )
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // world rules
 
     val EDGE = statProfile {
         attack(3.0, AttributeTags.MOB_EDGE_ATTACK_BONUS)
@@ -193,10 +156,6 @@ object SpawnProfiles {
     }
 }
 
-/**
- * The single source of truth for "structure key -> what to do".
- * Adding a structure means adding one profile above and one line here — no listener edits.
- */
 object SpawnRegistry {
     private val spawner = listOf(
         SpawnProfiles.SHADOW_CHAMBERS,

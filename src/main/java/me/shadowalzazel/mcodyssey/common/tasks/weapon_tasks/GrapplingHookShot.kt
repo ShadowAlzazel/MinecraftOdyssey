@@ -17,19 +17,16 @@ class GrapplingHookShot(
             cancelShot("Not shot tag")
             return
         }
-        // Check if active
         val hookerActive = !hooker.isDead && hooker.isTicking
         if (!hookerActive || hook.isDead) {
             cancelShot("Not Active")
             return
         }
-        // MAYBE CAN EVEN PULL throughout
         val mainHand = hooker.equipment?.itemInMainHand
         if (mainHand != grapplingHook) {
             cancelShot("Item Not Matching [shot]")
             return
         }
-        // Remove Has shot grapple if successful grappling
         val isGrappling = hooker.scoreboardTags.contains(EntityTags.IS_GRAPPLING)
         if (isGrappling) {
             cancelShot("Successful grapple")
@@ -39,7 +36,6 @@ class GrapplingHookShot(
     }
 
     private fun cancelShot(reason: String) {
-        //println("Canceled because: $reason")
         hooker.removeScoreboardTag(EntityTags.HAS_SHOT_GRAPPLE)
         hook.removeScoreboardTag(EntityTags.GRAPPLE_HOOK)
         this.cancel()

@@ -16,13 +16,11 @@ open class DailyWorldEvent(
 
     var pityRate = 0
 
-    // Roll if this event will activate this day
     fun rollTriggered(world: World, bonus: Int = 0): Boolean {
         val rolled = rate + bonus > (0..100).random()
         return rolled
     }
 
-    // Call to various trigger effects
     fun triggerHandler(world: World, isTriggered: Boolean) {
         if (isTriggered) {
             successfulTrigger(world)
@@ -31,7 +29,6 @@ open class DailyWorldEvent(
         }
     }
 
-    // Handled after triggered
     fun activate(world: World) {
         activationHandler(world)
     }
@@ -44,8 +41,6 @@ open class DailyWorldEvent(
         failedToTriggerHandler(world)
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // Utility functions
     internal fun checkPlayerConditions(player: Player): Boolean {
         val passed = playerConditions.all { it.checkEntityConditions(player) }
         return passed
@@ -57,10 +52,6 @@ open class DailyWorldEvent(
         }
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // Open functions for all logic and effects
-
-    // Runs once on activation
     open fun successfulTriggerHandler(world: World) {
 
     }
@@ -69,22 +60,17 @@ open class DailyWorldEvent(
 
     }
 
-    // Runs on activation
     open fun activationHandler(world: World) {
         println("Activated the event ${this.name}")
     }
 
-    // Runs every specified delay
-    // create task
     open fun persistentActionHandler(world: World) {
         val players = world.players
         for (p in players) {
-            //println("${p.name} has been Detected!!")
         }
 
     }
 
-    // Pass this function into world listener
     open fun persistentSpawningHandler(event: CreatureSpawnEvent) {
 
     }

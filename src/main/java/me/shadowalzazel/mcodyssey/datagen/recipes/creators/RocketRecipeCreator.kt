@@ -12,12 +12,10 @@ import org.bukkit.inventory.recipe.CraftingBookCategory
 class RocketRecipeCreator {
 
     internal fun blazingRocketsRecipe(tier: Int, tierName: String): ShapelessRecipe {
-        // New Rocket
         val rocket = Item.BLAZING_ROCKET.newItemStack(3)
         rocket.itemMeta = (rocket.itemMeta as FireworkMeta).also {
             it.power = tier + 3
         }
-        // Recipe
         val recipe = ShapelessRecipe(NamespacedKey(Odyssey.instance, "blazing_rocket_tier_$tierName"), rocket).apply {
             addIngredient(2, Material.GUNPOWDER)
             addIngredient(tier, Material.BLAZE_POWDER)

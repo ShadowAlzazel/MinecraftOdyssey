@@ -20,13 +20,12 @@ object Savage {
 
     fun spawn(world: World, location: Location): Zombie {
         val mob = world.spawnEntity(location, EntityType.ZOMBIE) as Zombie
-        mob.addScoreboardTag(EntityTags.SAVAGE) // <- required: SAVAGE.predicate matches on this
+        mob.addScoreboardTag(EntityTags.SAVAGE)
         mob.customName(Component.text("Savage", TextColor.color(220, 216, 75)))
         MobFactory.factory.applyArchetype(mob, MobArchetypes.SAVAGE)
         return mob
     }
 
-    /** The horse-riding bit is bespoke, so it's layered on top rather than baked into the archetype. */
     fun spawnKnight(world: World, location: Location): Pair<Zombie, ZombieHorse> {
         val knight = spawn(world, location).apply {
             customName(Component.text("Savage Knight", TextColor.color(220, 216, 75)))

@@ -43,10 +43,6 @@ class FoodRecipes {
         )
     }
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ────────────────────────────────── RECIPES ───────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
     private fun crystalCandyRecipe(): ShapelessRecipe {
         val result = Item.CRYSTAL_CANDY.newItemStack(2)
         return ShapelessRecipe(NamespacedKey(Odyssey.instance, "crystal_candy"), result).apply {
@@ -74,9 +70,6 @@ class FoodRecipes {
             category = CraftingBookCategory.MISC
         }
     }
-
-    // TODO: Breakfast Burrito
-    // BURGER
 
     private fun berryTartRecipe(): ShapedRecipe {
         val result = Item.BERRY_TART.newItemStack(4)
@@ -264,11 +257,6 @@ class FoodRecipes {
             category = CraftingBookCategory.MISC
         }
     }
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ────────────────────────────────── PETS ──────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
 
     private fun dogSpinachRecipe(): ShapedRecipe {
         val result = Item.DOG_SPINACH.newItemStack(2)

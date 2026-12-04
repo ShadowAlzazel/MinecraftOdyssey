@@ -17,21 +17,19 @@ object PlaceFeatureArchaicSeed : DataTagManager {
         val archaicSeed = sender.equipment!!.itemInMainHand
         if (!archaicSeed.hasItemMeta()) return false
         if (!archaicSeed.hasTag(ItemDataTags.IS_ARCHAIC_SEED)) return false
-        // Plant
 
         println("RUN PLACE COMMAND")
 
         val seedNamespaces = listOf(
-            "terralith:highlands/forest/trees_maple", // Forested Highlands
-            "terralith:highlands/temperate/cloud_trees", // Temperate Highland
-            "terralith:flower/lavender/main_tree", // Lavender Forest
-            "terralith:flower/blue/birch_tree", // Moonlight Grove
-            "odyssey:aspen_forest/tree_aspen", // Aspen Forest
-            "odyssey:bayou/tree_tall", // Bayou
-            "odyssey:pantanal/tree_blob" // Pantanal
+            "terralith:highlands/forest/trees_maple",
+            "terralith:highlands/temperate/cloud_trees",
+            "terralith:flower/lavender/main_tree",
+            "terralith:flower/blue/birch_tree",
+            "odyssey:aspen_forest/tree_aspen",
+            "odyssey:bayou/tree_tall",
+            "odyssey:pantanal/tree_blob"
         )
 
-        // TEMP ON SNIFFER DIG SET NAMESPACE ON ITEM
         val seedNamespace = if (archaicSeed.hasTag(ItemDataTags.ARCHAIC_NAMESPACE)) {
             archaicSeed.getStringTag(ItemDataTags.ARCHAIC_NAMESPACE)
         } else {
@@ -49,7 +47,6 @@ object PlaceFeatureArchaicSeed : DataTagManager {
         with(sender.world) {
             spawnParticle(Particle.CRIT, sender.location, 30, 0.35, 0.5, 0.35)
         }
-        //sender.performCommand("place feature $seedNamespace $coordinates")
 
         return true
     }

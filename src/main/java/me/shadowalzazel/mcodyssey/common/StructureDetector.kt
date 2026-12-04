@@ -20,7 +20,6 @@ class StructureDetector(val odyssey: Odyssey) : BukkitRunnable(), StructureHelpe
 
     init {
         val structureRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE)
-        //val defaultStructure = structureRegistry.get(Key.key("mineshaft"))!!
         shadowChambers = structureRegistry.get(NamespacedKey(Odyssey.instance, "shadow_chambers"))!!
         trialKeep = structureRegistry.get(NamespacedKey(Odyssey.instance, "trial_keep"))!!
         digSite = structureRegistry.get(NamespacedKey(Odyssey.instance, "dig_site"))!!

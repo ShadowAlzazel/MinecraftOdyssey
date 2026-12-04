@@ -22,10 +22,6 @@ import org.bukkit.inventory.meta.Repairable
 
 @Suppress("UnstableApiUsage")
 internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, ItemToolTipManager {
-
-    /*-- Shared component helpers ------------------------------------------------------------*/
-
-    /** Writes the map back to the correct component and refreshes the tooltip. */
     private fun ItemStack.writeEnchants(enchants: Map<Enchantment, Int>) {
         val component = enchantComponent()
         if (enchants.isEmpty()) unsetData(component)
@@ -42,8 +38,6 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
         }
     }
 
-    /*-- Tomes -------------------------------------------------------------------------------*/
-
     fun tomeOfDischargeOnItem(item: ItemStack, viewers: List<HumanEntity>): ItemStack? {
         val enchants = item.readEnchants()
         if (enchants.isEmpty()) {
@@ -54,7 +48,6 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
         val dischargeEnchant = enchants.keys.random()
         val remaining = enchants - dischargeEnchant
 
-        // An enchanted book with zero stored enchants is a broken item — hand back a plain book.
         val isBook = item.type == Material.ENCHANTED_BOOK
         val result = if (isBook && remaining.isEmpty()) {
             ItemStack(Material.BOOK, 1)
@@ -96,7 +89,6 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
         val (ench, currentLevel) = upgradeable.random()
         val newLevel = minOf(ench.maxLevel, currentLevel + 1)
 
-        // Books ignore the enchantability budget; gear does not.
         val isBook = item.enchantComponent() == DataComponentTypes.STORED_ENCHANTMENTS
         if (!isBook) {
             val projected = item.getUsedEnchantabilityPoints() -
@@ -144,7 +136,6 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
         return imitatedBook
     }
 
-    /** Extracts one enchantment onto a book, without destroying the source. */
     fun tomeOfExtractionOnItem(item: ItemStack, viewers: List<HumanEntity>): ItemStack? {
         val enchants = item.readEnchants()
         if (enchants.isEmpty()) {
@@ -179,7 +170,6 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
         return extractedBook
     }
 
-    /** Removes all enchants and gives XP. Destroys the item. */
     fun tomeOfAvariceOnItem(item: ItemStack, viewers: List<HumanEntity>): ItemStack? {
         if (item.readEnchants().isEmpty()) {
             viewers.forEach { it.broadcastBarMessage("This item needs to be enchanted to use this tome.") }
@@ -201,9 +191,6 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
         }
     }
 
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Fail Message
     private fun LivingEntity.broadcastBarMessage(reason: String, color: TextColor = CustomColors.ENCHANT.color) {
         this.sendActionBar(
             Component.text(

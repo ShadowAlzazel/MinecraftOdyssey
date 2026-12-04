@@ -27,25 +27,16 @@ interface RegistryTagManager {
         return TagKey.create(registryKey, namespacedKey)
     }
 
-    /**
-     * Gets a custom collection from a custom DataPack data tag registry.
-     */
     fun <T: Keyed> getTagFromRegistry(
         registryKey: RegistryKey<T>,
         location: String,
         namespace: String): Tag<T> {
-        //val blockRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BLOCK)
-        //val tagKey = TagKey.create(RegistryKey.BLOCK, NamespacedKey.minecraft("mineable/axe"))
-        //return blockRegistry.getTag(tagKey)
         val namespacedKey = if (namespace == "odyssey") createOdysseyKey(location) else createMinecraftKey(location)
         val paperRegistry = RegistryAccess.registryAccess().getRegistry(registryKey)
         val tagKey = TagKey.create(registryKey, namespacedKey)
         return paperRegistry.getTag(tagKey)
     }
 
-    /**
-     * Gets a collection from a Minecraft data tag registry.
-     */
     fun <T: Keyed> getTagFromMinecraftRegistry(registryKey: RegistryKey<T>, location: String): Tag<T> {
         val namespacedKey = createMinecraftKey(location)
         val paperRegistry = RegistryAccess.registryAccess().getRegistry(registryKey)
@@ -53,20 +44,12 @@ interface RegistryTagManager {
         return paperRegistry.getTag(tagKey)
     }
 
-    /**
-     *
-     *
-     *
-     * Example: val armorSet = getCollectionFromTag(RegistryKey.ENCHANTMENT, "in_table/armor")
-     */
     fun <T: Keyed> getCollectionFromKey(
         registryKey: RegistryKey<T>,
         location: String,
         namespace: String): Collection<T> {
-        // Create a tag with given registry key and location
         val registry = getPaperRegistry(registryKey)
         val tag = getTagFromRegistry(registryKey, location, namespace)
-        // Get Collection
         val listOfValues: MutableList<T> = mutableListOf()
         for (tagEntry in tag.values()) {
             val value = registry.get(tagEntry.key()) ?: continue
@@ -79,7 +62,6 @@ interface RegistryTagManager {
     fun <T: Keyed> getCollectionFromTag(
         registryKey: RegistryKey<T>,
         tag: Tag<T>): Collection<T> {
-        // Get Collection
         val registry = getPaperRegistry(registryKey)
         val listOfValues: MutableList<T> = mutableListOf()
         for (tagEntry in tag.values()) {

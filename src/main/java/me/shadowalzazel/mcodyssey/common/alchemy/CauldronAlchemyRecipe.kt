@@ -21,10 +21,8 @@ class CauldronAlchemyRecipe (
 ) : DataTagManager {
 
     fun validateRecipe(itemEntities: MutableCollection<Item>, fuel: Material): Boolean {
-        // Easy Checks
         if (ingredients.size != itemCount) return false
         if (fuel !in fuels) return false
-        // Loop through all Items to find the ingredientChoice
         var matchedItems = 0
         itemEntities.forEach {
             for (choice in ingredients) {
@@ -34,9 +32,7 @@ class CauldronAlchemyRecipe (
                 }
             }
         }
-        // If matchedItems != ingredient choice not all items where validated
         if (ingredients.size != matchedItems) return false
-        // Passed All Sentries
         return true
     }
 
@@ -48,10 +44,8 @@ class CauldronAlchemyRecipe (
         if (isCombination) {
             createCombination(items, item)
         }
-        // Remove Items
         for (entity in itemEntities) entity.remove()
         val cauldron = location.block
-        // Run new Task
         CauldronBrewTask(cauldron, item).runTaskTimer(Odyssey.instance, 0, 2)
     }
 
@@ -59,10 +53,8 @@ class CauldronAlchemyRecipe (
         val potions = items.filter { it.hasEffects() }
         val isSpecialCombo = ingredients.any { it is IngredientChoice.PotionEffectChoice }
         val concentration = if (isSpecialCombo) { 1.25 } else { maxOf(1.4 - (potions.size * 0.2), 0.2) }
-        // Apply effects
         val builder = PotionContents.potionContents()
         for (potion in potions) {
-            // Add effects from previous potions
             val potionData = potion.getPotionContents() ?: continue
             val rawEffects = potionData.potion()?.potionEffects ?: mutableListOf()
             val customEffects = potionData.customEffects()

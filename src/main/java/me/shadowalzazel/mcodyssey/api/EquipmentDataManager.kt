@@ -18,7 +18,6 @@ interface EquipmentDataManager : DataTagManager {
         if (toolTypeTag != null) return toolTypeTag
 
         val nameId = item.getItemNameId()
-        //val modelId = item.getData(DataComponentTypes.ITEM_MODEL)
         val odysseyTools = ToolType.getOdysseyTypes()
         val vanillaTools = ToolType.getVanillaTypes()
         val toolType = odysseyTools.find { nameId.contains(it.toolName) }

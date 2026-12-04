@@ -25,7 +25,6 @@ object VillagerListeners : Listener, RegistryTagManager {
     val IS_TAIGA_BIOMES: Collection<Biome>
     val IS_SNOW_BIOMES: Collection<Biome>
 
-    // HUMIDITY, TEMPERATURE
     val VILLAGE_PARAMETERS = mapOf(
         "plains" to Pair(0.4, 0.8),
         "swamp" to Pair(0.9, 0.2),
@@ -37,15 +36,7 @@ object VillagerListeners : Listener, RegistryTagManager {
     )
 
     init {
-        // Get registry
         val biomeRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME)
-        // Get relevant tags
-        /*
-        val savannaKey = createTagKey(RegistryKey.BIOME, NamespacedKey("minecraft", "is_savanna"))
-        val isSavannaTag = biomeRegistry.getTag(savannaKey)
-        val savannaBiomes = getCollectionFromTag(RegistryKey.BIOME, isSavannaTag)
-         */
-        // Method to get biomes similar to above
         val getBiomesUsingTag : (String) -> Collection<Biome> = { x ->
             getCollectionFromTag(RegistryKey.BIOME, biomeRegistry.getTag(
                 createTagKey(RegistryKey.BIOME, NamespacedKey("minecraft", x))
@@ -68,24 +59,18 @@ object VillagerListeners : Listener, RegistryTagManager {
     @EventHandler
     fun villagerLevelUpHandler(event: VillagerAcquireTradeEvent) {
         val villager = if (event.entity is Villager) event.entity as Villager else return
-        //println("Villager Level Up ${villager.profession} from" + " (${villager.villagerLevel - 1}) to (${villager.villagerLevel})")
         when (villager.profession) {
             Villager.Profession.WEAPONSMITH -> weaponSmithVillagerHandler(event)
         }
     }
 
-    //@EventHandler
-    // DISABLED FOR NOW
     fun villagerSpawn(event: CreatureSpawnEvent) {
         val mob = event.entity
-        // Only care for custom biomes
         val biome = mob.location.block.biome
         val namespace = biome.key.namespace
-        // Get a mapping
         val biomeName = biome.key.key
         val biomeRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME)
 
-        // Ignore vanilla biomes
         if (namespace == "minecraft") return
         if (mob is Villager) {
             when (biome) {
@@ -108,23 +93,6 @@ object VillagerListeners : Listener, RegistryTagManager {
                 in IS_SAVANNA_BIOMES -> mob.villagerType = Villager.Type.SAVANNA
                 in IS_TAIGA_BIOMES-> mob.villagerType = Villager.Type.TAIGA
             }
-            /*
-            println("TAGS: ")
-            for (x in biomeRegistry.tags) {
-                println("TAG -> ${x.tagKey()} ")
-                println(x)
-                println()
-            }
-             */
-            //val savannaKey = createTagKey(RegistryKey.BIOME, NamespacedKey("minecraft", "is_savanna"))
-            //val isSavannaTag = biomeRegistry.getTag(savannaKey)
-            //println("TAG -> ${isSavannaTag}")
-            // HERE IS VILLAGER
-            /*
-            if (biome in IS_SWAMP_BIOMES) {
-                mob.villagerType = Villager.Type.SWAMP
-            }
-             */
         }
 
     }
@@ -133,7 +101,6 @@ object VillagerListeners : Listener, RegistryTagManager {
     private fun cartographerVillagerHandler(event: VillagerAcquireTradeEvent) {
         val villager = event.entity as Villager
         if (villager.villagerLevel == 1) {
-            // 
         }
 
     }
@@ -141,27 +108,24 @@ object VillagerListeners : Listener, RegistryTagManager {
 
     private fun weaponSmithVillagerHandler(event: VillagerAcquireTradeEvent) {
         val villager = event.entity as Villager
-        // TEMP TODO -> Make this a weighted method later
-        // level 1
-        if (villager.villagerLevel == 1) {   // Apprentice -> Journeyman
+        if (villager.villagerLevel == 1) {
             if ((0..10).random() <= 3) {
                 event.recipe = RecipeManager.merchantRecipes.createPartUpgradeTemplateTrade()
             }
         }
 
-        // Rank
-        if (villager.villagerLevel == 3) {   // Apprentice -> Journeyman
+        if (villager.villagerLevel == 3) {
             if ((0..10).random() <= 3) {
                 event.recipe = RecipeManager.merchantRecipes.createIronWeaponTrade()
             }
         }
-        else if (villager.villagerLevel == 4) { // Journeyman -> Expert
+        else if (villager.villagerLevel == 4) {
             if ((0..10).random() <= 4) {
-                val viableParts = listOf(listOf("blade", "hilt").random()) // Just 1 part
+                val viableParts = listOf(listOf("blade", "hilt").random())
                 event.recipe = RecipeManager.merchantRecipes.createCustomizedIronWeaponTrade(viableParts)
             }
         }
-        else if (villager.villagerLevel == 5) { // Expert -> Master
+        else if (villager.villagerLevel == 5) {
             if ((0..10).random() <= 5) {
                 val viableParts = listOf("blade", "pommel", "hilt")
                 event.recipe = RecipeManager.merchantRecipes.createCustomizedDiamondWeaponTrade(viableParts)

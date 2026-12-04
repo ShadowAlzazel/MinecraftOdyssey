@@ -15,8 +15,6 @@ import org.bukkit.inventory.ItemStack
 import me.shadowalzazel.mcodyssey.common.items.Item as OdysseyItem
 
 object OtherListeners : Listener, EnchantmentManager, AttackHelper {
-
-    /*-----------------------------------------------------------------------------------------------*/
     private fun getActiveRod(player: Player): ItemStack? {
         val mainHand = if (player.inventory.itemInMainHand.type == Material.FISHING_ROD) {
             player.inventory.itemInMainHand
@@ -31,8 +29,6 @@ object OtherListeners : Listener, EnchantmentManager, AttackHelper {
         }
     }
 
-
-    /*-----------------------------------------------------------------------------------------------*/
     @EventHandler
     fun fishingHandler(event: PlayerFishEvent) {
         when(event.state) {
@@ -74,17 +70,14 @@ object OtherListeners : Listener, EnchantmentManager, AttackHelper {
     private fun caughtFishHandler(event: PlayerFishEvent) {
         if (event.caught == null) { return }
         if (event.caught!!.type != EntityType.ITEM) { return }
-        // Get main rod
         val rod = getActiveRod(event.player) ?: return
         for (enchant in rod.enchantments) {
             when (enchant.key.getNameId()) {
                 "scourer" -> {
                     val item = event.caught as Item
-                    // Pulls to not override
                     val goodPulls = listOf(
                         Material.COD, Material.SALMON, Material.TROPICAL_FISH, Material.PUFFERFISH,
                         Material.ENCHANTED_BOOK, Material.NAME_TAG, Material.NAUTILUS_SHELL, Material.SADDLE)
-                    // Gems
                     val gems = listOf(
                         ItemStack(Material.EMERALD, (1..(enchant.value)).random()),
                         ItemStack(Material.DIAMOND, (1..(enchant.value)).random()),
@@ -95,7 +88,6 @@ object OtherListeners : Listener, EnchantmentManager, AttackHelper {
                         OdysseyItem.KUNZITE.newItemStack((1..(enchant.value)).random()),
                         OdysseyItem.RUBY.newItemStack((1..(enchant.value)).random()),
                     )
-                    //item.itemStack = gems.random()
                     if (item.itemStack.type !in goodPulls) {
                         item.itemStack = gems.random()
                     }
@@ -118,8 +110,6 @@ object OtherListeners : Listener, EnchantmentManager, AttackHelper {
         }
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-
     private fun hookShotEnchantment(player: Player, entity: LivingEntity, level: Int) {
         val distance = player.location.distance(entity.location)
         val speed = distance * (0.1 * level)
@@ -138,8 +128,6 @@ object OtherListeners : Listener, EnchantmentManager, AttackHelper {
         victim.velocity = victim.velocity.multiply(1 + (0.5 * level))
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-
     @EventHandler
     fun voidJumpHandler(event: ProjectileLaunchEvent) {
         if (event.entity !is EnderPearl) return
@@ -151,9 +139,7 @@ object OtherListeners : Listener, EnchantmentManager, AttackHelper {
         val activeItem = player.equipment.itemInMainHand
         if (activeItem.type != Material.ENDER_PEARL) return
         if (player.velocity.length() < 0.3) return
-        // Passed all checks
         val jumpLevel = elytra.enchantments[getNamedEnchantment("void_jump")] ?: return
-        // Math and TP
         val unitVector = player.eyeLocation.direction.clone().normalize()
         val momentum = player.location.direction.clone()
         val oldVelocity = player.velocity.clone()
@@ -163,7 +149,6 @@ object OtherListeners : Listener, EnchantmentManager, AttackHelper {
         player.velocity = oldVelocity
         player.location.direction = momentum
         voidJumpParticles(jumpLocation)
-        // Cooldown
         player.setCooldown(activeItem.type, 4 * 20)
         activeItem.subtract()
         event.entity.remove()
@@ -176,37 +161,4 @@ object OtherListeners : Listener, EnchantmentManager, AttackHelper {
             playSound(location, Sound.BLOCK_BEACON_DEACTIVATE, 2.5F, 2.5F)
         }
     }
-
-    /*-----------------------------------------------------------------------------------------------*/
-
-    // MIRROR_FORCE enchantment effects
-    /*
-    @EventHandler
-    fun mirrorForceEnchantment(event: ProjectileHitEvent) {
-        if (event.hitEntity != null) {
-            if (event.hitEntity is LivingEntity) {
-                val blockingEntity = event.hitEntity as LivingEntity
-                if (blockingEntity.equipment != null ) {
-                    if (blockingEntity.equipment!!.itemInOffHand.hasItemMeta() ) {
-                        val someShield = blockingEntity.equipment!!.itemInOffHand
-                        if (someShield.itemMeta.hasEnchant(OdysseyEnchantments.MIRROR_FORCE.toBukkit())) {
-                            if (blockingEntity.isHandRaised) {
-                                if (blockingEntity.handRaised == EquipmentSlot.OFF_HAND) {
-                                    println("Blocked!")
-                                    //cooldown is part of the factor
-                                    //event.entity.velocity = event.entity.location.subtract(blockingEntity.location).toVector()
-                                    event.entity.velocity.multiply(-2.0)
-                                    //direction
-                                    // Use normal
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-     */
-
 }

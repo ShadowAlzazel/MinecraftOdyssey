@@ -26,12 +26,6 @@ import org.bukkit.scheduler.BukkitRunnable
 import kotlin.collections.forEach
 import kotlin.collections.ifEmpty
 
-/* ============================================================================
- *  Reusable attacks. Every one is parameterised with sane defaults, so you can
- *  drop `SkyBombardAttack()` on any boss or `SkyBombardAttack(count = 30)` for
- *  a beefier version elsewhere.
- * ========================================================================== */
-
 class FallingSingularityAttack(
     private val radius: Double = 14.0,
 ) : BossAttack {
@@ -52,23 +46,21 @@ class FallingSingularityAttack(
                 fallingSingularity,
                 ctx.source,
                 8,
-                2 * 20 // 0.5 * 2 -> 1 second * 20
+                2 * 20
             )
             task.runTaskTimer(Odyssey.instance, 0, 10)
 
-            // Remove falling singularity
             Odyssey.instance.server.scheduler.runTaskLater(
                 Odyssey.instance,
                 Runnable {
                     fallingSingularity.remove()
                 },
-                400L // 20 seconds = 400 ticks
+                400L
             )
         }
     }
 }
 
-/** Rains detonating fireworks down onto [AttackContext.origin]. */
 class SkyBombardAttack(
     private val count: Int = 13,
     private val spread: Int = 7,
@@ -86,7 +78,6 @@ class SkyBombardAttack(
     }
 }
 
-/** A vortex that damages and flings everyone near [AttackContext.origin] skyward. */
 class GravityLaunchAttack(
     private val radius: Double = 7.5,
     private val damage: Double = 18.0,
@@ -113,10 +104,6 @@ class GravityLaunchAttack(
     }
 }
 
-/**
- * Drops an invisible "singularity" above each target that drags nearby players
- * toward it for a short lifetime. The pull itself is a reusable [GravityFallTask].
- */
 class GravityAnchorAttack(
     private val spawnHeight: Double = 15.0,
     private val pullRadius: Double = 10.0,
@@ -133,10 +120,6 @@ class GravityAnchorAttack(
     }
 }
 
-/**
- * Yanks a player to the boss and buries them in levitation + slowness.
- * Exposed as a plain function too, so a task or another boss can reuse it.
- */
 class VoidPullAttack(private val damage: Double = 10.0) : BossAttack {
     override fun execute(ctx: AttackContext) = ctx.targets.forEach { pull(ctx.source, it, damage) }
 
@@ -155,13 +138,6 @@ class VoidPullAttack(private val damage: Double = 10.0) : BossAttack {
     }
 }
 
-/**
- * Grabs a target, mounts the boss on them, and spawns decoy copies + homing
- * arrows from every bystander. The brief "ride" is handled by [HijackControlTask].
- *
- * NOTE: the original AmbassadorHijackTasks body wasn't available, so the ride
- * behaviour here is a faithful reconstruction — tune duration/damage to taste.
- */
 class HijackAttack(
     private val decoyRadius: Double = 22.0,
     private val rideTicks: Long = 20L * 3,
@@ -189,11 +165,6 @@ class HijackAttack(
     }
 }
 
-/* ============================================================================
- *  Reusable tasks
- * ========================================================================== */
-
-/** Continuously drags players within [radius] toward [anchor]. Reuse anywhere. */
 class GravityFallTask(
     private val anchor: Entity,
     private val radius: Double,
@@ -214,7 +185,6 @@ class GravityFallTask(
     }
 }
 
-/** Ends a hijack: dismount, fling the rider off, and leave a parting mark. */
 private class HijackControlTask(
     private val source: Entity,
     private val target: Player,
@@ -228,10 +198,6 @@ private class HijackControlTask(
         }
     }
 }
-
-/* ============================================================================
- *  Shared visual/entity helpers
- * ========================================================================== */
 
 object BossFx {
 
@@ -253,10 +219,9 @@ object BossFx {
                 meta.power = 120
             }
             ticksToDetonate = 40
-            velocity = velocity.setY(-1.918) // drive it back toward the ground
+            velocity = velocity.setY(-1.918)
         }
 
-    /** Invisible, invulnerable anchor used as a gravity source. */
     fun spawnGravityAnchor(world: World, at: Location): ArmorStand =
         (world.spawnEntity(at, EntityType.ARMOR_STAND) as ArmorStand).apply {
             isSilent = true
@@ -267,7 +232,6 @@ object BossFx {
             addPotionEffect(PotionEffect(PotionEffectType.SLOW_FALLING, 20 * 300, 0))
         }
 
-    /** A short-lived, harmless copy of the boss for visual chaos. */
     fun spawnDecoy(source: LivingEntity, at: Location): LivingEntity =
         (source.world.spawnEntity(at, source.type) as LivingEntity).apply {
             customName(source.customName())

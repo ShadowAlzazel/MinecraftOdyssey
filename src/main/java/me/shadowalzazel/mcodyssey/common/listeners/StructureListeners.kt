@@ -60,7 +60,6 @@ object StructureListeners : Listener, StructureHelper {
             false
         )
 
-        // Defer the actual teleport by 1 tick to fully escape the event call stack
         Odyssey.instance.server.scheduler.runTaskLater(Odyssey.instance, Runnable {
             var tpInsideChamber = false
 

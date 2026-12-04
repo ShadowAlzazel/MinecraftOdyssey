@@ -12,7 +12,6 @@ class SummonMob : CommandExecutor {
         if (sender !is Player) return false
         if (!sender.isOp) return false
         if (args.size != 1) return false
-        // Variables
         val mobName = args[0]
         val location = sender.location
         val world = sender.world

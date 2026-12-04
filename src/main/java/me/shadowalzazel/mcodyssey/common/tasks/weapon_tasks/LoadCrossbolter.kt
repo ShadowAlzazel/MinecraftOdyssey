@@ -17,7 +17,6 @@ class LoadCrossbolter(
 
     override fun run() {
         if (entity.equipment!!.itemInMainHand == crossbow) {
-            // Run
             val projectiles = ChargedProjectiles.chargedProjectiles().addAll(itemsToLoad)
             crossbow.setData(DataComponentTypes.CHARGED_PROJECTILES, projectiles)
             crossbow.removeTag(ItemDataTags.IS_LOADING_AMMO)

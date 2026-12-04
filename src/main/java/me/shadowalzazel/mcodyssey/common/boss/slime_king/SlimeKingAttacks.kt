@@ -12,18 +12,11 @@ import org.bukkit.scheduler.BukkitRunnable
 import kotlin.math.cos
 import kotlin.math.sin
 
-/**
- * A ground slam that sends a visible ring of "block smash" particles racing
- * outward like a wave. Each player the wavefront passes over is knocked back
- * and damaged exactly once.
- *
- * Fully reusable — drop it on any boss, or hand it to [LeapAttack] as its onLand.
- */
 class SlimeShockwaveAttack(
     private val maxRadius: Double = 12.0,
-    private val ringSpeed: Double = 1.2,    // blocks the wavefront advances per step
+    private val ringSpeed: Double = 1.2,
     private val stepTicks: Long = 2L,
-    private val band: Double = 1.6,         // how "thick" the damaging front is
+    private val band: Double = 1.6,
     private val damage: Double = 12.0,
     private val knockback: Double = 1.3,
     private val debris: Material = Material.SLIME_BLOCK,

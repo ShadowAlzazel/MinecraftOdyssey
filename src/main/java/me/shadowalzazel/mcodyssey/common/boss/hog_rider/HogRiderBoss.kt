@@ -17,20 +17,10 @@ import org.bukkit.plugin.java.JavaPlugin
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 
-/**
- * The Hog Rider: a mace-swinging Piglin Brute atop a baby Hoglin mount.
- *
- * A two-entity boss: the Brute is the "boss" (its health drives the bar and
- * its death ends the fight); the Hoglin is a tracked mount that gets cleaned
- * up with it. Both are launched together by the leap because the Brute rides
- * the Hoglin, and [LeapAttack] moves the vehicle.
- */
 class HogRider(
     plugin: JavaPlugin,
     private val spawnLocation: Location,
 ) : OdysseyBoss(plugin, KEY, NAME) {
-
-    /** The baby Hoglin the rider sits on. Tracked so we can clean it up. */
     var mount: Hoglin? = null
         private set
 
@@ -39,28 +29,19 @@ class HogRider(
         armor = 10.0,
         activationRadius = 40.0,
         attackRadius = 24.0,
-        attackPeriodTicks = 20L * 6, // a special move every ~6s
+        attackPeriodTicks = 20L * 6,
     )
 
     override val dialogue: Dialogue = HogRiderDialogue.pack
 
-    // --- boss bar (fixed: now actually shown + kept in sync) ---
     override val bossBarTitle: Component = NAME
     override val bossBarColor: BossBar.Color = BossBar.Color.YELLOW
     override val bossBarOverlay: BossBar.Overlay = BossBar.Overlay.NOTCHED_6
     override val bossBarRadius: Double = 48.0
 
-    // ------------------------------------------------------- reinforcements
-
-    /** Live reinforcement adds summoned into the arena. */
     private val reinforcements = mutableListOf<PiglinBrute>()
     private val maxReinforcements = 6
 
-    /**
-     * Resolve the arena centre. Reads the doubles you marked on the boss's PDC;
-     * if they're absent it assumes the boss spawned at the centre. If you stored
-     * the centre on a different entity or a marker block, point this there.
-     */
     private fun readArenaCenter(source: LivingEntity): Location {
         if (arenaCenter != null) return arenaCenter!!
 
@@ -104,7 +85,7 @@ class HogRider(
             getAttribute(Attribute.MAX_HEALTH)?.baseValue = 50.0
             health = 50.0
             addScoreboardTag("odyssey.gilded_marauder")
-            setRotation(spot.yaw, spot.pitch) // face inward, as placed
+            setRotation(spot.yaw, spot.pitch)
         }
         reinforcements += brute
     }
@@ -113,8 +94,6 @@ class HogRider(
         reinforcements.forEach { if (it.isValid) it.remove() }
         reinforcements.clear()
     }
-
-    // ---------------------------------------------------------------- spawning
 
     override fun createEntity(location: Location): LivingEntity {
         val world = location.world
@@ -144,13 +123,12 @@ class HogRider(
             isImmuneToZombification = true
             canPickupItems = false
             equipment.setItemInMainHand(createMace())
-            equipment.itemInMainHandDropChance = 0f // set to 1f if you want the mace to drop
+            equipment.itemInMainHandDropChance = 0f
             addPotionEffects(
                 listOf(
                     PotionEffect(PotionEffectType.FIRE_RESISTANCE, Int.MAX_VALUE, 0),
                 ),
             )
-            // Armor
             equipment.setHelmet(ItemStack(Material.NETHERITE_HELMET).apply {
                 this.addEnchantment(Enchantment.PROTECTION, 4)
             })
@@ -174,7 +152,6 @@ class HogRider(
 
     private fun createMace(): ItemStack {
         val mace = ItemStack(Material.MACE)
-        // Mace-family enchants (1.21+). Swap to your OdysseyEnchantments as needed.
         mace.apply {
             addUnsafeEnchantment(Enchantment.DENSITY, 3)
             addUnsafeEnchantment(Enchantment.BREACH, 5)
@@ -190,13 +167,10 @@ class HogRider(
         playSoundNearby(Sound.ENTITY_GHAST_SCREAM, 2.5f, 0.9f, radius = bossBarRadius)
         playSoundNearby(Sound.ITEM_GOAT_HORN_SOUND_6, 2.5f, 0.85f, radius = bossBarRadius)
         announce(HogRiderLine.ARRIVAL, nearbyPlayers(bossBarRadius))
-        activate() // Hog Rider fights immediately, no dormant phase.
+        activate()
     }
 
-    // --------------------------------------------------------------- attacks
-
     override fun attackOptions(): List<AttackOption> = listOf(
-        // Move 1: leap ~20 blocks onto a target, then smash on landing.
         AttackOption(
             weight = 4,
             attack = LeapAttack(
@@ -207,21 +181,18 @@ class HogRider(
             target = TargetMode.RANDOM_PLAYER,
             line = HogRiderLine.LEAP,
         ),
-        // Move 2: standing ground smash — a wave of debris rings from the hog.
         AttackOption(
             weight = 3,
             attack = ShockwaveSmashAttack(maxRadius = 12.0, damage = 12.0, knockback = 1.3),
             target = TargetMode.SELF,
             line = HogRiderLine.SMASH,
         ),
-        // Move 3: small ground smash
         AttackOption(
             weight = 3,
             attack = ShockwaveSmashAttack(maxRadius = 5.0, damage = 6.0, knockback = 1.0),
             target = TargetMode.SELF,
             line = HogRiderLine.SMASH,
         ),
-        // Move 4: call brutes onto the coliseum seats (only fires with players near).
         AttackOption(
             weight = 1,
             attack = SummonReinforcementsAttack(
@@ -239,8 +210,6 @@ class HogRider(
         ),
     )
 
-    // ------------------------------------------------------------- end of fight
-
     override fun onDefeat(killer: Player?) {
         killer?.giveExpLevels(40)
         announce(HogRiderLine.DEFEATED, nearbyPlayers(bossBarRadius))
@@ -250,8 +219,6 @@ class HogRider(
         }
         mount?.remove()
         mount = null
-        // clearReinforcements() // remove leftover adds; delete this line to let them linger
-        // TODO: drop your unique Hog Rider loot here.
     }
 
     override fun onDepart() {
@@ -264,10 +231,6 @@ class HogRider(
         val NAME: Component = Component.text("Hoggg Ridaaaaa", TextColor.color(255, 170, 0))
     }
 }
-
-/* ============================================================================
- *  Hog Rider speech — tiny pack, same system as the Ambassador. Edit freely.
- * ========================================================================== */
 
 enum class HogRiderLine : DialogueKey {
     ARRIVAL,

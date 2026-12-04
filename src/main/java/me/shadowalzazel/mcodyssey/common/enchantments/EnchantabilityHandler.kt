@@ -12,8 +12,6 @@ import kotlin.collections.component1
 import kotlin.collections.component2
 
 interface EnchantabilityHandler : EnchantmentManager, DescriptionManager, DataTagManager {
-
-    /*-- Shared component helpers ------------------------------------------------------------*/
     fun Enchantment.enchantabilityCost(level: Int = 1): Int {
         return maxOf((this.anvilCost / 2), 1) * level
     }
@@ -23,7 +21,6 @@ interface EnchantabilityHandler : EnchantmentManager, DescriptionManager, DataTa
         return enchant.first.enchantabilityCost(level)
     }
 
-    // Extension Helper Functions
     fun ItemStack.getMaxEnchantabilityPoints(): Int {
         return itemEnchantabilityPoints(this)
     }
@@ -44,10 +41,7 @@ interface EnchantabilityHandler : EnchantmentManager, DescriptionManager, DataTa
         return usedEnchantabilityPoints
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // Point Default
     private fun itemEnchantabilityPoints(item: ItemStack): Int {
-        // And tool/armor type
         val baseMaterialPoints = when(item.type) {
             Material.NETHERITE_HELMET, Material.DIAMOND_HELMET, Material.IRON_HELMET, Material.CHAINMAIL_HELMET,
             Material.GOLDEN_HELMET, Material.LEATHER_HELMET, Material.TURTLE_HELMET -> {
@@ -79,7 +73,6 @@ interface EnchantabilityHandler : EnchantmentManager, DescriptionManager, DataTa
         if (isEnchantableMaterial || hasEnchantableName) {
             bonusPoints += 5
         }
-        // Exotics
         when(nameId) {
             "excalibur" -> bonusPoints += 5
             "frost_fang", "knight_breaker", "abzu_blade", "elucidator", "shogun_lightning" -> {
@@ -90,7 +83,6 @@ interface EnchantabilityHandler : EnchantmentManager, DescriptionManager, DataTa
             }
         }
 
-        // Extra points
         val extraPoints = item.getIntTag(ItemDataTags.EXTRA_ENCHANTABILITY_POINTS) ?: 0
         bonusPoints += extraPoints
 

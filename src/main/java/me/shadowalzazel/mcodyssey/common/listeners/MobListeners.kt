@@ -28,19 +28,11 @@ import org.bukkit.potion.PotionEffectType
 
 @Suppress("UnstableApiUsage")
 object MobListeners : Listener, DataTagManager {
-
-    // Scarecrow Mob pumpkin and stand
-    // weeping angels
-
     fun piglinTargetHandler(event: EntityTargetLivingEntityEvent) {
-        // MAYBE STILL REQUIRES GOLD ARMOR, CULTURE THING
         if (event.target == null) { return }
         if (event.entity !is Piglin) { return }
         if (event.target !is Player) { return }
         if (event.entity.scoreboardTags.contains("${EntityTags.HIRED_BY}${event.target!!.uniqueId}")) {
-            //event.isCancelled = true
-            //event.target = null
-            //println("Cancelled Target")
         }
         (event.entity as Piglin)
     }
@@ -49,18 +41,11 @@ object MobListeners : Listener, DataTagManager {
     fun piglinHireHandler(event: PiglinBarterEvent) {
         if (!event.input.itemMeta.hasCustomModelData()) { return }
         if (!event.input.matchItem("crying_gold")) { return }
-        // NOT KIDS
         if (event.entity.scoreboardTags.contains(EntityTags.IS_HIRED)) return
-        //println(event.entity.target)
-        //if (event.entity.target == null) { return }
 
-        // EITHER IMPRINT GOLD WITH UUID OF PLAYER -> different NBTs
-        // OR DETECT NEAREST PLAYER
         val first = event.entity.getNearbyEntities(5.0, 3.0, 5.0).first { it is Player }
-        //println("FIRST: ${first.uniqueId}")
 
         if (1 >= (1..4).random()) {
-            //println("HIRED")
             event.outcome.removeAll(event.outcome)
             event.entity.addScoreboardTag("${EntityTags.HIRED_BY}${first.uniqueId}")
             event.entity.addScoreboardTag(EntityTags.IS_HIRED)
@@ -68,14 +53,8 @@ object MobListeners : Listener, DataTagManager {
         }
     }
 
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ──────────────────────────────── TARGETING ───────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
     @EventHandler
     fun entityTargetHandler(event: EntityDamageByEntityEvent) {
-        // Get tags
         if (event.damager !is Player) return
         val entity = event.entity as? LivingEntity ?: return
         if (entity.scoreboardTags.isEmpty()) return
@@ -85,13 +64,11 @@ object MobListeners : Listener, DataTagManager {
                 "in.knight" -> {
                     if (event.entity !is PiglinBrute) return
                     if (event.cause != EntityDamageEvent.DamageCause.PROJECTILE) return
-                    // Get brute
                     val brute = event.entity as PiglinBrute
                     val damager = event.damager as? LivingEntity ?: return
                     brute.target = damager
 
                     val top = event.damager.location.clone().add(0.0, 10.0, 0.0)
-                    // Get all brutes to target player
                     top.getNearbyLivingEntities(5.0).forEach { if (it is PiglinBrute) { it.target = brute.target } }
                 }
 
@@ -100,30 +77,6 @@ object MobListeners : Listener, DataTagManager {
                     val mob = event.entity as? LivingEntity ?: return
                     val vehicle = mob.vehicle
                     val inBoat = vehicle is Boat
-                    //val target = entity.getTargetEntity(16) ?: return
-                    //if (target !is LivingEntity) return
-
-                    // DISABLED FOR NOW
-                    // WAIT FOR OMINOUS
-                    /*
-                    mob.location.getNearbyLivingEntities(6.0, 4.0, 6.0).filter {
-                        it != mob &&
-                        it.scoreboardTags.contains(EntityTags.SHADOW_MOB) &&
-                        it is Monster
-                    }.forEach { it as Monster
-                        val distance = mob.location.distance(it.location)
-                        // Have mobs attack the boat
-                        if (inBoat && distance <= 2.0) {
-                            it.lookAt(vehicle.location, LookAnchor.EYES)
-                            it.attack(vehicle)
-                        }
-                        else if (!inBoat) {
-                            it.target = damager
-                        }
-                    }
-
-                     */
-
                 }
 
             }
@@ -131,8 +84,6 @@ object MobListeners : Listener, DataTagManager {
 
     }
 
-
-    // Bastions and Castles
     @EventHandler
     private fun runningPig(event: EntityTargetLivingEntityEvent) {
         if (event.entity !is PiglinBrute) return
@@ -149,29 +100,24 @@ object MobListeners : Listener, DataTagManager {
         if (brute.scoreboardTags.contains(EntityTags.GILDED_MARAUDER)) return
         if (brute.scoreboardTags.contains(EntityTags.HOG_RIDER)) return
 
-        // 2% Chance to call Reinforcements
         val roll = (2 > (0..100).random())
         if (!roll) { return }
 
         brute.also {
-            // Find reinforcements
             val maxDistance = 16.0
             var foundHelp = false
             var retreatLocation = brute.location
             it.getNearbyEntities(22.0, 6.0, 22.0).filterIsInstance<PiglinBrute>().forEach { helper ->
                 val helperDistance = helper.location.distance(it.location)
-                // If in range, set target to piglin target
                 if (helperDistance < maxDistance) {
                     foundHelp = true
                     helper.target = brute.target
                 }
-                // if farthest set new retreat there
                 if (retreatLocation.distance(it.location) < helperDistance) {
                     retreatLocation = helper.location
                 }
             }
             if (!foundHelp) return
-            // Create Horn
             it.world.playSound(it.location, Sound.ITEM_GOAT_HORN_SOUND_5, 5.5F, 0.95F)
             val horn = ItemStack(Material.GOAT_HORN)
             val musicMeta = horn.itemMeta as MusicInstrumentMeta
@@ -179,10 +125,8 @@ object MobListeners : Listener, DataTagManager {
             horn.itemMeta = musicMeta
             it.equipment.setItemInOffHand(horn)
             it.swingOffHand()
-            // Add scoreboard tags and data
             it.addScoreboardTag(EntityTags.STARTED_RALLYING)
             it.addScoreboardTag(EntityTags.RUNNING_PIG)
-            // Pathfinder and retreating
             it.target = null
             it.pathfinder.stopPathfinding()
             it.pathfinder.moveTo(retreatLocation, 1.2)

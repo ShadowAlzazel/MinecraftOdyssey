@@ -18,12 +18,6 @@ interface ToolComponentHelper : RegistryTagManager {
 
     fun getMiningTags(toolType: String): Tag<BlockType>? {
         val registryKey = RegistryKey.BLOCK
-        /*
-        val blockTagRegistry = RegistryAccess.registryAccess().getRegistry(registryKey)
-        val tagKey = TagKey.create(registryKey, createMinecraftKey("mineable/pickaxe"))
-        val pickAxeMineableTag = blockTagRegistry.getTag(tagKey)
-        "warhammer" -> pickAxeMineableTag
-         */
 
         return when(toolType) {
             "pickaxe", "warhammer" -> getTagFromMinecraftRegistry(registryKey, "mineable/pickaxe")
@@ -44,7 +38,6 @@ interface ToolComponentHelper : RegistryTagManager {
             else -> null
         }
         if (speed != null) {
-            //val oldTag = getTagFromRegistry(RegistryKey.BLOCK, "mineable/axe", "minecraft")
             val tag = getMiningTags(toolType) ?: return null
             val newRule = Tool.rule(
                 tag,

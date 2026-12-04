@@ -24,8 +24,7 @@ import kotlin.math.pow
 
 object DragonListeners : Listener {
 
-    // Wraps a handler body so one bad event logs an error instead of
-    // propagating. This is the single biggest "stop the server dying" win.
+    // One bad event logs an error instead of propagating and taking the server down.
     private inline fun safely(context: String, block: () -> Unit) {
         try {
             block()
@@ -36,18 +35,12 @@ object DragonListeners : Listener {
     }
 
     private fun getDirectionToPlayer(dragon: EnderDragon, player: Player): Vector {
-        // 1. Get the starting and ending vectors
         val dragonVec = dragon.location.toVector()
         val playerVec = player.location.toVector()
-        // 2. Subtract Start from End (Target - Source)
-        // 3. Normalize to get a direction vector with a length of 1.0
         return playerVec.subtract(dragonVec).normalize()
     }
 
-    // Returns the highest-block location for this column ONLY if its chunk is
-    // already loaded. Never forces a synchronous chunk load, which is what
-    // deadlocked the server thread when toHighestLocation was called during
-    // chunk/entity loading.
+    // Never forces a synchronous chunk load: toHighestLocation during chunk/entity loading deadlocked the server thread.
     private fun Location.highestIfLoaded(): Location? {
         val w = world ?: return null
         if (!w.isChunkLoaded(blockX shr 4, blockZ shr 4)) return null
@@ -67,7 +60,6 @@ object DragonListeners : Listener {
                 return@safely
             }
             else -> {
-                // Target
                 val surface = dragon.location.clone().highestIfLoaded() ?: return@safely
                 val dragonLocation = dragon.location.clone()
                 val target = surface.getNearbyLivingEntities(30.0).find { it is Player }
@@ -160,7 +152,6 @@ object DragonListeners : Listener {
             }
         }
 
-        // Shoot
         val target = dragon.target
         if (target is Player) {
             val velocity = getDirectionToPlayer(dragon, target).normalize()
@@ -216,9 +207,6 @@ object DragonListeners : Listener {
             }
             in 6..10 ->{
                 event.fireball.addScoreboardTag(EntityTags.DRAGON_BOMB)
-                // FIX: launchProjectile needs the Bukkit interface class, not the
-                // CraftBukkit impl class returned by fireball.javaClass. The old
-                // code threw IllegalArgumentException on every shot.
                 event.entity.launchProjectile(DragonFireball::class.java, fireball.velocity).apply {
                     addScoreboardTag(EntityTags.DRAGON_BOMB)
                     addScoreboardTag(EntityTags.SPAWN_HANDLED)
@@ -241,11 +229,8 @@ object DragonListeners : Listener {
         val fireball = event.entity
 
         if (fireball.scoreboardTags.contains(EntityTags.DRAGON_BOMB)) {
-            // Fireball
             with(fireball.world) {
-                // Particles
                 spawnParticle(Particle.WITCH, fireball.location, 45, 1.0, 0.2, 1.0)
-                // Firework
                 (spawnEntity(fireball.location, org.bukkit.entity.EntityType.FIREWORK_ROCKET) as Firework).also {
                     val newMeta = it.fireworkMeta
                     newMeta.power = 110
@@ -258,7 +243,6 @@ object DragonListeners : Listener {
                     it.ticksToDetonate = 1
                 }
             }
-            // Damage
             val radius = 6.5
             for (entity in fireball.location.getNearbyLivingEntities(radius)) {
                 val distance = entity.location.distance(fireball.location)
@@ -272,11 +256,8 @@ object DragonListeners : Listener {
         if (fireball.scoreboardTags.contains(EntityTags.CURSED_FIREBALL)) {
             event.areaEffectCloud.particle = Particle.COPPER_FIRE_FLAME
             event.areaEffectCloud.radius += 1.5F
-            // Fireball
             with(fireball.world) {
-                // Particles
                 spawnParticle(Particle.COPPER_FIRE_FLAME, fireball.location, 90, 2.0, 0.2, 2.0)
-                // Firework
                 (spawnEntity(fireball.location, org.bukkit.entity.EntityType.FIREWORK_ROCKET) as Firework).also {
                     val newMeta = it.fireworkMeta
                     newMeta.power = 110
@@ -293,7 +274,6 @@ object DragonListeners : Listener {
                     it.ticksToDetonate = 1
                 }
             }
-            // Damage
             val radius = 6.0
             for (entity in fireball.location.getNearbyLivingEntities(radius)) {
                 val distance = entity.location.distance(fireball.location)
@@ -309,7 +289,6 @@ object DragonListeners : Listener {
         if (fireball.scoreboardTags.contains(EntityTags.LIGHTNING_BALL)) {
             event.areaEffectCloud.particle = Particle.ELECTRIC_SPARK
             event.areaEffectCloud.radius += 2.5F
-            // Null-safe: shooter may be gone by the time the ball lands.
             val shooter = fireball.shooter as? EnderDragon ?: return@safely
             LightningCloudTask(shooter, event.areaEffectCloud).runTaskTimer(Odyssey.instance, 5, 25)
         }

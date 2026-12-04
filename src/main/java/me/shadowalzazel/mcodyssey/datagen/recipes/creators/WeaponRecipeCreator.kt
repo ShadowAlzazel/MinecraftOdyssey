@@ -15,10 +15,7 @@ import org.bukkit.inventory.recipe.CraftingBookCategory
 
 @Suppress("UnstableApiUsage")
 class WeaponRecipeCreator : DataTagManager, ChoiceManager, ToolMaker {
-
-    // Patterns
     private val weaponPatterns = mapOf(
-        // Sword Types
         "katana" to listOf(
             "  X",
             "CX ",
@@ -66,7 +63,6 @@ class WeaponRecipeCreator : DataTagManager, ChoiceManager, ToolMaker {
             "XX ",
             "|  "),
 
-        // Polearms
         "pike" to listOf(
             "  X",
             " C ",
@@ -84,7 +80,6 @@ class WeaponRecipeCreator : DataTagManager, ChoiceManager, ToolMaker {
             " |X",
             "|  "),
 
-        // Axe Type Weapons
         "longaxe" to listOf(
             "|XX",
             "|XX",
@@ -94,13 +89,11 @@ class WeaponRecipeCreator : DataTagManager, ChoiceManager, ToolMaker {
             "X|X",
             " | "),
 
-        // Blunt Weapons
         "warhammer" to listOf(
             " X ",
             "X|X",
             " | "),
 
-        // Misc Weapons
         "scythe" to listOf(
             "CXX",
             "|  ",
@@ -110,14 +103,12 @@ class WeaponRecipeCreator : DataTagManager, ChoiceManager, ToolMaker {
             "|XX",
             "|  "),
 
-        // Other
         "shuriken" to listOf(
             " X ",
             "XCX",
             " X "),
     )
 
-    // Complementary Keys
     private val weaponSpecialMaterialKeys = mapOf(
         "shuriken" to mapOf(
             'C' to RecipeChoice.itemType(ItemType.IRON_NUGGET)
@@ -158,20 +149,16 @@ class WeaponRecipeCreator : DataTagManager, ChoiceManager, ToolMaker {
     )
 
     private fun createWeaponRecipe(material: ToolMaterial, type: ToolType): Recipe {
-        val amount = if (type == ToolType.SHURIKEN) { 16 } else { 1 } // MOVE TO DICT LATER
+        val amount = if (type == ToolType.SHURIKEN) { 16 } else { 1 }
         val result = createToolStack(material, type, amount)
-        // Create name variables
         val itemName = result.getItemNameFromData()!!
         val resultKey = NamespacedKey(Odyssey.instance, itemName)
-        // Get Pattern/Shape
         val pattern = weaponPatterns[type.toolName]!!
-        // Create Recipe keys and ingredients
         val ingredientMap = materialKeys[material.nameId]!!.toMutableMap()
         val extraIngredientMap = weaponSpecialMaterialKeys[type.toolName]
         if (extraIngredientMap != null) {
             ingredientMap.putAll(extraIngredientMap)
         }
-        // Assemble recipe
         val recipe = ShapedRecipe(resultKey, result).apply {
             shape(*pattern.toTypedArray())
             val patternChars = pattern.reduce { acc, s -> if (s !in acc) acc + s else acc}
@@ -188,12 +175,10 @@ class WeaponRecipeCreator : DataTagManager, ChoiceManager, ToolMaker {
 
     fun generateWeaponRecipes(): List<Recipe> {
         val recipes = mutableListOf<Recipe>()
-        // Get entries from enums
         val baseTools = ToolType.getVanillaTypes()
         val odysseyWeaponTypes = ToolType.entries.toMutableList()
         odysseyWeaponTypes.removeAll(baseTools)
         val toolMaterialEntries = ToolMaterial.entries.toList()
-        // Iterator For model type weapons
         for (mat in toolMaterialEntries) {
             for (type in odysseyWeaponTypes) {
                 recipes.add(createWeaponRecipe(mat, type))

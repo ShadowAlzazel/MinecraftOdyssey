@@ -1,18 +1,9 @@
 package me.shadowalzazel.mcodyssey.common.world_events
 
-enum class OminousEvents { // Triggered by Bad Omen
+enum class OminousEvents {
 
 
-    OMINOUS_LEGION, // A Horde of pillagers appears at a beacon 'BEACON LVL + OMEN LVL'
-    OMINOUS_INCURSION, // A Ruined Portal Becomes an active portal and piglins invade
-    OMINOUS_MINESHAFT, // A Mineshaft becomes ghastly and destructive mobs appear
-    // Triggered at night
-
-
+    OMINOUS_LEGION,
+    OMINOUS_INCURSION,
+    OMINOUS_MINESHAFT,
 }
-
-// Create enum for triggers
-// Night
-// Enter Base
-// Enter Structure
-// Enter Biome

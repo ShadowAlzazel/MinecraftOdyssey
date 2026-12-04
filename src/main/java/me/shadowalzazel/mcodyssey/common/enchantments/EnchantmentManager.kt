@@ -17,19 +17,9 @@ import kotlin.collections.component2
 
 @Suppress("UnstableApiUsage")
 interface EnchantmentManager: DataTagManager {
-
-    /*-- Shared component helpers ------------------------------------------------------------*/
-
-    /** Which component this item stores its enchants in. Books use STORED_ENCHANTMENTS. */
     fun ItemStack.enchantComponent(): DataComponentType.Valued<ItemEnchantments> =
         if (type == Material.ENCHANTED_BOOK || type == Material.BOOK) DataComponentTypes.STORED_ENCHANTMENTS
         else DataComponentTypes.ENCHANTMENTS
-
-    /**
-     * Effective enchantments on an item as a plain map.
-     * Merges normal gear (ENCHANTMENTS) and enchanted books (STORED_ENCHANTMENTS),
-     * keeping the highest level if a key somehow appears in both.
-     */
 
     fun ItemStack.readEnchants(): Map<Enchantment, Int> {
         val out = HashMap<Enchantment, Int>()
@@ -40,7 +30,6 @@ interface EnchantmentManager: DataTagManager {
         return out
     }
 
-    /*-- Simple boolean detectors ------------------------------------------------------------*/
     fun Enchantment.isOdysseyEnchantment(): Boolean {
         val key = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).getKey(this)
         return key?.namespace == "odyssey"
@@ -66,9 +55,6 @@ interface EnchantmentManager: DataTagManager {
         return this.enchantments.keys.contains(getNamedEnchantment(name))
     }
 
-    /*-- Registry getter methods ------------------------------------------------------------*/
-
-    // Full method for getting an enchantment via name
     fun getNamedEnchantment(name: String): Enchantment? {
         var enchantment = getOdysseyEnchantmentFromString(name)
         if (enchantment != null) return enchantment
@@ -86,16 +72,12 @@ interface EnchantmentManager: DataTagManager {
         return registry.get(NamespacedKey.minecraft(name))
     }
 
-    /*-- Custom property ------------------------------------------------------------*/
-
-    // Does not contribute towards total Points
     fun ItemStack.addGildedEnchant(enchantment: Enchantment, newLevel: Int) {
         this.setStringTag(ItemDataTags.GILDED_ENCHANT, enchantment.getNameId())
         this.removeEnchantment(enchantment)
         this.addUnsafeEnchantment(enchantment, newLevel)
     }
 
-    // Is Over the max
     fun ItemStack.addShinyEnchant(enchantment: Enchantment, newLevel: Int) {
         this.setStringTag(ItemDataTags.SHINY_ENCHANT, enchantment.getNameId())
         this.removeEnchantment(enchantment)

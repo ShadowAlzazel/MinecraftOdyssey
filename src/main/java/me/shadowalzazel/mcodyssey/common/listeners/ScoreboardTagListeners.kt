@@ -8,8 +8,6 @@ import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageByEntityEvent
 
 object ScoreboardTagListeners : Listener {
-
-    // Main Function regarding effects and tags
     @EventHandler
     fun mainTagAndEffectHandler(event: EntityDamageByEntityEvent) {
         if (event.entity !is LivingEntity) {
@@ -17,7 +15,6 @@ object ScoreboardTagListeners : Listener {
         }
 
         val tagsToRemove = mutableListOf<String>()
-        // Check Tags
         event.entity.scoreboardTags.forEach {
             var remove = true
             when (it) {
@@ -33,7 +30,6 @@ object ScoreboardTagListeners : Listener {
             }
             if (remove) { tagsToRemove.add(it) }
         }
-        // Remove tags
         tagsToRemove.forEach { event.entity.scoreboardTags.remove(it) }
     }
 

@@ -22,7 +22,6 @@ object InventoryListeners : Listener, ItemToolTipManager {
     private fun toolTipHandler(event: InventoryClickEvent) {
         if (event.click != ClickType.RIGHT) return
         val item = event.currentItem ?: return
-        // Ignore if
         item.updateToolTip()
     }
 

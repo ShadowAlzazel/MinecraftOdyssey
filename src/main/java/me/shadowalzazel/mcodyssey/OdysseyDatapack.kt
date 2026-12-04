@@ -18,7 +18,6 @@ class OdysseyDatapack(val odyssey: Odyssey) {
             Odyssey.instance.logger.info(ex.message)
             foundSuccessful = false
         }
-        // DO a LOOP 3 times to find pack
 
         return foundSuccessful
     }

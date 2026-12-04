@@ -23,7 +23,6 @@ object LootListeners : Listener {
         val mob = event.entity
         if (!mob.hasAI()) return
         val killer = mob.killer!!
-        // Ectoplasm
         if (killer.location.block.biome.key.key == "soul_sand_valley"
             && mob.location.block.biome.key.key == "soul_sand_valley") {
             val mobLootLogic = LootLogic(33.3, mob, killer)
@@ -31,7 +30,6 @@ object LootListeners : Listener {
                 mob.world.dropItem(mob.location, Item.ECTOPLASM.newItemStack(1))
             }
         }
-        // Boss drops
         when(mob) {
             is Warden -> {
                 val book = ItemStack(Material.ENCHANTED_BOOK)

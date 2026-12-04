@@ -19,11 +19,8 @@ object LootTableManager : RegistryTagManager {
         return ResourceKey.create(Registries.LOOT_TABLE, CraftNamespacedKey.toMinecraft(nameKey))
     }
 
-
-    // Returns 1 item from a loot table
     private fun singleItemFromResource(name: String, namespace: String): ItemStack {
         val lootTableKey: ResourceKey<NmsLootTable> = newLootKey(name, namespace)
-        // Using `type:chest`
         val lootTable = CraftLootTable.minecraftToBukkit(lootTableKey)
         val contextBuilder = LootContext.Builder(Odyssey.instance.overworld.spawnLocation).apply {
             lootedEntity(null)
@@ -39,7 +36,6 @@ object LootTableManager : RegistryTagManager {
 
     private fun getItemsFromResource(name: String, namespace: String): MutableCollection<ItemStack> {
         val lootTableKey: ResourceKey<NmsLootTable> = newLootKey(name, namespace)
-        // Using `type:chest`
         val lootTable = CraftLootTable.minecraftToBukkit(lootTableKey)
         val contextBuilder = LootContext.Builder(Odyssey.instance.overworld.spawnLocation).apply {
             lootedEntity(null)
@@ -51,32 +47,16 @@ object LootTableManager : RegistryTagManager {
         return items
     }
 
-    /**
-     * This creates an itemStack from the odyssey:item/ loot table.
-     *
-     * @param name The name of the loot table which should be the Item.
-     * @return The loot item into ItemStack form.
-     */
     fun createItemStackFromItemTable(name: String): ItemStack {
         return singleItemFromResource("item/$name", "odyssey")
     }
 
-    /**
-     * This creates a bukkit LootTable to use from a loot namespace.
-     *
-     * @param name The name of the loot table which should be the Item.
-     * @param namespace The namespace to look for the loot. Defaults to "odyssey".
-     * @return The bukkit representation of the loot table.
-     */
     fun getResourceLootTable(name: String, namespace: String = "odyssey"): LootTable? {
         val lootTableKey: ResourceKey<NmsLootTable> = newLootKey(name, namespace)
         val lootTable = CraftLootTable.minecraftToBukkit(lootTableKey)
         return lootTable
     }
 
-    /**
-     * This creates items from a given LootTable. Table must have type `chest`
-     */
     fun newItemsFromLootTable(lootTable: LootTable): MutableCollection<ItemStack> {
         val contextBuilder = LootContext.Builder(Odyssey.instance.overworld.spawnLocation).apply {
             lootedEntity(null)
@@ -88,16 +68,6 @@ object LootTableManager : RegistryTagManager {
         return items
     }
 
-    /**
-     * This creates an itemStack from the odyssey namespace loot table.
-     *
-     * e.g. name="chests/sunken_library/common", namespace="odyssey" generates an item
-     * from that loot table.
-     *
-     * @param name The name of the loot table to get the item from.
-     * @param namespace The namespace to look for the loot. Defaults to "odyssey".
-     * @return The loot item into ItemStack form.
-     */
     fun generateItemFromLootTable(name: String, namespace: String = "odyssey"): ItemStack {
         return singleItemFromResource(name, namespace)
     }
