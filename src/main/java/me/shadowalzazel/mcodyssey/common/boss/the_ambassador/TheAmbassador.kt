@@ -14,6 +14,10 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import java.util.*
 
+/**
+ * The Ambassador: an envoy you can appease with gifts or provoke into a fight. Speech and the
+ * gift table live in AmbassadorContent.kt; this file is the trading state machine.
+ */
 class TheAmbassador(
     plugin: JavaPlugin,
     private val spawnLocation: Location,
@@ -206,13 +210,5 @@ class TheAmbassador(
         private val ORANGE = TextColor.color(255, 170, 0)
         val NAME: Component = Component.text("The Ambassador", PINK)
         private const val GIFT_COOLDOWN_MS = 1000L * 5
-
-        fun summonEvent(plugin: JavaPlugin, world: World) {
-            val host = world.players.randomOrNull() ?: return
-            val spot = host.location.clone().add(
-                (-28..28).random().toDouble(), 0.0, (-28..28).random().toDouble(),
-            ).apply { y = 300.0 }
-            BossManager.summon(plugin, KEY, spot)
-        }
     }
 }

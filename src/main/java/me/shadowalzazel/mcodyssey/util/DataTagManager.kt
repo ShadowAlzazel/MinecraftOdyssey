@@ -23,12 +23,6 @@ interface DataTagManager {
         return itemMeta.persistentDataContainer.hasItemIdTag()
     }
 
-    @Deprecated("Moving to DataComponent Item Name", level = DeprecationLevel.WARNING)
-    fun ItemStack.getItemKeyTag(): String? {
-        if (!hasItemMeta()) return null
-        return itemMeta.persistentDataContainer[NamedKeys.ITEM_KEY, PersistentDataType.STRING]
-    }
-
     fun ItemStack.getItemNameFromData(): String? {
         val text = getData(DataComponentTypes.ITEM_NAME)
         if (text is TextComponent) return text.content()
@@ -101,16 +95,6 @@ interface DataTagManager {
         if (!hasItemMeta()) return null
         val tagKey = NamespacedKey(Odyssey.instance, tag)
         return itemMeta.persistentDataContainer[tagKey, PersistentDataType.STRING]
-    }
-
-    fun ItemStack.setUUIDTag(uuid: UUID) {
-        itemMeta = itemMeta.also {
-            it.persistentDataContainer.set(NamedKeys.UUID_KEY, PersistentDataType.STRING, uuid.toString())
-        }
-    }
-
-    fun ItemStack.getUUIDTag(): String {
-        return itemMeta.persistentDataContainer[NamedKeys.UUID_KEY, PersistentDataType.STRING] ?: UUID.randomUUID().toString()
     }
 
 

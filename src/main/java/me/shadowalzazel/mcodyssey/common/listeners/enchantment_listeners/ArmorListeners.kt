@@ -549,39 +549,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
 
     }
 
-    private fun pollenGuardSneakEnchantment(
-        defender: LivingEntity,
-        level: Int,
-        dict: MutableMap<UUID, Int>,
-        sneaking: Boolean
-    ) {
-        if (!sneaking) return
-        if (defender.isSwimming) return
-        if (defender.isRiptiding) return
-
-        val flowers = listOf(Material.DANDELION, Material.POPPY, Material.BLUE_ORCHID,
-            Material.ALLIUM, Material.AZURE_BLUET, Material.RED_TULIP, Material.CORNFLOWER, Material.LILY_OF_THE_VALLEY,
-            Material.ORANGE_TULIP, Material.PINK_TULIP, Material.WHITE_TULIP, Material.OXEYE_DAISY,
-            Material.LILAC, Material.SUNFLOWER, Material.ROSE_BUSH, Material.PEONY, Material.TORCHFLOWER, Material.WITHER_ROSE,
-            Material.PINK_PETALS, Material.PITCHER_POD
-        )
-
-        val block = defender.location.block
-        if (block.type !in flowers) return
-
-        var pollenStacks = defender.getIntTag(EntityTags.POLLEN_GUARD_STACKS)
-        if (pollenStacks == null) {
-            defender.setIntTag(EntityTags.POLLEN_GUARD_STACKS, 0)
-            pollenStacks = 0
-        }
-        dict[defender.uniqueId] = level
-        val maxStacks = 0
-        if (pollenStacks < maxStacks) {
-            pollenStacks += 1
-            defender.setIntTag(EntityTags.POLLEN_GUARD_STACKS, pollenStacks)
-        }
-    }
-
     private fun potionBarrierEnchantment(
         player: Player,
         potion: ItemStack,

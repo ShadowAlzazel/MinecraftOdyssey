@@ -22,6 +22,19 @@ import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
+/**
+ * The pen's writer. Runes in the pen's bundle are a read-only palette; the player assembles a
+ * working sequence that is inscribed onto a spell scroll on save. Dialogs are static once
+ * shown, so every edit rebuilds and re-sends the dialog from the per-player session.
+ *
+ * Layout constraints (https://minecraft.wiki/w/Dialog):
+ *  - No item icon can live inside an action button. A `minecraft:item` body draws its
+ *    description beside the icon and text supports click events, so [PaletteStyle.LIST] rows
+ *    act as clickable rune icons.
+ *  - Click callbacks run as run_command, which closes the dialog; the callback re-sends it, so
+ *    LIST rows may blink. [PaletteStyle.GRID] buttons under KEEP_OPEN do not.
+ *  - Body elements are one per row, so LIST is taller than GRID; [LIST_PER_PAGE] bounds it.
+ */
 @Suppress("UnstableApiUsage")
 object SpellPenDialog : RuneDataManager {
     private enum class PaletteStyle {

@@ -1,12 +1,14 @@
 package me.shadowalzazel.mcodyssey.common.boss
 
-import me.shadowalzazel.mcodyssey.common.boss.hog_rider.ShockwaveSmashAttack
-import org.bukkit.Sound
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.plugin.java.JavaPlugin
 import org.bukkit.scheduler.BukkitRunnable
 
+/**
+ * Hurls the source toward a target in a high arc; a mounted source launches its vehicle.
+ * [onLand] fires on touchdown, e.g. chain a [ShockwaveSmashAttack] for a jump-then-slam.
+ */
 class LeapAttack(
     private val leapPower: Double = 2.0,
     private val horizontalPull: Double = 1.5,

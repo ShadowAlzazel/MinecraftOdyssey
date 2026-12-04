@@ -130,7 +130,6 @@ class Odyssey : JavaPlugin() {
             SpawningListeners,
             VillagerListeners,
             ItemListeners,
-            OtherListeners,
             MobListeners,
             SnifferListeners,
             ArtisanListeners,

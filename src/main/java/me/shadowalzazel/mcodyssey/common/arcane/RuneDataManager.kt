@@ -8,6 +8,14 @@ import me.shadowalzazel.mcodyssey.util.DataTagManager
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
 import org.bukkit.inventory.ItemStack
 
+/**
+ * Reads and writes a spell as one serialized string on any item.
+ *
+ *   spell := [ "@" sourceName ";" ] token { ";" token }
+ *   token := runeName [ ":" doubleValue ]
+ *
+ * Separators are ";" and ":", not ".", because tuned values like "16.0" contain a dot.
+ */
 @Suppress("UnstableApiUsage")
 interface RuneDataManager : DataTagManager {
     fun serializeSpell(runes: List<ArcaneRune>, source: ArcaneSource? = null): String {

@@ -3,10 +3,8 @@
 package me.shadowalzazel.mcodyssey.util
 
 import io.papermc.paper.datacomponent.item.Tool
-import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
 import io.papermc.paper.registry.tag.Tag
-import io.papermc.paper.registry.tag.TagKey
 import me.shadowalzazel.mcodyssey.api.RegistryTagManager
 import net.kyori.adventure.util.TriState
 import org.bukkit.block.BlockType

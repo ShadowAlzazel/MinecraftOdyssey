@@ -4,6 +4,13 @@ import me.shadowalzazel.mcodyssey.common.arcane.runes.ArcaneRune
 import org.bukkit.entity.LivingEntity
 import org.bukkit.inventory.ItemStack
 
+/**
+ * The single place spells are launched: from an item's stored sequence, a serialized spell
+ * string, or an explicit rune list.
+ *
+ * Casting never consumes or edits runes. The pen's dialog edits sequences; physical runes are
+ * only spent when a final spell is inscribed.
+ */
 object ArcaneCasting : RuneDataManager {
     fun castFromItem(
         item: ItemStack,

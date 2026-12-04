@@ -1,12 +1,9 @@
 package me.shadowalzazel.mcodyssey.common.effects.tasks
 
 import me.shadowalzazel.mcodyssey.util.constants.EffectTags
-import me.shadowalzazel.mcodyssey.util.constants.EntityTags.getIntTag
 import org.bukkit.Color
 import org.bukkit.Material
 import org.bukkit.Particle
-import org.bukkit.damage.DamageSource
-import org.bukkit.damage.DamageType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.scheduler.BukkitRunnable
 

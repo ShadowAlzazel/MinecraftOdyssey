@@ -5,9 +5,7 @@ import me.shadowalzazel.mcodyssey.util.DataTagManager
 import me.shadowalzazel.mcodyssey.util.constants.EffectTags
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
-import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
-import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Color
 import org.bukkit.NamespacedKey
 import org.bukkit.Particle
@@ -22,10 +20,6 @@ interface EffectTagsManager : DataTagManager {
         return hasTag(ItemDataTags.ODYSSEY_EFFECT_TAG) || hasTag(ItemDataTags.IS_ODYSSEY_EFFECT)
     }
 
-    fun ItemStack.hasCustomEffectTag(): Boolean {
-        return hasTag(ItemDataTags.IS_CUSTOM_EFFECT)
-    }
-
     fun ItemStack.getCustomEffectTag(): String {
         return getStringTag(ItemDataTags.ODYSSEY_EFFECT_TAG) ?: EffectTags.NO_EFFECT
     }
@@ -36,10 +30,6 @@ interface EffectTagsManager : DataTagManager {
 
     fun ItemStack.getCustomEffectTimeInTicks(): Int {
         return getIntTag(ItemDataTags.ODYSSEY_EFFECT_TIME) ?: 0
-    }
-
-    fun ItemStack.getCustomEffectTimeInSeconds(): Int {
-        return getIntTag(ItemDataTags.ODYSSEY_EFFECT_TIME)?.div(20) ?: 0
     }
 
     fun ItemStack.setCustomEffectTime(timeInTicks: Int) {
@@ -89,19 +79,6 @@ interface EffectTagsManager : DataTagManager {
         return if (seconds < 9) { "($minutes:0$seconds)" } else { "($minutes:$seconds)" }
     }
 
-    fun newEffectLoreComponent(tag: String, timeInTicks: Int, amplifier: Int=1): Component {
-        val color = getEffectColor(tag)
-        val numeral = getRomanNumeral(amplifier)
-        val displayName = tag.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
-        return Component
-            .text("$displayName $numeral ${createTimeString(timeInTicks / 20)}", color)
-            .decoration(TextDecoration.ITALIC, TextDecoration.State.FALSE)
-    }
-
-    fun createEffectLore(tag: String, timeInTicks: Int, amplifier: Int = 1): Component {
-        return newEffectLoreComponent(tag, timeInTicks, amplifier)
-    }
-
     fun getEffectColor(tag: String): TextColor {
         return when (tag) {
             EffectTags.FREEZING -> EffectColors.FREEZING.color
@@ -115,13 +92,6 @@ interface EffectTagsManager : DataTagManager {
             EffectTags.SHIMMER ->  EffectColors.SHIMMER.color
             else -> TextColor.color(255, 255, 255)
         }
-    }
-
-    private fun loreToSeconds(timeSequence: CharSequence): Int {
-        val minute = timeSequence[1].toString().toInt()
-        val tensSecond = timeSequence[3].toString().toInt()
-        val onesSecond = timeSequence[4].toString().toInt()
-        return (minute * 60) + (tensSecond * 10) + (onesSecond)
     }
 
     fun createOdysseyEffectCloud(potion: ThrownPotion, cloud: AreaEffectCloud) {

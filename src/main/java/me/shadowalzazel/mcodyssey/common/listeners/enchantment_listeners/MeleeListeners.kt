@@ -84,9 +84,11 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
     }
 
     private val meleeDamageEnchantmentsMap: Map<String, (MeleeEnchantContext) -> Unit> = mapOf(
+        // base multipliers
         "counterattack"    to { c -> c.mods.base *= counterattackModifyEnchantment(c.attacker, c.level) },
         "riposte"          to { c -> c.mods.base *= riposteAttackModifyEnchantment(c.attacker, c.level) },
 
+        // percent (summed, applied as 1 + percent)
         "backstabber"      to { c -> c.mods.percent += backstabberEnchantment(c.attacker, c.victim, c.level) },
         "besiege"          to { c -> c.mods.percent += besiegeEnchantment(c.attacker, c.level) },
         "brutality_curse"  to { c -> c.mods.percent += brutalityCurseEnchantment(c.attacker, c.level) },
@@ -103,8 +105,10 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         "void_strike"      to { c -> c.mods.percent += voidStrikeEnchantment(c.attacker, c.victim, c.level) },
         "vengeful"         to { c -> c.mods.percent += vengefulEnchantment(c.attacker, c.victim, c.level) },
 
+        // flat (added before percent)
         "life_force"       to { c -> c.mods.flat += lifeForceEnchantment(c.attacker, c.level) },
 
+        // post-percent multipliers (applied last)
         "flame_edge"       to { c -> c.mods.postPercent -= flameEdgeEnchantment(c.attacker, c.victim, c.eventDamage, c.level) },
         "magic_aspect"     to { c -> c.mods.postPercent -= magicAspectEnchantment(c.attacker, c.victim, c.eventDamage, c.level) },
         "rupture"          to { c -> c.mods.postPercent -= ruptureEnchantment(c.attacker, c.victim, c.eventDamage, c.level) },
@@ -294,17 +298,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         if (attacker is Player) SUCCESSFUL_BLOCK_TIMER.remove(attacker.uniqueId)
     }
 
-    fun mainMeleeBlockHandler(event: EntityDamageByEntityEvent) {
-        val projectile = event.damager as? Projectile ?: return
-        val blocker = event.entity as? LivingEntity ?: return
-        val blocked = resolveBlockedAttack(event) ?: return
-        val level = blocked.item.enchantments.entries
-            .firstOrNull { it.key.getNameId() == "mirror_force" }?.value ?: return
-
-        event.isCancelled = true
-        mirrorForceEnchantment(blocker, projectile, level)
-    }
-
     @EventHandler
     fun mainMeleeDeathHandler(event: EntityDeathEvent) {
         if (event.entity.killer !is LivingEntity) return
@@ -356,26 +349,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
             spawnParticle(Particle.SMALL_GUST, victim.location, 25, 1.0, 0.5, 1.0)
         }
         victim.applyOdysseyEffect(StatusEffect.AEROSION, 20 * 6, level * 1.0)
-    }
-
-    private fun tempestSplitterEnchantment(
-        event: EntityDamageByEntityEvent,
-        level: Int) {
-        val victim = event.entity
-        if (victim !is LivingEntity) return
-        with(victim.world) {
-            playSound(victim.location, Sound.BLOCK_HEAVY_CORE_BREAK, 2.5F, 0.9F)
-        }
-        val stacks = victim.getIntTag(EntityTags.AEROSION_STACKS) ?: 0
-
-        if (event.isCritical) {
-            val critDamageAmp = (0.5 * level) * stacks
-            event.damage *= (1.0 + (critDamageAmp))
-            victim.setIntTag(EntityTags.AEROSION_STACKS, 0)
-        } else {
-            val damageAmp = (0.2 * level) * stacks
-            event.damage *= (1.0 + (damageAmp))
-        }
     }
 
 
@@ -970,46 +943,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         return (flatDamage).toFloat()
     }
 
-    private fun mirrorForceEnchantment(
-        blocker: LivingEntity,
-        projectile: Projectile,
-        level: Int) {
-        val speed = projectile.velocity.length()
-        val shooter = projectile.shooter as? LivingEntity
-        val dir = if (shooter != null && shooter.isValid)
-            shooter.eyeLocation.toVector().subtract(projectile.location.toVector()).normalize()
-        else
-            projectile.velocity.clone().normalize().multiply(-1.0)
-        projectile.shooter = blocker
-        projectile.velocity = dir.multiply(speed * 0.40 * level)
-    }
-
-    private fun oldMirrorForceEnchantment(
-        defender: LivingEntity,
-        projectile: Entity?,
-        level: Int
-    ) {
-        if (projectile == null) return
-        val currentVelocity = projectile.velocity
-        val currentSpeed = projectile.velocity.length()
-        if (currentSpeed <= 0.0) return
-
-        val hasShield = defender.equipment?.itemInMainHand?.type == Material.SHIELD
-        val isBlocking = if (defender is Player) defender.isBlocking && hasShield else hasShield
-        if (projectile is Projectile && isBlocking) {
-            val shieldNormal = defender.location.direction.normalize()
-
-            val dot = currentVelocity.dot(shieldNormal)
-            val reflectedVelocity = currentVelocity.clone()
-                .subtract(shieldNormal.multiply(2.0 * dot))
-                .normalize()
-
-            val newSpeed = currentSpeed * (level * 0.4F)
-            projectile.velocity = reflectedVelocity.multiply(newSpeed)
-            projectile.shooter = defender
-        }
-    }
-
     private fun magicAspectEnchantment(
         attacker: LivingEntity,
         victim: LivingEntity,
@@ -1042,27 +975,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         victim.maximumNoDamageTicks
         victim.noDamageTicks = 10 - level
         victim.world.spawnParticle(Particle.ENCHANTED_HIT, victim.location, 10, 0.25, 0.25, 0.25)
-    }
-
-    private fun plagueBringerEnchantment(victim: LivingEntity, level: Int) {
-        if (!victim.hasPotionEffect(PotionEffectType.POISON)) return
-        val potionEffect = victim.getPotionEffect(PotionEffectType.POISON) ?: return
-        val location = victim.location
-        val color = Color.fromRGB(135, 163, 99)
-        val particle = Particle.ENTITY_EFFECT
-        location.world.spawnParticle(particle, location, 10, 0.02, 0.1, 0.02, color)
-        val amplifier = potionEffect.amplifier
-        val efficiency = level * 0.2
-        val timeInTicks = (potionEffect.duration * efficiency).toInt()
-        for (entity in location.getNearbyLivingEntities(3.5)) {
-            if (!entity.hasPotionEffect(PotionEffectType.POISON)) {
-                entity.addPotionEffect(PotionEffect(PotionEffectType.POISON, timeInTicks, amplifier))
-            } else {
-                val damageSource = DamageSource.builder(DamageType.MAGIC).build()
-                val damage = ((timeInTicks / 20) * (0.1 * (amplifier + 1))) * (efficiency)
-                entity.damage(damage, damageSource)
-            }
-        }
     }
 
     private fun pestilenceEnchantment(attacker: LivingEntity, victim: LivingEntity, level: Int) {
@@ -1223,24 +1135,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         val potency = RIPOSTE_USERS[attacker.uniqueId] ?: return 1.0
         RIPOSTE_USERS.remove(attacker.uniqueId)
         return potency
-    }
-
-    private fun recallEnchantment(attacker: LivingEntity, victim: LivingEntity, damage: Double, level: Int) {
-        val lastTarget = recallTargets[attacker.uniqueId]
-        if (lastTarget == null) {
-            recallTargets[attacker.uniqueId] = victim
-            return
-        }
-        else if (lastTarget != victim) {
-            val source = createEntityDamageSource(attacker, null, DamageType.PLAYER_ATTACK)
-            recallTargets[attacker.uniqueId] = victim
-            val recallDamage = damage * (level * 0.1)
-            victim.damage(recallDamage, source)
-            victim.world.spawnParticle(Particle.TRIAL_SPAWNER_DETECTION_OMINOUS, victim.location, 25, 1.0, 0.5, 1.0)
-        }
-        else if (lastTarget == victim) {
-            return
-        }
     }
 
 

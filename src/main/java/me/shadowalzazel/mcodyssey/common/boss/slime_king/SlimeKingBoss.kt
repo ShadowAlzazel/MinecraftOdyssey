@@ -21,6 +21,10 @@ import org.bukkit.entity.Player
 import org.bukkit.entity.Slime
 import org.bukkit.plugin.java.JavaPlugin
 
+/**
+ * The Slime King: starts enormous and shrinks as it is hurt. Scale comes from the scale
+ * attribute, not `size`, so health never resets and the size-1 body never splits.
+ */
 class SlimeKing(
     plugin: JavaPlugin,
     private val spawnLocation: Location,

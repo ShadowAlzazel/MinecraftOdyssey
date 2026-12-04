@@ -230,14 +230,6 @@ interface AttributeManager : ItemComponentsManager, RegistryTagManager {
         this.setGenericAttribute(value, name, Attribute.ATTACK_DAMAGE, slotGroup = slots)
     }
 
-    fun ItemStack.addAttackSpeedAttribute(
-        value: Double,
-        name: String,
-        slots: EquipmentSlotGroup = EquipmentSlotGroup.MAINHAND)
-    {
-        this.setGenericAttribute(value, name, Attribute.ATTACK_SPEED, slotGroup = slots)
-    }
-
 
     fun ItemStack.addEntityRangeAttribute(
         value: Double,
@@ -253,46 +245,6 @@ interface AttributeManager : ItemComponentsManager, RegistryTagManager {
         slots: EquipmentSlotGroup = EquipmentSlotGroup.MAINHAND)
     {
         this.setGenericAttribute(value, name, Attribute.ARMOR, slotGroup = slots)
-    }
-
-    fun ItemStack.addArmorToughnessAttribute(
-        value: Double,
-        name: String,
-        slots: EquipmentSlotGroup = EquipmentSlotGroup.MAINHAND)
-    {
-        this.setGenericAttribute(value, name, Attribute.ARMOR_TOUGHNESS, slotGroup = slots)
-    }
-
-    fun ItemStack.addMovementSpeedAttribute(
-        value: Double,
-        name: String,
-        slots: EquipmentSlotGroup = EquipmentSlotGroup.FEET)
-    {
-        this.setGenericAttribute(value, name, Attribute.MOVEMENT_SPEED, slotGroup = slots)
-    }
-
-    fun ItemStack.addMaxHealthAttribute(
-        value: Double,
-        name: String,
-        slots: EquipmentSlotGroup = EquipmentSlotGroup.ARMOR)
-    {
-        this.setGenericAttribute(value, name, Attribute.MAX_HEALTH, slotGroup = slots)
-    }
-
-    fun ItemStack.addKnockbackResistanceAttribute(
-        value: Double,
-        name: String,
-        slots: EquipmentSlotGroup = EquipmentSlotGroup.ARMOR)
-    {
-        this.setGenericAttribute(value, name, Attribute.KNOCKBACK_RESISTANCE, slotGroup = slots)
-    }
-
-    fun ItemStack.addAttackKnockbackAttribute(
-        value: Double,
-        name: String,
-        slots: EquipmentSlotGroup = EquipmentSlotGroup.MAINHAND)
-    {
-        this.setGenericAttribute(value, name, Attribute.ATTACK_KNOCKBACK, slotGroup = slots)
     }
 
 }

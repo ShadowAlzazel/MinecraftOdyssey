@@ -6,9 +6,6 @@ import me.shadowalzazel.mcodyssey.common.effects.EffectsManager
 import me.shadowalzazel.mcodyssey.common.tasks.item_tasks.AuraPotionEffect
 import me.shadowalzazel.mcodyssey.util.constants.EffectTags
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
-import me.shadowalzazel.mcodyssey.util.constants.EntityTags.getIntTag
-import me.shadowalzazel.mcodyssey.util.constants.EntityTags.setIntTag
-import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
 import org.bukkit.Color
 import org.bukkit.Material
 import org.bukkit.entity.Arrow
@@ -21,39 +18,12 @@ import org.bukkit.event.player.PlayerItemConsumeEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.PotionMeta
 import org.bukkit.potion.PotionEffect
-import org.bukkit.potion.PotionEffectType
 
 @Suppress("UnstableApiUsage")
 object EffectListeners : Listener, EffectsManager {
 
 
-    fun mainDamageHandler(event: EntityDamageEvent) {
-        if (event.entity !is LivingEntity) return
-        val entity = event.entity as LivingEntity
-        if (!entity.isDead) {
-            if (entity.scoreboardTags.contains(EffectTags.ACCURSED)) event.damage *= 1.30
-        }
 
-        if (entity.scoreboardTags.contains(EffectTags.BARRIER)) {
-            event.damage = maxOf(event.damage - 3.0, 0.0)
-        }
-
-        if (entity.getIntTag(EntityTags.POLLEN_GUARD_STACKS) != null) {
-            val pollen = entity.getIntTag(EntityTags.POLLEN_GUARD_STACKS) ?: 0
-            event.damage = maxOf(event.damage - pollen, 0.0)
-            entity.setIntTag(EntityTags.POLLEN_GUARD_STACKS, maxOf(pollen - 1, 0))
-        }
-
-    }
-
-
-
-    fun hungerRegenHandler(event: FoodLevelChangeEvent) {
-        if (event.entity.scoreboardTags.contains(EffectTags.MIASMA)) {
-            event.isCancelled = true
-            return
-        }
-    }
 
 
     fun healthRegenHandler(event: EntityRegainHealthEvent) {
@@ -95,64 +65,6 @@ object EffectListeners : Listener, EffectsManager {
     }
 
 
-
-    private fun potionDrinkHandler(event: PlayerItemConsumeEvent) {
-        if (event.item.type != Material.POTION) return
-        val item = event.item
-        val isOdysseyEffect = item.hasOdysseyEffectTag() && item.hasItemIdTag()
-        if (isOdysseyEffect) {
-            val effect = item.getCustomEffectTag()
-            val duration = item.getCustomEffectTimeInTicks()
-            val amplifier = item.getCustomEffectAmplifier()
-            event.player.addOdysseyEffect(effect, duration, amplifier)
-        }
-
-
-
-    }
-
-    fun splashPotionHandler(event: PotionSplashEvent) {
-        if (!event.potion.item.hasItemMeta()) return
-        if (!event.potion.item.hasOdysseyEffectTag()) return
-        if (!event.potion.item.hasItemIdTag()) return
-        val effect = event.potion.item.getCustomEffectTag()
-        val duration = event.potion.item.getCustomEffectTimeInTicks()
-        val amplifier = event.potion.item.getCustomEffectAmplifier()
-        for (entity in event.affectedEntities) {
-        }
-    }
-
-    fun lingeringSplashHandler(event: LingeringPotionSplashEvent) {
-        val potionItem = event.entity.item
-        if (!potionItem.hasItemMeta()) return
-        val potionMeta = potionItem.itemMeta as PotionMeta
-        if (potionMeta.hasCustomEffects()) {
-            event.entity.potionMeta = potionMeta
-            for (effect in potionMeta.customEffects) {
-                val newEffect = PotionEffect(effect.type, effect.duration / 4, effect.amplifier)
-                event.areaEffectCloud.addCustomEffect(newEffect, true)
-            }
-        }
-        if (!potionItem.hasItemIdTag()) return
-        if (!potionItem.hasOdysseyEffectTag()) return
-        val isSticky = potionItem.hasTag(ItemDataTags.IS_LINGERING_STICKY)
-        event.areaEffectCloud.also {
-            it.addCustomEffect(PotionEffect(PotionEffectType.UNLUCK, 0, 0), false)
-            it.radius = 3F
-            it.radiusOnUse = -0.5F
-            it.radiusPerTick = -0.005F
-            it.setColor(Color.fromRGB(155, 155, 155))
-            it.reapplicationDelay = 20
-            it.durationOnUse = 0
-            it.duration = 600
-            it.waitTime = 10
-            if (isSticky) {
-                it.radiusOnUse = -0.05F
-                it.radiusPerTick = 0.001F
-            }
-        }
-        createOdysseyEffectCloud(event.entity, event.areaEffectCloud)
-    }
 
     @EventHandler
     fun effectCloudApplyHandler(event: AreaEffectCloudApplyEvent) {

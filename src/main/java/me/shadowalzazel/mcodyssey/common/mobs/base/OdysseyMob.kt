@@ -2,7 +2,6 @@ package me.shadowalzazel.mcodyssey.common.mobs.base
 
 import me.shadowalzazel.mcodyssey.common.mobs.MobEliteMaker
 import me.shadowalzazel.mcodyssey.common.mobs.StatProfile
-import me.shadowalzazel.mcodyssey.util.constants.AttributeTags
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor

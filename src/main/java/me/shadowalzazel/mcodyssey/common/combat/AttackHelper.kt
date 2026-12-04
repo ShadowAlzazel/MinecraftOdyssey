@@ -75,12 +75,6 @@ interface AttackHelper {
     }
 
 
-    fun getAttacksPerSecondCooldown(attacksPerSecond: Double): Double {
-        if (attacksPerSecond <= 0.0) return 1.0
-
-        return 1.0 / attacksPerSecond
-    }
-
     fun createEntityDamageSource(entity: Entity, projectile: Entity? = null, type: DamageType): DamageSource {
         val sourceBuilder = DamageSource.builder(type)
         sourceBuilder.withCausingEntity(entity)

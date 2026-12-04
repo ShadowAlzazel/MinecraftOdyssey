@@ -2,7 +2,6 @@ package me.shadowalzazel.mcodyssey.server.commands.admin
 
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.common.boss.BossManager
-import me.shadowalzazel.mcodyssey.common.boss.the_ambassador.TheAmbassador
 import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender

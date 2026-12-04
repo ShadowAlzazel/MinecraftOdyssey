@@ -4,6 +4,14 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.entity.Player
 
+/**
+ * A boss's lines in one object. Each key holds variants (one picked at random), `<player>` /
+ * `<host>` tokens are filled from a map, and a missing key is silent.
+ *
+ *     val dialogue = Dialogue.of(prefix, WHITE) {
+ *         line(AmbassadorLine.GREETING, "Hello, <player>.", "Ah... <player>.")
+ *     }
+ */
 class Dialogue(
     private val prefix: Component,
     private val bodyColor: TextColor,

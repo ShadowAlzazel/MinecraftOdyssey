@@ -4,8 +4,6 @@ import me.shadowalzazel.mcodyssey.util.AttributeManager
 import org.bukkit.attribute.Attribute
 import org.bukkit.entity.LivingEntity
 import org.bukkit.inventory.EquipmentSlotGroup
-import org.bukkit.potion.PotionEffect
-import org.bukkit.potion.PotionEffectType
 import org.bukkit.scheduler.BukkitRunnable
 
 class SpeedySpursTask(

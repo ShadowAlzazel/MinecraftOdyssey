@@ -24,7 +24,6 @@ import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityShootBowEvent
 import org.bukkit.event.entity.ProjectileHitEvent
 import org.bukkit.event.player.PlayerInteractEvent
-import org.bukkit.event.player.PlayerSwapHandItemsEvent
 import org.bukkit.inventory.ItemStack
 import java.util.*
 
@@ -143,6 +142,15 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         }
     }
 
+    /**
+     * Damage-type attributes on top of the weapon's base hit, each from its own map keyed on
+     * weapon type (no entry = no effect). All scale with attack charge.
+     *   Piercing    up to `pierce` damage becomes true damage, capped at the target's armor.
+     *   Lacerating  flat bonus reduced by armor: max(lac - armor, 0). Strong vs light targets.
+     *   Bludgeoning flat bonus that grows with armor: min(blunt, armor / 2). Strong vs heavy.
+     * Lacerate and bludgeon feed event damage so crits scale them; piercing goes straight to
+     * health so armor can't soften it.
+     */
     private fun applyDamageAttributes(ctx: WeaponContext, weaponType: String) {
         val victim = ctx.victim
         if (victim.isDead) return
@@ -258,21 +266,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
     private fun leftClickHandler(event: PlayerInteractEvent) {
         val player = event.player
         val mainWeapon = player.equipment.itemInMainHand
-    }
-
-    fun voidKunaiHandler(event: PlayerSwapHandItemsEvent) {
-        if (!event.mainHandItem.hasItemMeta()) return
-        val mainHand = event.mainHandItem
-        if (!mainHand.itemMeta.hasCustomModelData()) return
-        val player = event.player
-        if (mainHand.getItemNameFromData() == "void_linked_kunai") {
-            val target = markedVoidTargets[player.uniqueId] ?: return
-            val voidLinkedChunk = target.chunk
-            voidLinkedChunk.load()
-            val task = VoidLinkedKunaiAttack(player, mainHand, target)
-            task.runTask(Odyssey.instance)
-        }
-
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

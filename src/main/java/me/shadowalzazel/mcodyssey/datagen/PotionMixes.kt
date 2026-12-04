@@ -10,8 +10,6 @@ import org.bukkit.NamespacedKey
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.ItemType
 import org.bukkit.inventory.RecipeChoice
-import org.bukkit.inventory.meta.PotionMeta
-import org.bukkit.potion.PotionType
 
 @Suppress("UnstableApiUsage")
 object PotionMixes {

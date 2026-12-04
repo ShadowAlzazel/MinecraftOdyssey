@@ -479,77 +479,10 @@ interface DescriptionManager {
 
             "soul_breaker" -> listOf(
                 "- Mining a block gives experience.")
-            "strip_TODO" -> listOf(
-                "- Stripping a log, gives sticks 1-${level + 1} sticks.",
-                "- 10% chance to get saplings"
-            )
-
-            "old_riposte" -> listOf(
-                "- After a successful weapon parry, your next weapon attack also reflects ${10 * level}%=[10 x level]",
-                "of the absorbed damage. (This attack has 0.2 seconds to complete).")
-
             "point_blank"-> listOf(
                 "- Increase damage against close ranged targets.")
 
             else -> listOf("No description for $name")
-        }
-    }
-
-    private fun ideas(level: Int, name: String) {
-        val enchantIdeas = when(name) {
-            "adaptive_protection" -> listOf(
-                "- Getting damaged by the same source reduces its amount by 4% up to ${5 * level}%=[level x 5]")
-
-            "magistrate" -> listOf(
-                "- TODO: Sounds cool though")
-
-            "enshrouded" -> listOf(
-                "- ")
-            "enchantment_based_enchant" -> listOf(
-                "- Per each available enchantment point, increase Base Melee Damage by 0.25"
-            )
-            "enchantment_based_enchant_p2" -> listOf(
-                "Each Free Point increases damage by 2%"
-            )
-
-            "intrinsic" -> listOf(
-                "- ")
-
-            "invocative" -> listOf(
-                "- Attacking deals ${level * 15}%=[level x 15] Void Damage to the last enemy you have damaged.")
-            "evocation" -> listOf(
-                "- Attacking an enemy leaves behind a Void Rift. When ever you attack",
-                "any target within 1 block of the Rift also gets attacked.")
-
-            "insatiable_curse" -> listOf(
-                "Drain more hunger on use"
-            )
-
-            "bloodthirsty" -> listOf(
-                "- Increase Base Melee Damage by ${level * 0.1}=[level x 0.1] for each kill.",
-                "This effects stacks up to 50 times ${level * 0.1 * 50}"
-            )
-
-            "??" -> listOf(
-                "- Enemies that you attack have their current speed reduced by ${20 * level}%=[level x 20].")
-
-            "new_expedite" -> listOf(
-                "- Increase base mining speed by ${level * 4}=[level x 4].")
-            "grit" -> listOf(
-                "Mitigate any damage taken; after [0.5 x level] seconds apply the stored damage to yourself and nearby entities.",
-                "Taking damage resets this cooldown but stacks the damage up to your [%] max health.")
-
-            "old_aerosion_aspect" -> listOf(
-                "- Apply a stack of Aerosion on hit. Up to a max of ${level}=[level].",
-                "- Aerosion deals 3.0 wind damage per stack every 1.5 seconds")
-            "tempest_splitter" -> listOf(
-                "- REMOVED")
-
-            "chain_reaction_old" -> listOf(
-                "- On projectile hit, spawn an arrow that targets the closest",
-                "enemy. This can happen ${2 + level}=[2 + level] amount of times")
-
-            else -> listOf(name)
         }
     }
 

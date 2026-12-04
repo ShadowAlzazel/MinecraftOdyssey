@@ -1,6 +1,5 @@
 package me.shadowalzazel.mcodyssey.common.boss
 
-import me.shadowalzazel.mcodyssey.Odyssey
 import org.bukkit.Location
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Item
@@ -34,6 +33,11 @@ interface GiftReceiver {
     fun onGift(giver: Player, item: Item)
 }
 
+/**
+ * Register each boss once in onEnable, then summon by key:
+ *     BossManager.register("ambassador") { plugin, loc -> TheAmbassador(plugin, loc) }
+ *     BossManager.summon(plugin, "ambassador", location)
+ */
 object BossManager {
 
     private val factories = mutableMapOf<String, (JavaPlugin, Location) -> OdysseyBoss>()
@@ -51,8 +55,6 @@ object BossManager {
     }
 
     fun bossFor(entity: Entity): OdysseyBoss? = active[entity.uniqueId]
-
-    fun activeBosses(): Collection<OdysseyBoss> = active.values.toList()
 
     fun keys(): List<String> = factories.keys.sorted()
 

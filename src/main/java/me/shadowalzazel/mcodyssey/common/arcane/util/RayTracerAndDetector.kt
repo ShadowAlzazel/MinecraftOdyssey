@@ -60,27 +60,6 @@ interface RayTracerAndDetector {
 
     }
 
-    @Deprecated("Not Used")
-    fun oldHitRayTrace(
-        start: Location,
-        direction: Vector,
-        filter: List<LivingEntity>,
-        range: Double,
-        raySize: Double): Location? {
-        val entityPredicate = { e: Entity -> e !in filter}
-        val result = start.world.rayTrace(
-            start,
-            direction,
-            range,
-            FluidCollisionMode.NEVER,
-            true,
-            raySize,
-            entityPredicate)
-
-        if (result == null) return null
-        return result.hitEntity?.location ?: result.hitBlock?.location?.add(0.0, 1.0, 0.0)
-    }
-
     @Deprecated("Is bad kek")
     fun oldBlockRayTrace(player: Player, model: String): Location? {
         val reach = WeaponMaps.ARCANE_RANGES[model] ?: return null

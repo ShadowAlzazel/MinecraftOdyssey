@@ -30,13 +30,5 @@ interface StructureHelper {
         return false
     }
 
-    fun entityInsideStructures(entity: LivingEntity, structureList: List<Structure>): Boolean {
-        val boundedStructures = getBoundedStructures(entity) ?: return false
-        for (struct in boundedStructures) {
-            if (struct in structureList) return true
-        }
-        return false
-    }
-
 
 }

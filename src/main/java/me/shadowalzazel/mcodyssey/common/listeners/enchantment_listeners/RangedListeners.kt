@@ -12,8 +12,6 @@ import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags.getIntTag
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags.removeTag
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags.setIntTag
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.Particle
@@ -24,7 +22,6 @@ import org.bukkit.entity.*
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.*
-import org.bukkit.event.player.PlayerSwapHandItemsEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
@@ -108,6 +105,7 @@ object RangedListeners : Listener, EnchantmentManager {
         "vulnerocity"       to { c -> vulnerocityEnchantmentShoot(c.projectile, c.level) },
     )
 
+    // On hit: (base + flat) * (1 + percent) * postPercent. Entries here are flat.
     private val projectileDamageEnchantmentsMap: Map<String, (ProjectileDamageContext) -> Unit> = mapOf(
         EntityTags.AMBUSH_ARROW           to { c -> c.mods.percent += ambushEnchantmentHit(c.projectile, c.victim) },
         EntityTags.BALLISTICS_ARROW       to { c -> c.mods.percent += ballisticsEnchantmentHit(c.projectile) },
@@ -133,7 +131,7 @@ object RangedListeners : Listener, EnchantmentManager {
     )
 
     private val projectileDeathEnchantmentsMap: Map<String, (ProjectileDeathContext) -> Unit> = mapOf(
-        "THERMO_TEST" to { c -> dynamoEnchantmentKill(c.projectile, c.victim) },
+        EntityTags.DYNAMO_ARROW to { c -> dynamoEnchantmentKill(c.projectile, c.victim) },
     )
 
     private val bowReadyEnchantmentsMap: Map<String, (BowReadyContext) -> Unit> = mapOf(
@@ -334,34 +332,6 @@ object RangedListeners : Listener, EnchantmentManager {
             victim.damage(dynamoDamage, damageSource)
         }
         return
-    }
-
-    private fun oldDynamoEnchantmentKill(projectile: Projectile, victim: LivingEntity) {
-        if (victim.scoreboardTags.contains(EntityTags.DYNAMO_ARROW)) return
-        val modifier = projectile.getIntTag(EntityTags.DYNAMO_MODIFIER) ?: return
-        if (victim.fireTicks > 10) {
-            victim.world.spawnParticle(Particle.ELECTRIC_SPARK, victim.location, 10, 0.15, 0.15, 0.15)
-            val dynamoDamage = ((victim.fireTicks / 20) + 1) * (modifier * 0.4)
-            val nearby = victim.location.getNearbyLivingEntities(3.0).filter { it != victim }
-            if (nearby.isNotEmpty()) {
-                nearby.forEach {
-                    it.world.spawnParticle(Particle.ELECTRIC_SPARK, it.location, 15, 0.25, 0.25, 0.25)
-                    val damageSource = DamageSource.builder(DamageType.LIGHTNING_BOLT).build()
-                    it.damage(dynamoDamage, damageSource)
-                }
-            }
-        }
-        return
-    }
-
-    private fun oldDdynamoEnchantmentHit(projectile: Projectile, victim: LivingEntity): Double {
-        if (victim.scoreboardTags.contains(EntityTags.DYNAMO_ARROW)) return 0.0
-        val modifier = projectile.getIntTag(EntityTags.DYNAMO_MODIFIER) ?: return 0.0
-        if (victim.fireTicks > 0) {
-            victim.world.spawnParticle(Particle.LAVA, victim.location, 10, 0.15, 0.15, 0.15)
-            return modifier * 1.0
-        }
-        return 0.0
     }
 
     private fun dynamoEnchantmentKill(projectile: Projectile, victim: LivingEntity) {
@@ -831,22 +801,6 @@ object RangedListeners : Listener, EnchantmentManager {
         victim.setIntTag(EntityTags.SOUL_RENDED_BY, shooter.entityId)
         victim.setIntTag(EntityTags.SOUL_REND_MODIFIER, modifier)
         victim.world.spawnParticle(Particle.SCULK_SOUL, victim.location, 5, 0.15, 0.15, 0.15)
-    }
-
-    private fun soulRendEnchantmentActivate(activator: LivingEntity) {
-        activator.location.getNearbyLivingEntities(32.0).forEach {
-            val isSoulRended = it.getIntTag(EntityTags.SOUL_RENDED_BY) == activator.entityId
-            if (isSoulRended) {
-                val modifier = it.getIntTag(EntityTags.SOUL_REND_MODIFIER)!!
-                val soulRendDamage = it.arrowsInBody * (modifier * 1.0)
-                it.damage(soulRendDamage, activator)
-                it.arrowsInBody = 0
-                it.removeTag(EntityTags.SOUL_RENDED_BY)
-                it.removeTag(EntityTags.SOUL_REND_MODIFIER)
-                it.world.spawnParticle(Particle.SOUL, it.location, 15, 0.05, 0.35, 0.05)
-                it.world.spawnParticle(Particle.SCULK_SOUL, it.location, 15, 0.25, 0.35, 0.25)
-            }
-        }
     }
 
     private fun temporalTorrentEnchantmentShoot(projectile: Entity, level: Int) {

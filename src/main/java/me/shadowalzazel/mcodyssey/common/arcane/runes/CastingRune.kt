@@ -23,7 +23,25 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/**
+ * Casting runes are the forms a spell takes. They read defaults and modifiers from a
+ * [CastingBuilder] and manifest the [ArcaneSource] into the world.
+ *
+ * A form reports when it finishes so the spell can chain on. Synchronous forms finish
+ * automatically; a form still working after manifest() (a projectile in flight) sets
+ * [defersCompletion] and calls onComplete itself.
+ *
+ * Adding a casting rune:
+ *   1. `class Foo : CastingRune()` with name and displayName.
+ *   2. build(): set the default builder fields it uses (modifiers add on top).
+ *   3. manifest(): do the effect and set context.targetLocation / context.target to where the
+ *      form ends, so the next rune continues from there.
+ *   4. If it finishes later, set defersCompletion = true and call onComplete() on resolve.
+ *   5. Register its name in ArcaneRune.fromNameID().
+ */
 sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, VectorParticles {
+    // Shared particle traveller for Ball and Bolt. On impact it updates the context and calls
+    // onResolve, so the next rune continues from the impact point.
     class ArcaneProjectile(
         private val source: ArcaneSource,
         private val context: CastingContext,
@@ -127,6 +145,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
     protected fun CastingContext.filteredLivingIgnores(): List<LivingEntity> =
         ignoredTargets.mapNotNull { it.entityTarget as? LivingEntity }
 
+    // POINT: single-target tap at the current target.
     class Point : CastingRune() {
         override val name = "point"
         override val displayName = "Point"
@@ -149,6 +168,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // BEAM: straight ray. Wide -> wider, Range -> longer.
     class Beam : CastingRune() {
         override val name = "beam"
         override val displayName = "Beam"
@@ -201,6 +221,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // DISPERSE: cone. Wide -> angle, Range -> length, Invert -> converging cone (apex at the target).
     class Disperse : CastingRune() {
         override val name = "disperse"
         override val displayName = "Disperse"
@@ -259,6 +280,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // BALL: slow floaty orb, no gravity, big trail.
     class Ball : CastingRune() {
         override val name = "ball"
         override val displayName = "Ball"
@@ -278,6 +300,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // BOLT: fast dart, tight trail. Gravity makes it arc.
     class Bolt : CastingRune() {
         override val name = "bolt"
         override val displayName = "Bolt"
@@ -297,6 +320,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // ZONE: area burst at the target. Wide -> radius.
     class Zone : CastingRune() {
         override val name = "zone"
         override val displayName = "Zone"
@@ -334,6 +358,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // RAIN: falling drops over the target area. Wide -> radius. Drops don't continue the chain.
     class Rain : CastingRune() {
         override val name = "rain"
         override val displayName = "Rain"
@@ -365,6 +390,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // WAVE: expanding ring that damages and knocks back. Range -> max radius, Wide -> band, Speed -> ring speed.
     class Wave : CastingRune() {
         override val name = "wave"
         override val displayName = "Wave"
@@ -457,6 +483,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // WALL: standing plane from caster toward target. Range -> length, Wide -> height. Re-applies while entities stay inside.
     class Wall : CastingRune() {
         override val name = "wall"
         override val displayName = "Wall"
@@ -557,6 +584,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // SLASH: instant line across the look direction, applied once. The flat sibling of Wall.
     class Slash : CastingRune() {
         override val name = "slash"
         override val displayName = "Slash"
@@ -606,6 +634,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // ERUPT: geyser column at the target. Range -> height, Wide -> radius, Amplify -> damage. Launches what it hits.
     class Erupt : CastingRune() {
         override val name = "erupt"
         override val displayName = "Erupt"
@@ -691,6 +720,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // VORTEX: tornado funnel. Range -> height, Wide -> crown radius, Speed -> spin, Invert -> direction. Drags, lifts and strikes.
     class Vortex : CastingRune() {
         override val name = "vortex"
         override val displayName = "Vortex"
@@ -839,98 +869,6 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
                         if (chainedEntities.add(e.uniqueId)) {
                             context.chainSpawner?.invoke(ArcaneTarget(entityTarget = e))
                         }
-                    }
-                }
-            }
-        }
-    }
-
-    class OldWall : CastingRune() {
-        override val name = "wall"
-        override val displayName = "Wall"
-
-        override fun build(builder: CastingBuilder) {
-            builder.damage = 0.0
-            builder.range = 4.0
-            builder.spread = 4.0
-        }
-
-        override fun manifest(source: ArcaneSource, context: CastingContext, builder: CastingBuilder, onComplete: () -> Unit) {
-            val base = (context.targetLocation ?: context.castingLocation).clone()
-            val height = builder.range.coerceIn(1.0, 24.0)
-            val width = builder.spread.coerceIn(1.0, 32.0)
-
-            var facing = context.direction.clone().setY(0.0)
-            if (facing.lengthSquared() < 1e-4) facing = Vector(1.0, 0.0, 0.0)
-            facing = facing.normalize()
-            val across = Vector(-facing.z, 0.0, facing.x)
-
-            WallTask(source, context, base, facing, across, width, height, builder.damage)
-                .runTaskTimer(Odyssey.instance, 0, 1)
-
-            context.targetLocation = base
-        }
-
-        private class WallTask(
-            private val source: ArcaneSource,
-            private val context: CastingContext,
-            private val base: Location,
-            private val facing: Vector,
-            private val across: Vector,
-            private val width: Double,
-            private val height: Double,
-            private val bonus: Double
-        ) : BukkitRunnable() {
-
-            private val world = base.world
-            private val ignored: List<LivingEntity> = context.ignoredTargets.mapNotNull { it.entityTarget as? LivingEntity }
-            private val lastHitTick = HashMap<UUID, Int>()
-            private val halfWidth = width / 2.0
-            private val thickness = 0.5
-            private val applyInterval = 10
-            private val lifetimeTicks = 100
-            private var tick = 0
-
-            override fun run() {
-                if (tick >= lifetimeTicks) { cancel(); return }
-                if (tick % 2 == 0) render()
-                sweep()
-                tick++
-            }
-
-            private fun render() {
-                val up = Vector(0.0, 1.0, 0.0)
-                val wSteps = maxOf(2, (width * 2).toInt())
-                val hSteps = maxOf(2, (height * 2).toInt())
-                for (wi in 0..wSteps) {
-                    val w = -halfWidth + width * wi / wSteps
-                    for (hi in 0..hSteps) {
-                        val at = base.clone()
-                            .add(across.clone().multiply(w))
-                            .add(up.clone().multiply(height * hi / hSteps))
-                        world.spawnParticle(source.particle, at, 1, 0.02, 0.02, 0.02, 0.0)
-                    }
-                }
-            }
-
-            private fun sweep() {
-                val reach = maxOf(halfWidth, height) + 2.0
-                base.getNearbyLivingEntities(reach).forEach { e ->
-                    if (e in ignored) return@forEach
-                    val to = e.boundingBox.center.subtract(base.toVector())
-                    val halfW = e.width / 2.0
-                    val a = to.dot(across)
-                    val n = to.dot(facing)
-                    val h = to.y
-                    val crossing = Math.abs(n) <= thickness + halfW &&
-                            a in (-halfWidth - halfW)..(halfWidth + halfW) &&
-                            h in -0.4..(height + 0.4)
-                    if (!crossing) return@forEach
-
-                    val last = lastHitTick[e.uniqueId]
-                    if (last == null || tick - last >= applyInterval) {
-                        lastHitTick[e.uniqueId] = tick
-                        source.invoke(ArcaneTarget(entityTarget = e), context.caster, facing, bonus)
                     }
                 }
             }

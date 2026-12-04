@@ -3,11 +3,9 @@ package me.shadowalzazel.mcodyssey.common.mobs.neutral
 import me.shadowalzazel.mcodyssey.common.mobs.base.OdysseyMob
 import net.kyori.adventure.text.Component
 import org.bukkit.Location
-import org.bukkit.Material
 import org.bukkit.World
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.WanderingTrader
-import org.bukkit.inventory.ItemStack
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 

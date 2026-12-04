@@ -7,6 +7,11 @@ import org.bukkit.plugin.java.JavaPlugin
 import java.util.UUID
 import java.util.concurrent.ThreadLocalRandom
 
+/**
+ * Casts spells for mobs on a timing wheel (the idea behind Netty's HashedWheelTimer): each
+ * caster sits in the tick slot it is next due on, so a tick costs O(casters due now), not
+ * O(all casters). Main thread only, like the rest of the Bukkit API.
+ */
 object MobSpellCastManager {
     private const val WHEEL_SIZE = 200
 
