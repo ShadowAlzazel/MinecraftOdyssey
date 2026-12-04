@@ -7,10 +7,8 @@ import me.shadowalzazel.mcodyssey.datagen.RecipeManager
 import org.bukkit.NamespacedKey
 import org.bukkit.block.Biome
 import org.bukkit.entity.Villager
-import org.bukkit.entity.ZombieVillager
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.CreatureSpawnEvent
 import org.bukkit.event.entity.VillagerAcquireTradeEvent
 
 @Suppress("UnstableApiUsage")
@@ -61,39 +59,6 @@ object VillagerListeners : Listener, RegistryTagManager {
         when (villager.profession) {
             Villager.Profession.WEAPONSMITH -> weaponSmithVillagerHandler(event)
         }
-    }
-
-    fun villagerSpawn(event: CreatureSpawnEvent) {
-        val mob = event.entity
-        val biome = mob.location.block.biome
-        val namespace = biome.key.namespace
-        val biomeName = biome.key.key
-        val biomeRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME)
-
-        if (namespace == "minecraft") return
-        if (mob is Villager) {
-            when (biome) {
-                in IS_SWAMP_BIOMES ->  mob.villagerType = Villager.Type.SWAMP
-                in IS_PLAINS_BIOMES -> mob.villagerType = Villager.Type.PLAINS
-                in IS_DESERT_BIOMES-> mob.villagerType = Villager.Type.DESERT
-                in IS_SNOW_BIOMES -> mob.villagerType = Villager.Type.SNOW
-                in IS_JUNGLE_BIOMES-> mob.villagerType = Villager.Type.JUNGLE
-                in IS_SAVANNA_BIOMES -> mob.villagerType = Villager.Type.SAVANNA
-                in IS_TAIGA_BIOMES-> mob.villagerType = Villager.Type.TAIGA
-            }
-        }
-        if (mob is ZombieVillager) {
-            when (biome) {
-                in IS_SWAMP_BIOMES ->  mob.villagerType = Villager.Type.SWAMP
-                in IS_PLAINS_BIOMES -> mob.villagerType = Villager.Type.PLAINS
-                in IS_DESERT_BIOMES-> mob.villagerType = Villager.Type.DESERT
-                in IS_SNOW_BIOMES -> mob.villagerType = Villager.Type.SNOW
-                in IS_JUNGLE_BIOMES-> mob.villagerType = Villager.Type.JUNGLE
-                in IS_SAVANNA_BIOMES -> mob.villagerType = Villager.Type.SAVANNA
-                in IS_TAIGA_BIOMES-> mob.villagerType = Villager.Type.TAIGA
-            }
-        }
-
     }
 
 

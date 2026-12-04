@@ -351,26 +351,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         victim.applyOdysseyEffect(StatusEffect.AEROSION, 20 * 6, level * 1.0)
     }
 
-    private fun tempestSplitterEnchantment(
-        event: EntityDamageByEntityEvent,
-        level: Int) {
-        val victim = event.entity
-        if (victim !is LivingEntity) return
-        with(victim.world) {
-            playSound(victim.location, Sound.BLOCK_HEAVY_CORE_BREAK, 2.5F, 0.9F)
-        }
-        val stacks = victim.getIntTag(EntityTags.AEROSION_STACKS) ?: 0
-
-        if (event.isCritical) {
-            val critDamageAmp = (0.5 * level) * stacks
-            event.damage *= (1.0 + (critDamageAmp))
-            victim.setIntTag(EntityTags.AEROSION_STACKS, 0)
-        } else {
-            val damageAmp = (0.2 * level) * stacks
-            event.damage *= (1.0 + (damageAmp))
-        }
-    }
-
 
     private fun arcaneCellEnchantment(victim: LivingEntity, level: Int) {
         if (victim.scoreboardTags.contains(EffectTags.ARCANE_JAILED)) return
@@ -997,27 +977,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         victim.world.spawnParticle(Particle.ENCHANTED_HIT, victim.location, 10, 0.25, 0.25, 0.25)
     }
 
-    private fun plagueBringerEnchantment(victim: LivingEntity, level: Int) {
-        if (!victim.hasPotionEffect(PotionEffectType.POISON)) return
-        val potionEffect = victim.getPotionEffect(PotionEffectType.POISON) ?: return
-        val location = victim.location
-        val color = Color.fromRGB(135, 163, 99)
-        val particle = Particle.ENTITY_EFFECT
-        location.world.spawnParticle(particle, location, 10, 0.02, 0.1, 0.02, color)
-        val amplifier = potionEffect.amplifier
-        val efficiency = level * 0.2
-        val timeInTicks = (potionEffect.duration * efficiency).toInt()
-        for (entity in location.getNearbyLivingEntities(3.5)) {
-            if (!entity.hasPotionEffect(PotionEffectType.POISON)) {
-                entity.addPotionEffect(PotionEffect(PotionEffectType.POISON, timeInTicks, amplifier))
-            } else {
-                val damageSource = DamageSource.builder(DamageType.MAGIC).build()
-                val damage = ((timeInTicks / 20) * (0.1 * (amplifier + 1))) * (efficiency)
-                entity.damage(damage, damageSource)
-            }
-        }
-    }
-
     private fun pestilenceEnchantment(attacker: LivingEntity, victim: LivingEntity, level: Int) {
         if (victim.activePotionEffects.isEmpty()) return
         val potionEffects = victim.activePotionEffects
@@ -1176,24 +1135,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         val potency = RIPOSTE_USERS[attacker.uniqueId] ?: return 1.0
         RIPOSTE_USERS.remove(attacker.uniqueId)
         return potency
-    }
-
-    private fun recallEnchantment(attacker: LivingEntity, victim: LivingEntity, damage: Double, level: Int) {
-        val lastTarget = recallTargets[attacker.uniqueId]
-        if (lastTarget == null) {
-            recallTargets[attacker.uniqueId] = victim
-            return
-        }
-        else if (lastTarget != victim) {
-            val source = createEntityDamageSource(attacker, null, DamageType.PLAYER_ATTACK)
-            recallTargets[attacker.uniqueId] = victim
-            val recallDamage = damage * (level * 0.1)
-            victim.damage(recallDamage, source)
-            victim.world.spawnParticle(Particle.TRIAL_SPAWNER_DETECTION_OMINOUS, victim.location, 25, 1.0, 0.5, 1.0)
-        }
-        else if (lastTarget == victim) {
-            return
-        }
     }
 
 

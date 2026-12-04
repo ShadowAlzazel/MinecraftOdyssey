@@ -131,7 +131,7 @@ object RangedListeners : Listener, EnchantmentManager {
     )
 
     private val projectileDeathEnchantmentsMap: Map<String, (ProjectileDeathContext) -> Unit> = mapOf(
-        "THERMO_TEST" to { c -> dynamoEnchantmentKill(c.projectile, c.victim) },
+        EntityTags.DYNAMO_ARROW to { c -> dynamoEnchantmentKill(c.projectile, c.victim) },
     )
 
     private val bowReadyEnchantmentsMap: Map<String, (BowReadyContext) -> Unit> = mapOf(
@@ -801,22 +801,6 @@ object RangedListeners : Listener, EnchantmentManager {
         victim.setIntTag(EntityTags.SOUL_RENDED_BY, shooter.entityId)
         victim.setIntTag(EntityTags.SOUL_REND_MODIFIER, modifier)
         victim.world.spawnParticle(Particle.SCULK_SOUL, victim.location, 5, 0.15, 0.15, 0.15)
-    }
-
-    private fun soulRendEnchantmentActivate(activator: LivingEntity) {
-        activator.location.getNearbyLivingEntities(32.0).forEach {
-            val isSoulRended = it.getIntTag(EntityTags.SOUL_RENDED_BY) == activator.entityId
-            if (isSoulRended) {
-                val modifier = it.getIntTag(EntityTags.SOUL_REND_MODIFIER)!!
-                val soulRendDamage = it.arrowsInBody * (modifier * 1.0)
-                it.damage(soulRendDamage, activator)
-                it.arrowsInBody = 0
-                it.removeTag(EntityTags.SOUL_RENDED_BY)
-                it.removeTag(EntityTags.SOUL_REND_MODIFIER)
-                it.world.spawnParticle(Particle.SOUL, it.location, 15, 0.05, 0.35, 0.05)
-                it.world.spawnParticle(Particle.SCULK_SOUL, it.location, 15, 0.25, 0.35, 0.25)
-            }
-        }
     }
 
     private fun temporalTorrentEnchantmentShoot(projectile: Entity, level: Int) {

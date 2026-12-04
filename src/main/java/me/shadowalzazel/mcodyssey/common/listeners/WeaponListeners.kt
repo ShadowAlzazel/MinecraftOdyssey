@@ -24,7 +24,6 @@ import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityShootBowEvent
 import org.bukkit.event.entity.ProjectileHitEvent
 import org.bukkit.event.player.PlayerInteractEvent
-import org.bukkit.event.player.PlayerSwapHandItemsEvent
 import org.bukkit.inventory.ItemStack
 import java.util.*
 
@@ -267,21 +266,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
     private fun leftClickHandler(event: PlayerInteractEvent) {
         val player = event.player
         val mainWeapon = player.equipment.itemInMainHand
-    }
-
-    fun voidKunaiHandler(event: PlayerSwapHandItemsEvent) {
-        if (!event.mainHandItem.hasItemMeta()) return
-        val mainHand = event.mainHandItem
-        if (!mainHand.itemMeta.hasCustomModelData()) return
-        val player = event.player
-        if (mainHand.getItemNameFromData() == "void_linked_kunai") {
-            val target = markedVoidTargets[player.uniqueId] ?: return
-            val voidLinkedChunk = target.chunk
-            voidLinkedChunk.load()
-            val task = VoidLinkedKunaiAttack(player, mainHand, target)
-            task.runTask(Odyssey.instance)
-        }
-
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

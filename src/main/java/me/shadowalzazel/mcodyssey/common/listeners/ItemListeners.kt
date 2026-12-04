@@ -26,7 +26,6 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockDispenseEvent
 import org.bukkit.event.entity.EntityDeathEvent
-import org.bukkit.event.player.PlayerDropItemEvent
 import org.bukkit.event.player.PlayerInteractAtEntityEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerItemConsumeEvent
@@ -237,27 +236,5 @@ object ItemListeners : Listener, EnchantabilityHandler, RegistryTagManager {
     }
 
 
-
-    private fun soulSpiceItemHandler(event: PlayerDropItemEvent) {
-        val item = event.itemDrop
-        if (item.itemStack.amount != 1) return
-        val player = event.player
-        if (player.hasCooldown(item.itemStack.type)) return
-        val nearbyEntities = player.location.getNearbyLivingEntities(20.0).filter {
-            (it != player) &&  (!it.isDead)
-        }
-        nearbyEntities.forEach {
-            val glowingEffect = PotionEffect(PotionEffectType.GLOWING, (2 * 20) + 10, 0)
-            it.addPotionEffect(glowingEffect)
-        }
-        player.setCooldown(event.itemDrop.itemStack.type, 5 * 20)
-        with(player.location.world) {
-            spawnParticle(Particle.SOUL, player.location, 10, 0.05, 0.35, 0.05)
-            spawnParticle(Particle.SCULK_SOUL, player.location, 5, 0.25, 0.35, 0.25)
-            playSound(player.location, Sound.PARTICLE_SOUL_ESCAPE, 2.5F, 1.4F)
-            playSound(player.location, Sound.BLOCK_SAND_BREAK, 1.0F, 1.6F)
-        }
-        event.itemDrop.remove()
-    }
 
 }

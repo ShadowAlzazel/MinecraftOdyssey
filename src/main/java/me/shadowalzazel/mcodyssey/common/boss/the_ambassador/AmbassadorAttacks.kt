@@ -120,24 +120,6 @@ class GravityAnchorAttack(
     }
 }
 
-class VoidPullAttack(private val damage: Double = 10.0) : BossAttack {
-    override fun execute(ctx: AttackContext) = ctx.targets.forEach { pull(ctx.source, it, damage) }
-
-    companion object {
-        fun pull(source: LivingEntity, player: Player, damage: Double = 10.0) = with(player) {
-            teleport(source.location)
-            addPotionEffects(
-                listOf(
-                    PotionEffect(PotionEffectType.LEVITATION, 20 * 10, 1),
-                    PotionEffect(PotionEffectType.SLOWNESS, 20 * 10, 2),
-                ),
-            )
-            damage(damage, source)
-            BossFx.abductionFx(this)
-        }
-    }
-}
-
 class HijackAttack(
     private val decoyRadius: Double = 22.0,
     private val rideTicks: Long = 20L * 3,
