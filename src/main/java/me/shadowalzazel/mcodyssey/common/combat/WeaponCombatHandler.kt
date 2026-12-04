@@ -10,90 +10,65 @@ import org.bukkit.entity.Player
 import org.bukkit.event.entity.EntityDamageByEntityEvent
 
 interface WeaponCombatHandler : AttackHelper, DataTagManager {
-
-    //println("Cooldown Charge: " + player.attackCooldown)
-    //println("Cooldown Period: " + player.cooldownPeriod)
-    //println("Event Damage: ${event.damage}")
-    //println("Final Damage: ${event.finalDamage}")
-
-    // PERFECT PARRY?
-
     fun weaponBonusEffectsHandler(event: EntityDamageByEntityEvent) {
         val player = event.damager
         if (player !is Player) return
         val victim = event.entity as LivingEntity
-        // Further checks
         val mainWeapon = player.equipment.itemInMainHand
         val offHandWeapon = player.equipment.itemInOffHand
-        // Get weapon type
         val mainWeaponType = mainWeapon.getStringTag(ItemDataTags.TOOL_TYPE)
-        //val mainWeaponMaterial = mainWeapon.getStringTag(ItemDataTags.MATERIAL_TYPE)
 
         val baseCritMultiplier = 1.5
         var critBonus = 0.75  // 75% instead of vanilla 50%
 
-        // Conditions
         val isTwoHanding = offHandWeapon.type == Material.AIR
         val hasShield = offHandWeapon.type == Material.SHIELD
         val isMounted = (player.vehicle != null) && (player in player.vehicle!!.passengers)
         val isSneaking = player.isSneaking
         val isCrit = event.isCritical
         val fullAttack = player.attackCooldown > 0.99
-        // Get bonus/special effects
-        when(mainWeaponType) {    // ??? If Crouching more damage
+        when(mainWeaponType) {
             "sickle" -> {
-                val rads = (100 * Math.PI) / 180 // Always hits in a circle around player
-                //doWeaponAOESweep(player, victim, event.damage, rads, 2.0)
+                val rads = (100 * Math.PI) / 180
             }
             "dagger" -> {
                 val rads = (80 * Math.PI) / 180
-                //doWeaponAOESweep(player, victim, event.damage, rads, 1.75)
             }
             "katana" -> {
                 critBonus = 0.6
                 if (isTwoHanding) {
-                    //val rads = (80 * Math.PI) / 180 // Hits enemies near contact
-                    //doWeaponAOESweep(player, victim, event.damage * 0.75, rads)
                 }
             }
             "claymore" -> {
                 if (isSneaking) {
-                    val rads = (90 * Math.PI) / 180 // Hits enemies near contact
-                    //doWeaponAOESweep(player, victim, event.damage, rads)
+                    val rads = (90 * Math.PI) / 180
                 }
             }
             "saber" -> {
                 if (isMounted) event.damage += 2
             }
             "scythe" -> {
-                val rads = (150 * Math.PI) / 180 // Always hits in a cone
+                val rads = (150 * Math.PI) / 180
                 doWeaponAOESweep(player, victim, event.damage, rads, 4.0)
             }
             "chakram" -> {
-                val rads = (175 * Math.PI) / 180 // Always hits in a circle around player
+                val rads = (175 * Math.PI) / 180
                 doWeaponAOESweep(player, victim, event.damage, rads, 1.75)
             }
             "zweihander" -> {
-                val rads = (120 * Math.PI) / 180 // Always hits in a circle around player
-                //doWeaponAOESweep(player, victim, event.damage, rads, 3.0)
+                val rads = (120 * Math.PI) / 180
             }
             "poleaxe" -> {
-                val rads = (25 * Math.PI) / 180 // Hits enemies near contact
-                //doWeaponAOESweep(player, victim, event.damage, rads)
+                val rads = (25 * Math.PI) / 180
             }
             "glaive" -> {
-                val rads = (65 * Math.PI) / 180   // Hits enemies near contact
-                //doWeaponAOESweep(player, victim, event.damage, rads)
+                val rads = (65 * Math.PI) / 180
             }
             "warhammer" -> {
-                //if (twoHanded)
             }
             "spear" -> {
-                //if (isSneaking)
             }
             "halberd" -> {
-                //if (isSneaking)
-                //if (hasShield) event.damage += 1.0
             }
             "lance" -> {
                 if (isMounted && fullAttack) event.damage *= 2.50
@@ -105,7 +80,6 @@ interface WeaponCombatHandler : AttackHelper, DataTagManager {
             }
 
         }
-        // Check crit
         if (isCrit) {
             val desiredMultiplier = 1.0 + critBonus
             event.damage *= (desiredMultiplier / baseCritMultiplier)
@@ -119,15 +93,12 @@ interface WeaponCombatHandler : AttackHelper, DataTagManager {
         val victim = event.entity
         if (victim.isDead) return
         if (victim !is LivingEntity) return
-        // Get victim attributes
         val armor = victim.getAttribute(Attribute.ARMOR)?.value ?: 0.0
         val health = victim.health
-        // Get bonuses from maps
-        val bludgeoningDamage = WeaponMaps.BLUNT_DAMAGE_MAP[weapon]?.let { minOf(it, armor.div(2))} ?: 0.0 // Dmg = x < armor / 2
-        val laceratingDamage = WeaponMaps.LACERATE_DAMAGE_MAP[weapon]?.let { maxOf(it - armor, 0.0) } ?: 0.0 // Dmg = x - armor
+        val bludgeoningDamage = WeaponMaps.BLUNT_DAMAGE_MAP[weapon]?.let { minOf(it, armor.div(2))} ?: 0.0
+        val laceratingDamage = WeaponMaps.LACERATE_DAMAGE_MAP[weapon]?.let { maxOf(it - armor, 0.0) } ?: 0.0
         val piercingDamage = WeaponMaps.PIERCE_TRUE_DAMAGE_MAP[weapon]?.let { minOf(armor, it) } ?: 0.0
         val cleavingDamage = WeaponMaps.CLEAVE_MAP[weapon] ?: 0.0
-        // Piercing
         val trueDamage = piercingDamage * attackPower
         if (health < trueDamage) {
             victim.health = 0.0
@@ -135,13 +106,7 @@ interface WeaponCombatHandler : AttackHelper, DataTagManager {
             victim.health -= trueDamage
         }
         event.damage -= trueDamage
-        // Lacerate + Bludgeon
         val bonusDamage = attackPower * (laceratingDamage + bludgeoningDamage)
         event.damage += bonusDamage
     }
-
-    // THROWABLE
-    /*-----------------------------------------------------------------------------------------------*/
-
-
 }

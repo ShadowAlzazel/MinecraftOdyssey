@@ -4,9 +4,6 @@ import me.shadowalzazel.mcodyssey.common.arcane.runes.*
 import me.shadowalzazel.mcodyssey.common.arcane.CastingContext
 import org.bukkit.inventory.ItemStack
 
-/**
- * The init method handles the building of the runeSequence
- */
 @Deprecated("Outdated API", level=DeprecationLevel.WARNING)
 class ArcaneSpellBuilder(
     arcaneItem: ItemStack,
@@ -19,11 +16,7 @@ class ArcaneSpellBuilder(
     private var isBuildable: Boolean = true
     private val runeSequence: MutableList<ArcaneRune> = mutableListOf()
 
-    // ------------ INIT METHODS -------------------
-
     init {
-        // ----------- SOURCE -----------
-        // check Arcane Item and see if it has a source
         val itemSource = ArcaneSource.getSourceFromRawItem(arcaneItem)
         if (providedSource != null) {
             arcaneSource = providedSource
@@ -34,38 +27,28 @@ class ArcaneSpellBuilder(
         else {
             isBuildable = false
         }
-        // Check Name
         val itemName = arcaneItem.getItemNameId()
-        // ----------- INSCRIBED OR ITEM RUNES -----------
         if (itemName == "spell_scroll") {
-            // Scroll read inscribed
             val inscribedRunes = readInscribedRunes(arcaneItem)
             if (inscribedRunes == null) {
                 isBuildable = false
             }
-            // For ARCANE TOOLS
             else {
                 insertSequence(inscribedRunes)
             }
         }
-        else { // ADDITIONAL ITEMS IS USUALLY PEN
+        else {
             readRunesFromItemList(additionalItems)
         }
-        // ----------- PROVIDED RUNES -----------
         if (providedRunes != null) {
             insertSequence(providedRunes)
         }
     }
 
-    /**
-     * Create the rune sequence by READING from additional items
-     */
     private fun readRunesFromItemList(items: List<ItemStack>) {
         val runeList = mutableListOf<ArcaneRune>()
-        // TODO: Method HERE! To deconstruct a PACKED bundle of items
         val unPackedItems = items
 
-        // End
         for (item in unPackedItems) {
             val itemRune = ArcaneRune.getRuneFromItem(item) ?: continue
             runeList.add(itemRune)
@@ -73,16 +56,9 @@ class ArcaneSpellBuilder(
         if (runeList.isEmpty()) {
             return
         }
-        // Go from left to right, and insert into sequence
         insertSequence(runeList)
     }
 
-
-    // ------------ GLOBAL METHODS -------------------
-
-    /**
-     * Basic function to detect if a spell can even be built
-     */
     fun canBuildSpell(): Boolean {
         return isBuildable
     }
@@ -97,12 +73,7 @@ class ArcaneSpellBuilder(
         }
     }
 
-    /**
-     * This starts the build process for the spell
-     */
     fun buildSpell(context: CastingContext): ArcaneSpell {
-        // If pass
-        //arcaneSource ?: return
         println("Making Spell with this sequence:")
         var index = 0
         for (r in runeSequence) {
@@ -115,14 +86,6 @@ class ArcaneSpellBuilder(
         return spell
     }
 
-    // ----------------------------------------------------------
-    // These methods and functions are for BUILDING the spell
-
-
-    /**
-     *  This reads runes, but does not care for the order.
-     *  This does NOT preserve the original sequence.
-     */
     fun readRunesUnordered(items: List<ItemStack>): MutableList<ArcaneRune> {
         val runes = mutableListOf<ArcaneRune>()
         val addRunes: (ArcaneRune, Int) -> Unit = { item, count ->
@@ -137,14 +100,6 @@ class ArcaneSpellBuilder(
         return runes
     }
 
-
-    /**
-     * Since bundles destroy the sequence. There are a set of rules for rune writing/reading anyways.
-     * The algorithm follows this sequence and tries to reconstruct the original sequence.
-     * An ALTERNATIVE way is to just rename the runes themselves.
-     * 
-     * Returns a Rune Sequence 
-     */
     fun decompressUnorderedRunes(runes: MutableList<ArcaneRune>) {
         val runeSequence = mutableListOf<ArcaneRune>()
         var availableCasts = runes.count { it is CastingRune }
@@ -155,15 +110,11 @@ class ArcaneSpellBuilder(
         val modifiersPerCast = availableModifiers / availableCasts
         val overflowModifiers = availableModifiers % availableCasts
 
-        // Start the algorithm
-        var listPointer = 0 // Where the list pointer is
-        var runesRead = 0 // Amount of runes read
+        var listPointer = 0
+        var runesRead = 0
         val runeCount = runes.count()
 
         for (i in 0 until  availableCasts) {
-            // 1. Start with a cast
- 
-
         }
     }
 

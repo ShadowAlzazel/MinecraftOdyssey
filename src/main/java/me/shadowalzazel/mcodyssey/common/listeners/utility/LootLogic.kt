@@ -11,7 +11,7 @@ class LootLogic(
     mob: LivingEntity,
     player: Player) {
 
-    private var lootLuck: Double = 0.0 // Rename
+    private var lootLuck: Double = 0.0
 
     init {
         if (player.equipment!!.itemInMainHand.itemMeta != null) {

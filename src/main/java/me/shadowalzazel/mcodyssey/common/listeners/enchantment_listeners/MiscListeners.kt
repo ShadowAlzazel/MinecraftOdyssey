@@ -81,7 +81,6 @@ object MiscListeners : Listener, EnchantmentManager {
         for (item in event.drops) {
             if (!item.hasItemMeta()) continue
             if (!item.itemMeta.hasEnchants()) continue
-            // Check
             if (item.hasEnchantment("fealty")) {
                 recallItems.add(item)
             }
@@ -94,12 +93,9 @@ object MiscListeners : Listener, EnchantmentManager {
         }
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-
     private fun parasiticCurseEnchantment(event: PlayerItemDamageEvent, level: Int) {
         val rolled = (level * 10 > (0..100).random())
         if (!rolled) return
-        //val itemDamage = event.damage
         event.damage = maxOf(event.damage - level, 0)
         event.player.damage(1.0)
     }

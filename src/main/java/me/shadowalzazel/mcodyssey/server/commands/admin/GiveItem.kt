@@ -14,15 +14,10 @@ object GiveItem : CommandExecutor {
         val isCommandBlock = sender is BlockCommandSender
         if (!isOp && !isCommandBlock) return false
         if (args.size > 3) return false
-        // Variables
         val player = sender.server.getPlayer(args[0]) ?: return false
         val itemName = args[1]
         val argAmount = if (args.size == 3) args[2].toInt() else 1
         val amount = minOf(64, maxOf(1, argAmount))
-        // Change to Base
-        //val item = ITemS
-       // player.inventory.addItem(item)
-        //return true
         return true
     }
 }

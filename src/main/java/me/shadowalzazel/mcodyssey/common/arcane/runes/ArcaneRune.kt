@@ -13,17 +13,12 @@ import org.bukkit.entity.Item
 import org.bukkit.entity.LivingEntity
 import org.bukkit.inventory.ItemStack
 
-// =====================================================================================
-//  ARCANE RUNE  --  Base sealed class for all runes
-// =====================================================================================
-
 sealed class ArcaneRune : RuneDataManager {
     abstract val name: String
     abstract val displayName: String
 
     companion object {
         fun fromNameID(name: String, value: Double? = null): ArcaneRune? = when (name) {
-            // Casting
             "beam" -> CastingRune.Beam()
             "disperse" -> CastingRune.Disperse()
             "ball" -> CastingRune.Ball()
@@ -36,7 +31,6 @@ sealed class ArcaneRune : RuneDataManager {
             "slash" -> CastingRune.Slash()
             "erupt" -> CastingRune.Erupt()
             "vortex" -> CastingRune.Vortex()
-            // Domain
             "next" -> DomainRune.Next
             "nearby" -> DomainRune.Nearby
             "seek" -> DomainRune.Seek
@@ -47,27 +41,23 @@ sealed class ArcaneRune : RuneDataManager {
             "direct" -> DomainRune.Direct
             "self" -> DomainRune.Self
             "link" -> DomainRune.Link
-            // Augment
             "break" -> AugmentRune.Break(value ?: 2.0)
             "coda" -> AugmentRune.Coda
             "pick_up" -> AugmentRune.PickUp
             "teleport" -> AugmentRune.Teleport
             "heal" -> AugmentRune.Heal(value ?: 4.0)
-            // Modifier (generic, signed — now respect the stored value)
             "amplify" -> ModifierRune.Amplify(value ?: 1.0)
             "spread", "wide" -> ModifierRune.Spread(value ?: 1.0)
             "speed" -> ModifierRune.Speed(value ?: 0.5)
             "delay" -> ModifierRune.Delay(value ?: 2.0)
             "convergence" -> ModifierRune.Convergence(value ?: 1.0)
             "range" -> ModifierRune.Range(value ?: 16.0)
-            // Toggles
             "gravity" -> ModifierRune.Gravity
             "invert" -> ModifierRune.Invert
             else -> null
         }
 
         fun fromRawItem(item: ItemStack): ArcaneRune? = when (item.getItemNameId()) {
-            // Casting
             "alexandrite" -> CastingRune.Beam()
             "snowball" -> CastingRune.Ball()
             "arrow" -> CastingRune.Bolt()
@@ -80,7 +70,6 @@ sealed class ArcaneRune : RuneDataManager {
             "flint" -> CastingRune.Slash()
             "magma_cream" -> CastingRune.Erupt()
             "wind_charge"     -> CastingRune.Vortex()
-            // Domain
             "heart_of_the_sea" -> DomainRune.Next
             "chorus_fruit" -> DomainRune.Nearby
             "ender_eye" -> DomainRune.Seek
@@ -91,19 +80,16 @@ sealed class ArcaneRune : RuneDataManager {
             "stick" -> DomainRune.Direct
             "paper" -> DomainRune.Self
             "iron_chain" -> DomainRune.Link
-            // Augment
             "cactus" -> AugmentRune.Break(2.0)
             "gold_ingot" -> AugmentRune.Coda
             "iron_ingot" -> AugmentRune.PickUp
             "ender_pearl" -> AugmentRune.Teleport
             "honeycomb" -> AugmentRune.Heal(4.0)
-            // Modifier
             "diamond" -> ModifierRune.Amplify(4.0)
             "emerald" -> ModifierRune.Spread(1.0)
-            "clock" -> ModifierRune.Delay(1.0) // -> 1s
+            "clock" -> ModifierRune.Delay(1.0)
             "kunzite" -> ModifierRune.Convergence(1.0)
             "amethyst_shard" -> ModifierRune.Range(16.0)
-            // Modifier Special
             "ruby" -> ModifierRune.Source(DamageType.IN_FIRE, Particle.FLAME)
             "echo_shard" -> ModifierRune.Source(DamageType.SONIC_BOOM, Particle.SONIC_BOOM)
             "neptunian" -> ModifierRune.Source(DamageType.FREEZE, Particle.SNOWFLAKE)
@@ -111,13 +97,9 @@ sealed class ArcaneRune : RuneDataManager {
             else -> null
         }
 
-        /**
-         * This gets an arcane runes from an item
-         */
         fun getRuneFromItem(item: ItemStack): ArcaneRune? {
             val runeName = item.getStringTag(ItemDataTags.STORED_ARCANE_RUNE)
             val readRune = fromNameID(runeName ?: "none")
-            // -------------------------------------
             if (readRune == null) {
                 val directRune = fromRawItem(item)
                 return directRune
@@ -131,26 +113,17 @@ sealed class ArcaneRune : RuneDataManager {
 
 }
 
-// =====================================================================================
-//  DOMAIN RUNE  --  Change the casting context (location / origin / target)
-// =====================================================================================
-
 sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
-    // Domain runes change the casting context of the spell.
-    // Changes like the location or entity where it originates or targets
-
     fun change(original: CastingContext, context: CastingContext) {
 
         val domain = context.clone()
         var successful = true
 
-        // Want to change context
         when (this) {
             is Kernel -> {
                 domain.castingLocation = original.castingLocation
             }
             is Origin -> {
-                //val originLocation = context.caster
                 val originLocation = context.caster.getLocation()
                 domain.castingLocation = originLocation
             }
@@ -163,12 +136,10 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
                     range,
                     0.05)
 
-                // Check if target
                 if (traceEntity is LivingEntity) {
                     domain.targetLocation = traceEntity.location
                     domain.target = ArcaneTarget(entityTarget = traceEntity)
                 }
-                // If not try ray trace again
                 else {
                     val traceLocation = getHitLocationRayTrace(
                         domain.castingLocation,
@@ -185,10 +156,8 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
 
             }
             is Self -> {
-                // Add self to target-able entities
                 val ignoredTargets = domain.ignoredTargets.toList()
                 for (n in ignoredTargets) {
-                    // Look for self in ignoredTargets, then remove
                     if (n.entityTarget == domain.caster.entityCaster) {
                         domain.ignoredTargets.remove(n)
                         break
@@ -198,13 +167,10 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
                         break
                     }
                 }
-                // Convert to target and set as new
                 domain.target = domain.caster.convertToTarget()
             }
             is Next -> {
-                //val target = domain.target
                 if (domain.target != null) {
-                    // Move to eye height
                     val entityTarget = domain.target!!.entityTarget
                     if (entityTarget is LivingEntity) {
                         domain.castingLocation = entityTarget.eyeLocation
@@ -219,45 +185,31 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
                     successful = false
                 }
             }
-            // Sets TARGET to NEAREST entity from the CastingLocation
             is Nearby -> {
-                // Get Nearby entities if not target or ignored
                 val nearby = domain.castingLocation.getNearbyLivingEntities(6.0)
-                // Remove most recent target to prevent recursive calls
                 if (domain.target?.entityTarget is LivingEntity) {
                     val entityTarget = domain.target!!.entityTarget as LivingEntity
                     nearby.remove(entityTarget)
                 }
-                // Remove if in the ignored list
                 for (n in domain.ignoredTargets) {
                     if (n.entityTarget is LivingEntity) {
                         nearby.remove(n.entityTarget)
                     }
                 }
-                // Continue without errors
-                if (nearby.isNotEmpty()) {  // Ignore empty list
-                    // Sort list to nearest
+                if (nearby.isNotEmpty()) {
                     val sortedNearby = nearby.sortedBy { it.location.distance(domain.castingLocation) }
                     val nearestEntity = sortedNearby.first()
-                    // Set Target, Location and Direction
                     domain.target = ArcaneTarget(entityTarget = nearestEntity)
-                    //domain.targetLocation = nearestEntity.eyeLocation
-                    //domain.direction = nearestEntity.eyeLocation.clone().subtract(domain.castingLocation).toVector()
                 }
                 else {
                     successful = false
                 }
             }
             is Seek -> {
-                // TODO: Seek tracks/follows
-                // For like PERSISTENT runes, this changes the casting location per invoke or run.
-                // Looks for nearest entity
             }
             is Trace -> {
-                // New Direction?
             }
             is Swap -> {
-                // Swap domains
                 if (domain.targetLocation != null) {
                     val temp = domain.castingLocation
                     domain.castingLocation = domain.targetLocation!!
@@ -273,15 +225,12 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
             }
             else -> successful = false
         }
-        // Apply changes to the context
         if (successful) {
             context.also {
-                // apply domain changes
                 it.castingLocation = domain.castingLocation
                 it.direction = domain.direction
                 it.target = domain.target
                 it.targetLocation = domain.targetLocation
-                // ignore targets
                 for (e in domain.ignoredTargets) {
                     if (e !in it.ignoredTargets) it.ignoredTargets.add(e)
                 }
@@ -290,7 +239,6 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
 
     }
 
-    // Sets the cast location back to the ORIGINAL cast
     data object Origin : DomainRune() {
         override val name = "origin"
         override val displayName = "Origin"
@@ -301,7 +249,6 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
         override val displayName = "Kernel"
     }
 
-    // This changes the `castingLocation` to the CURRENT `targetLocation`
     data object Next : DomainRune() {
         override val name = "next"
         override val displayName = "Next"
@@ -322,8 +269,6 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
         override val displayName = "Self"
     }
 
-    // This `returns` the nearest entity. Can stack with other variable runes
-    // Sets the `target` to the nearest `entity`
     data object Nearby : DomainRune() {
         override val name = "nearby"
         override val displayName = "Nearby"
@@ -339,19 +284,16 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
         override val displayName = "Seek"
     }
 
-    // Looks for a new entity/location that is NOT the same
     data object Differ : DomainRune() {
         override val name = "differ"
         override val displayName = "Differ"
     }
 
-    // Looks for a new entity/location that is NOT the same
     data object Omni : DomainRune() {
         override val name = "omni"
         override val displayName = "Omni"
     }
 
-    // Switches the `cast` and `target` locations/entities in the context
     data object Swap : DomainRune() {
         override val name = "swap"
         override val displayName = "Swap"
@@ -359,28 +301,17 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
 
 }
 
-// =====================================================================================
-//  AUGMENT RUNE  --  Effects like breaking blocks, healing, teleporting
-// =====================================================================================
-
 sealed class AugmentRune : ArcaneRune() {
-    // Variable runes CHANGE how the sequence is READ
-    // How the loop/run time behaves
-
     fun effect(context: CastingContext) {
         val target = context.target
         val caster = context.caster
 
         when (this) {
             is Coda -> {
-                // TODO: Special Case
             }
             is Break -> {
                 val block = context.targetLocation?.block
                 if (block != null) {
-                    // Use the wiki to find the values to break
-                    // https://minecraft.wiki/w/Module:Blast_resistance_values
-                    //block.breakNaturally()
                 }
             }
             is PickUp -> {
@@ -408,15 +339,11 @@ sealed class AugmentRune : ArcaneRune() {
         }
     }
 
-    // Mimics/Clones the original casting context conditions
-    // different from the ORIGIN rune, as that can have the `target` change
     data object Repeat : AugmentRune() {
         override val name = "repeat"
         override val displayName = "Repeat"
     }
 
-    // BEHAVES like a music CODA
-    // Goes back to the beginning, IGNORES codas
     data object Coda : AugmentRune() {
         override val name = "coda"
         override val displayName = "coda"
@@ -432,7 +359,6 @@ sealed class AugmentRune : ArcaneRune() {
         override val displayName = "vulnerability"
     }
 
-    // ENVIRONMENT RUNES
     class Light()  : AugmentRune() {
         override val name = "light"
         override val displayName = "light"
@@ -452,18 +378,7 @@ sealed class AugmentRune : ArcaneRune() {
         override val name = "teleport"
         override val displayName = "teleport"
     }
-
-
-    // MAYBE ITEM runes
-    // detects if ITEM
-
-    // OR pick up ITEM
-
 }
-
-// =====================================================================================
-//  MODIFIER RUNE  --  Stat modifiers for other runes
-// =====================================================================================
 
 sealed class ModifierRune : ArcaneRune() {
     abstract val value: Double
@@ -493,7 +408,6 @@ sealed class ModifierRune : ArcaneRune() {
         override val value = 0.0
     }
 
-    // delay
     class Delay(value: Double?) : ModifierRune() {
         override val name = "delay"
         override val displayName = "delay"
@@ -509,14 +423,12 @@ sealed class ModifierRune : ArcaneRune() {
         override val value = 0.0
     }
 
-    // Is how potent the manifestation is i.e. DAMAGE
     class Amplify(value: Double?) : ModifierRune() {
         override val name = "amplify"
         override val displayName = "amplify"
         override val value = value ?: 0.0
     }
 
-    // How Precise the manifestation is
     class Convergence(value: Double?) : ModifierRune() {
         override val name = "convergence"
         override val displayName = "Convergence"

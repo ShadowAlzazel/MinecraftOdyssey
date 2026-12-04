@@ -20,8 +20,6 @@ import java.util.*
 
 @Suppress("UnstableApiUsage")
 interface EquipmentGenerator : ToolMaker, ItemToolTipManager {
-
-    // Equipment Randomizer
     fun EquipmentRandomBuilder.newWeapon(randomParts: Boolean = true): ItemStack {
         return if (randomParts) {
             generateCompositeWeapon(listOf(toolType), listOf(toolMaterial), EliteMobsData.ALL_PARTS)
@@ -51,11 +49,6 @@ interface EquipmentGenerator : ToolMaker, ItemToolTipManager {
         }
     }
 
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Generator functions generate a random item based on a list of custom options
-
-    // Returns a full set of trimmed armor
     fun generateTrimmedArmorSet(material: String, trimMaterials: List<TrimMaterial>, trimPatterns: List<TrimPattern>): List<ItemStack> {
         val vanillaMaterials = listOf("diamond", "netherite", "iron", "chainmail", "golden", "stone", "wooden", "copper")
         val armorSet = if (material in vanillaMaterials) createVanillaArmorSet(material) else createDataArmorSet(material)
@@ -65,7 +58,6 @@ interface EquipmentGenerator : ToolMaker, ItemToolTipManager {
         return armorSet
     }
 
-    // Return a composite custom weapon
     fun generateCompositeWeapon(weaponTypes: List<ToolType>, toolMaterials: List<ToolMaterial>, partSet: List<String>): ItemStack {
         val weapon = generateNewRandomWeapon(weaponTypes, toolMaterials)
         weapon.apply {
@@ -89,9 +81,6 @@ interface EquipmentGenerator : ToolMaker, ItemToolTipManager {
     private fun generateRandomArmorTrim(materials: List<TrimMaterial>, patterns: List<TrimPattern>): ArmorTrim {
         return ArmorTrim(materials.random(), patterns.random())
     }
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Creator functions accept non lists to create items
 
     private fun createWeaponPartsData(pattern: String, toolType: String): CustomModelData.Builder {
         val pat = { name: String -> "${pattern}_${name}"}

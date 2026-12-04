@@ -23,7 +23,6 @@ interface AttackHelper {
         val targets = attacker.getNearbyEntities(sweepRadius, sweepRadius, sweepRadius).filter {
             it != victim && it != attacker && it is LivingEntity
         }.toMutableList()
-        // Remove passengers
         targets.removeAll { it.passengers.contains(attacker) }
 
         val originDirection = victim.location.subtract(attacker.location).toVector()
@@ -31,13 +30,10 @@ interface AttackHelper {
         for (entity in targets) {
             if (entity.scoreboardTags.contains(EntityTags.HIT_BY_AOE_SWEEP)) continue
             if (entity !is LivingEntity) continue
-            // Get attack angle
             val entityDirection = entity.location.subtract(attacker.location).toVector()
             val attackAngle = originDirection.angle(entityDirection)
-            // Make sure to follow angle
             if (attackAngle > angle) continue
             entity.addScoreboardTag(EntityTags.HIT_BY_AOE_SWEEP)
-            // Source
             val damageSource = createEntityDamageSource(attacker, null, DamageType.PLAYER_ATTACK)
             entity.damage(damage, damageSource)
             entity.world.spawnParticle(Particle.SWEEP_ATTACK, entity.location, 1, 0.0, 0.0, 0.0)
@@ -55,10 +51,8 @@ interface AttackHelper {
         val entitiesInArc: MutableList<LivingEntity> = mutableListOf()
         for (entity in nearby) {
             if (entity !is LivingEntity) continue
-            // Get angle
             val entityDirection = entity.location.subtract(origin.location).toVector()
             val deltaAngle = originDirection.angle(entityDirection)
-            // Check if angle outside range
             if (deltaAngle > angle) continue
             entitiesInArc.add(entity)
         }
@@ -82,7 +76,6 @@ interface AttackHelper {
 
 
     fun getAttacksPerSecondCooldown(attacksPerSecond: Double): Double {
-        // Guard against zero or negative values to prevent Infinity or division errors
         if (attacksPerSecond <= 0.0) return 1.0
 
         return 1.0 / attacksPerSecond
@@ -106,11 +99,10 @@ interface AttackHelper {
         center.world.spawnParticle(Particle.EXPLOSION, center, 1, 0.0, 0.04, 0.0)
         center.world.playSound(center, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 0.8F, 1.2F)
         for (entity in entities) {
-            // indirect distance square
             val distance = entity.location.distance(center)
             val power = (maxOf(radius - distance, 0.0)).pow(2.0) + (maxOf(radius - distance, 0.0)).times(1) + (radius * 0.5)
             val damageSource = DamageSource.builder(DamageType.EXPLOSION).build()
-            entity.damage(power, damageSource) // Create Damage Source
+            entity.damage(power, damageSource)
         }
 
     }
@@ -149,7 +141,6 @@ interface AttackHelper {
         halfAngleDeg: Double = 30.0,
         length: Double = 5.0
     ): List<Entity> {
-        // Attacker's eye direction becomes the cone direction
         val direction = attacker.eyeLocation.direction.normalize()
         val halfAngleCos = cos(Math.toRadians(halfAngleDeg))
 

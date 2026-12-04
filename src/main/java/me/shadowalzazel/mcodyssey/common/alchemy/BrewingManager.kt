@@ -18,25 +18,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionType
 
-/*
-
- */
-
 interface BrewingManager : RegistryTagManager, DataTagManager {
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // Ingredient reference:
-    //   Prismarine Crystals  -> Potion Vials    (self-contained model + name + stack)
-    //   Diamond         -> Upgraded+       (amplifier +1, shorter duration)
-    //   Honey Bottle         -> Extended+       (longer duration)
-    //   Experience Bottle    -> Aura
-    //   Fire Charge          -> Blast
-    //   Gunpowder            -> Splash          (type change, contents preserved)
-    //   Dragon Breath        -> Lingering       (type change, contents preserved)
-    //   Redstone / Glowstone -> model-only change on a plain potion
-    //   Popped Chorus Fruit  -> Concoctions
-    // ──────────────────────────────────────────────────────────────────────────────
-
     fun customBrewingHandler(event: BrewEvent) {
         if (event.contents.ingredient == null) return
         brewedCustomPotion(event)
@@ -51,10 +33,8 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
             if (input.type == Material.AIR) continue
             if (input.getData(DataComponentTypes.POTION_CONTENTS) == null) continue
 
-            // -----------------------------------------------------------------------------
             // 1) Custom effect ingredients. Vanilla has no recipe for these, so we generate
             //    the result ourselves FROM the input potion.
-            // -----------------------------------------------------------------------------
             if (inputIsNotEnhanced(input)) {
                 val enhanced = when (ingredient.type) {
                     Material.DIAMOND             -> createUpgradedPlusPotion(input)
@@ -74,13 +54,11 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
                 }
             }
 
-            // -----------------------------------------------------------------------------
             // 2) Type-changing ingredients (gunpowder -> splash, dragon breath -> lingering).
             //    Plain vanilla potions: vanilla already produced the correct splash/lingering,
             //    so use that result (this is what makes Harming II / Infestation convert).
             //    Custom potions (vials / concoctions / enhanced): vanilla won't convert them
             //    correctly, so we force the type ourselves and carry the input's contents.
-            // -----------------------------------------------------------------------------
             val forcedType = when (ingredient.type) {
                 Material.GUNPOWDER     -> Material.SPLASH_POTION
                 Material.DRAGON_BREATH -> Material.LINGERING_POTION
@@ -103,19 +81,15 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
                 continue
             }
 
-            // -----------------------------------------------------------------------------
             // 3) Everything else (nether wart, sugar, redstone, glowstone, ...). Vanilla
             //    computed the correct contents; we ONLY restyle the model, seeding it from
             //    the input so the built-up bottle carries forward. Contents are left alone.
-            // -----------------------------------------------------------------------------
             val result = event.results.getOrNull(slot)?.clone() ?: continue
             if (result.type == Material.AIR) continue
             styleModel(target = result, input = input, ingredient = ingredient.type)
             event.results[slot] = result
         }
     }
-
-    /*-----------------------------------------------------------------------------------------------*/
 
     /**
      * Restyles [target] for the current [ingredient], seeding from [input] (the potion the
@@ -154,11 +128,8 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
             return
         }
 
-        // Composite model (normal potions + multi-effect concoctions): this is the ONLY
-        // model non-vial potions ever use, so just force it — don't try to "preserve" it
-        // by reading ITEM_MODEL back off the input, since Paper returns an implicit vanilla
-        // default there (e.g. minecraft:potion) even when it was never explicitly set, which
-        // silently defeated the old ?: fallback and left potions looking vanilla.
+        // Always force the composite model. Paper reports an implicit vanilla ITEM_MODEL
+        // (e.g. minecraft:potion) even when none was set, so reading it back is unreliable.
         target.setData(DataComponentTypes.ITEM_MODEL, createOdysseyKey("alchemy_potion"))
 
         if (target !== input) {
@@ -186,7 +157,6 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
         }
 
         val oldModelData = this.getData(DataComponentTypes.CUSTOM_MODEL_DATA)
-        // parts = [base, bottle, cap]; guarantee three slots so indexing never throws.
         val parts = oldModelData?.strings()?.toMutableList() ?: mutableListOf()
         while (parts.size < 3) {
             parts.add(when (parts.size) {
@@ -199,7 +169,7 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
         if (cap != null) parts[2] = cap
 
         val customData = CustomModelData.customModelData().addStrings(parts)
-        if (oldModelData != null) { // preserve any existing flags/floats/colors
+        if (oldModelData != null) {
             customData.addFlags(oldModelData.flags())
             customData.addFloats(oldModelData.floats())
             customData.addColors(oldModelData.colors())
@@ -230,7 +200,7 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
      * Plain vanilla potions (base type, no custom effects) are NOT custom.
      */
     private fun isCustomPotion(potion: ItemStack): Boolean {
-        if (!inputIsNotEnhanced(potion)) return true // vials + enhanced tags
+        if (!inputIsNotEnhanced(potion)) return true
         val contents = potion.getData(DataComponentTypes.POTION_CONTENTS) ?: return false
         return contents.customEffects().isNotEmpty()
     }
@@ -256,13 +226,6 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
         else                       -> null
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-
-    /**
-     * Rebuilds every effect on this potion onto a fresh THICK base, scaling duration and
-     * offsetting amplifier. Returns false (leaving the item untouched) if there is nothing
-     * to rebuild. Shared by all the custom-potion creators.
-     */
     private fun ItemStack.applyRebuiltEffects(durationScale: Double, amplifierDelta: Int = 0): Boolean {
         val potionData = this.getData(DataComponentTypes.POTION_CONTENTS) ?: return false
         val effects = (potionData.potion()?.potionEffects ?: emptyList()) + potionData.customEffects()
@@ -310,7 +273,6 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
         return potion
     }
 
-    // Aura: mini-beacon style, applies effects to nearby entities.
     private fun createAuraPotion(potion: ItemStack): ItemStack {
         if (potion.hasTag(ItemDataTags.IS_AURA_POTION)) return potion
         if (!potion.applyRebuiltEffects(durationScale = 0.6)) return potion
@@ -320,7 +282,6 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
         return potion
     }
 
-    // Blast: timed potion that explodes after a delay or on contact.
     private fun createBlastPotion(potion: ItemStack): ItemStack {
         if (potion.hasTag(ItemDataTags.IS_BLAST_POTION)) return potion
         if (!potion.applyRebuiltEffects(durationScale = 1.0)) return potion

@@ -7,18 +7,7 @@ import me.shadowalzazel.mcodyssey.common.recipes.UnlockTrigger.DISCOVER
 import me.shadowalzazel.mcodyssey.common.recipes.UnlockTrigger.JOIN
 import me.shadowalzazel.mcodyssey.common.recipes.UnlockTrigger.PICKUP
 
-/**
- * THE ONLY FILE YOU EDIT TO ADD UNLOCKS.
- *
- * Call OdysseyUnlocks.register() once in onEnable(), before registering listeners.
- */
 object OdysseyUnlocks {
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ──────────────────────────────── BUNDLING ────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
-    // --- tiny local helpers; add your own freely -----------------------------
     private fun armorSet(prefix: String) =
         listOf("helmet", "chestplate", "leggings", "boots").map { "${prefix}_$it" }
 
@@ -30,7 +19,7 @@ object OdysseyUnlocks {
 
     fun register() {
         RecipeUnlocks.clear()
-        RecipeUnlocks.debug = false            // flip to true while adding content
+        RecipeUnlocks.debug = false
         RecipeUnlocks.defaultNamespace = "odyssey"
 
         registerGroups()
@@ -40,20 +29,13 @@ object OdysseyUnlocks {
         registerBaseline()
     }
 
-    /* --------------------------------------------------------------------- */
-    /*  Reusable bundles                                                      */
-    /* --------------------------------------------------------------------- */
-
     private fun registerGroups() = with(RecipeUnlocks) {
         group(
             "arcane_basics",
             "crystal_alloy_ingot", "arcane_pen", "arcane_scepter",
             "arcane_wand", "crystal_alloy_trimmers")
-        //group("titanium_armor", armorSet("titanium"))
-        //group("titanium_tools", toolSet("titanium"))
         group("starter_gear",
             "wooden_dagger", "bundle")
-        //
         group("titanium_equipment",
             "tinkered_musket", "builders_gauntlet")
 
@@ -68,14 +50,7 @@ object OdysseyUnlocks {
             "thai_tulip_boba_tea", "allium_jade_boba_tea", "cornflower_ceylon_boba_tea")
     }
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ────────────────────────────────── RULES ─────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
-    /* --------------------------------------------------------------------- */
-    /*  Your original behaviour: crafting a vanilla tool unlocks every custom  */
-    /*  variant that shares its vanilla base, in the same material.           */
-    /* --------------------------------------------------------------------- */
+    // Crafting a vanilla tool unlocks every custom variant with the same vanilla base and material.
 
     private fun registerToolVariants() = RecipeUnlocks.rule("tool_variants") {
         on(DISCOVER, CRAFT)
@@ -87,10 +62,6 @@ object OdysseyUnlocks {
                 .map { "${ctx.toolMaterial!!.nameId}_${it.toolName}" }
         }
     }
-
-    /* --------------------------------------------------------------------- */
-    /*  Material-gated content                                                */
-    /* --------------------------------------------------------------------- */
 
     private fun registerMaterialGates() = with(RecipeUnlocks) {
 
@@ -144,18 +115,15 @@ object OdysseyUnlocks {
             grantGroup("part_upgrade_kit")
         }
 
-        // pattern rule — every "*_part_pattern" unlocks its matching replica.
         rule("part_pattern_replicas") {
             on(DISCOVER, PICKUP, CRAFT)
             whenIdMatches(Regex("^(\\w+)_part_pattern$"))
             grantEach { ctx -> listOf(ctx.id + "_replicate") }
         }
 
-        // pattern rule — every "*_part_pattern" unlocks its matching replica.
         rule("armor_trim_smithing_template_replicas") {
             on(DISCOVER, PICKUP, CRAFT)
             whenIdMatches(Regex("^(\\w+)_armor_trim_smithing_template$"))
-            // Match only custom trims using clean -> "odyssey:abc"
             grantEach { ctx -> listOf("odyssey:" + ctx.id + "_replicate") }
         }
 
@@ -164,46 +132,7 @@ object OdysseyUnlocks {
             whenIdIs("cocoa_beans")
             grantGroup("boba_teas")
         }
-
-        /*
-        rule("diamond_to_arcana") {
-            onAnyTrigger()
-            whenToolMaterial(ToolMaterial.DIAMOND)
-            grantGroup("arcane_basics")
-        }
-
-        rule("titanium_gear") {
-            onAnyTrigger()
-            whenToolMaterial(ToolMaterial.TITANIUM)
-            grant("builders_gauntlet")
-            grantGroup("titanium_armor", "titanium_tools")
-        }
-         */
-
-        /*
-        // Example: anything netherite-ish, only for players with a permission.
-        rule("netherite_masterwork") {
-            on(CRAFT, DISCOVER)
-            whenIdContains("netherite")
-            whenPermission("odyssey.masterwork")
-            grant("masterwork_anvil")
-        }
-
-         */
-        // Example: a pattern rule — every "*_ingot" unlocks its matching trimmer.
-        /*
-        rule("ingot_trimmers") {
-            on(CRAFT, PICKUP)
-            whenIdMatches(Regex("^(\\w+)_ingot$"))
-            grantEach { ctx -> listOf(ctx.id.removeSuffix("_ingot") + "_trimmers") }
-        }
-         */
     }
-
-    /* --------------------------------------------------------------------- */
-    /*  The long tail — one line per item. Add hundreds here.                 */
-    /*  "when the player crafts/picks up/discovers X, unlock these".          */
-    /* --------------------------------------------------------------------- */
 
     private fun registerSimpleTable() = RecipeUnlocks.table(
         "wheat"   to listOf("tonkatsu", "french_toast"),
@@ -223,22 +152,7 @@ object OdysseyUnlocks {
         "bone"             to listOf("dog_spinach", "dog_milk_bone"),
         "crossbow"         to listOf("compact_crossbow", "auto_crossbow", "chain_hook"),
         "shield"           to listOf("wooden_buckler", "iron_buckler", "diamond_buckler", "netherite_buckler", "iridium_buckler"),
-        /*
-        "cooked_beef"      to listOf("beef_wellington", "hearty_stew"),
-        "wheat"            to listOf("travel_bread", "seed_cake"),
-        "honey_bottle"     to listOf("honeyed_glazed_ham", "mead"),
-        "amethyst_shard"   to listOf("resonant_lens", "focusing_prism"),
-        "copper_ingot"     to listOf("copper_lantern", "lightning_rod_array"),
-        "leather"          to listOf("satchel", "quiver"),
-        "blaze_rod"        to listOf("ember_torch", "flame_censer"),
-
-         */
-        // ...
     )
-
-    /* --------------------------------------------------------------------- */
-    /*  Always-available recipes, granted on join                             */
-    /* --------------------------------------------------------------------- */
 
     private fun registerBaseline() = RecipeUnlocks.rule("baseline") {
         on(JOIN)

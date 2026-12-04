@@ -18,11 +18,9 @@ class VoidLinkedKunaiAttack(
             val voidLinkedChunk = target.chunk
             voidLinkedChunk.addPluginChunkTicket(Odyssey.instance)
             voidLinkedChunk.load()
-            // Get log distance
             val distance = entity.location.distance(target.location)
             val log2Amount = maxOf(log2(distance).toInt(), 0)
-            //if (target is ArmorStand) 0 else 3 // Change to mod?s
-            entity.attack(target)// Change to damage source in 1.20.4/5
+            entity.attack(target)
             kunai.damage(log2Amount, entity)
             voidLinkedChunk.removePluginChunkTicket(Odyssey.instance)
             this.cancel()

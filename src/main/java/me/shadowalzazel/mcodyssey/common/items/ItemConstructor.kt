@@ -51,8 +51,6 @@ sealed class ItemConstructor(
         val value: Double,
         val slotGroup: EquipmentSlotGroup): ItemConstructor(material, itemModel=itemModel)
 
-    /*-----------------------------------------------------------------------------------------------*/
-
     fun createItemStack(name: String, amount: Int=1, withBukkitId: Boolean=true): ItemStack {
         return when(this) {
             is GenericItemConstructor -> newItem(name, amount, withBukkitId)
@@ -62,11 +60,9 @@ sealed class ItemConstructor(
         }
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-
     private fun newItem(name: String, amount: Int=1, withBukkitId: Boolean=true) : ItemStack {
         val item = ItemStack(this.material)
-        if (withBukkitId) item.setStringTag("item", name) // ID Tag is for Recipe Choice for crafting
+        if (withBukkitId) item.setStringTag("item", name)
         item.setData(DataComponentTypes.ITEM_NAME, Component.text(name).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false))
         val customName = Component.text(name.toTitleCase()).decoration(TextDecoration.ITALIC, false).decoration(TextDecoration.BOLD, false)
         item.setData(DataComponentTypes.CUSTOM_NAME, customName)
@@ -107,8 +103,6 @@ sealed class ItemConstructor(
         item.setGenericAttribute(value, AttributeTags.GLYPH_SLOT, attribute, null, slotGroup)
         return item
     }
-
-    /*-----------------------------------------------------------------------------------------------*/
 
     private fun String.toTitleCase(): String {
         return this.replace("_", " ").trim().replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }

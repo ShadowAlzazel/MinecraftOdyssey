@@ -8,7 +8,6 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.scheduler.BukkitRunnable
 
-// SPEEDY_SPURS TASK
 class SpeedySpursTask(
     private val player: LivingEntity,
     private val mount: LivingEntity,
@@ -19,18 +18,14 @@ class SpeedySpursTask(
     private val MOVEMENT_SPEED_ID = "odyssey.enchantment.speedy_spurs.movement_speed"
 
     override fun run() {
-        // Checks if mount is player to add effects
         if (player !in mount.passengers) {
             removeFlyingSpeed()
             removeMovementSpeed()
             this.cancel()
             return
         }
-        //val speedEffect = PotionEffect(PotionEffectType.SPEED, 7 * 20 , modifier - 1)
-        //mount.addPotionEffect(speedEffect)
         val baseSpeed = mount.getAttribute(Attribute.MOVEMENT_SPEED)?.baseValue ?: 0.1125
-        addMovementSpeed(baseSpeed * 0.25) // Multiply base speed by intervals of 25%
-        // Add flying speed
+        addMovementSpeed(baseSpeed * 0.25)
         addFlyingSpeed()
     }
 

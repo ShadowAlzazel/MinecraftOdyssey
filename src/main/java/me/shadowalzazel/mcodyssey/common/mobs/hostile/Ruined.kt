@@ -14,7 +14,7 @@ object Ruined {
 
     fun spawn(world: World, location: Location): Stray {
         val mob = world.spawnEntity(location, EntityType.STRAY) as Stray
-        mob.addScoreboardTag(EntityTags.RUINED) // <- required: RUINED.predicate matches on this
+        mob.addScoreboardTag(EntityTags.RUINED)
         mob.customName(Component.text("Ruined", TextColor.color(220, 216, 75)))
         MobFactory.factory.applyArchetype(mob, MobArchetypes.RUINED)
         return mob

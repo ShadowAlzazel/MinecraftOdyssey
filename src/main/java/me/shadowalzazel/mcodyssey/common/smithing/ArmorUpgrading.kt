@@ -15,12 +15,10 @@ internal interface ArmorUpgrading : EquipmentDataManager, AttributeManager, Adva
 
     fun armorSmithingHandler(event: PrepareSmithingEvent) {
         val recipe = event.inventory.recipe
-        // Avoid Conflict with enchanting tomes
         if (recipe?.result?.type == Material.ENCHANTED_BOOK) return
         val inputMaterial = event.inventory.inputMineral ?: return
         val equipment = event.inventory.inputEquipment ?: return
         if (getItemMaterialType(equipment) in SmithingMaps.NOT_UPGRADEABLE) return
-        // Switch case
         when (inputMaterial.type) {
             Material.NETHERITE_INGOT -> return
             Material.IRON_INGOT -> customUpgrading(event)
@@ -32,19 +30,14 @@ internal interface ArmorUpgrading : EquipmentDataManager, AttributeManager, Adva
         event.result = ItemStack(Material.AIR)
         val equipment = event.inventory.inputEquipment ?: return
         val item = equipment.clone()
-        // Get ids
         val inputMaterialId = event.inventory.inputMineral?.getItemNameFromData() ?: return
         val templateId = event.inventory.inputTemplate?.getItemNameFromData() ?: return
-        // Cross-check
         if (SmithingMaps.GET_TEMPLATE_FROM_MATERIAL[inputMaterialId] != templateId) return
-        // Get upgrade path from the inputMaterial
         val upgradeMaterial = SmithingMaps.GET_UPGRADE_PATH[inputMaterialId] ?: return
         if (!itemIsUpgradeable(item, upgradeMaterial)) return
-        // Upgrade item
         val upgradedItem = armorUpgrader(item, upgradeMaterial)
         when (upgradeMaterial) {
             "iridium" -> {
-                // MODIFY VALUES
                 rewardAdvancement(event.viewers, "odyssey/smith_iridium")
             }
             "mithril" -> {
@@ -57,7 +50,6 @@ internal interface ArmorUpgrading : EquipmentDataManager, AttributeManager, Adva
                 rewardAdvancement(event.viewers, "odyssey/smith_titanium")
             }
         }
-        // Finish
         event.result = upgradedItem
         event.inventory.result = upgradedItem
     }
@@ -69,28 +61,16 @@ internal interface ArmorUpgrading : EquipmentDataManager, AttributeManager, Adva
         return true
     }
 
-    // Main method to upgrade
     private fun armorUpgrader(item: ItemStack, upgradeMaterial: String): ItemStack {
         val armorType = getItemBaseToolName(item.type)!!
         val itemName = "${upgradeMaterial}_${armorType}"
         item.setStringTag(ItemDataTags.MATERIAL_TYPE, upgradeMaterial)
-        // Copy Attributes
         val dataItem = Item.DataItem(itemName).newItemStack(1)
-        item.copyAttributes(dataItem, false) // Glyphs are reset !!! Temp
-        // Transfer components
+        item.copyAttributes(dataItem, false)
         val transferable = listOf(DataComponentTypes.EQUIPPABLE, DataComponentTypes.ITEM_MODEL,
             DataComponentTypes.ITEM_NAME, DataComponentTypes.MAX_DAMAGE, DataComponentTypes.CUSTOM_NAME)
         transferComponents(item, dataItem, transferable)
 
         return item
     }
-
-    /*
-    private fun getArmorDurability(upgradeMaterial: String, armorType: String): Int? {
-        val armorMaterialValue = SmithingMaps.ARMOR_DURABILITY_MAP[upgradeMaterial] ?: return null
-        val baseDurability = mapOf("helmet" to 165, "chestplate" to 240, "leggings" to 225, "boots" to 195)
-        return (baseDurability[armorType]!! * armorMaterialValue).toInt()
-    }
-     */
-
 }

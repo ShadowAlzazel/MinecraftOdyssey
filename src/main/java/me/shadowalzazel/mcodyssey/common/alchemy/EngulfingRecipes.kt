@@ -40,8 +40,6 @@ object EngulfingRecipes {
         ingredient = IngredientChoice.MaterialChoice(Material.BONE, 1),
         engulfment = setOf(Material.SOUL_SAND))
 
-    /*-----------------------------------------------------------------------------------------------*/
-
     val allRecipes = setOf(
         SOUL_CRYSTAL_RECIPE,
         SOUL_STEEL_INGOT_RECIPE,

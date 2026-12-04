@@ -44,11 +44,9 @@ class ArmorRecipeCreator : ChoiceManager {
     )
 
     private fun createArmorRecipe(material: String, type: String): Recipe {
-        // Create Result
         val itemName = "${material}_${type}"
         val result = Item.DataItem(itemName).newItemStack(1)
         val resultKey = NamespacedKey("odyssey", itemName)
-        // Get keys
         val pattern = patterns[type]!!
         val ingredientMap = materialKeys[material]!!.toMutableMap()
         val recipe = ShapedRecipe(resultKey, result).apply {

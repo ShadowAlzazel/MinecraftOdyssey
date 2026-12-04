@@ -12,8 +12,6 @@ object FishingListeners : Listener {
     fun fishingHandler(event: PlayerFishEvent) {
         when(event.state) {
             PlayerFishEvent.State.BITE -> {
-                // START MINIGAME
-                // create class object for minigame
             }
             PlayerFishEvent.State.CAUGHT_FISH -> {
                 caughtFish(event)
@@ -29,7 +27,6 @@ object FishingListeners : Listener {
         }
     }
 
-    // When bob touches entity
     private fun caughtEntity(event: PlayerFishEvent) {
         if (event.caught == null) { return }
         val rod = if (event.player.inventory.itemInMainHand.type == Material.FISHING_ROD) {
@@ -40,11 +37,9 @@ object FishingListeners : Listener {
         }
     }
 
-    // When click and get item
     private fun caughtFish(event: PlayerFishEvent) {
         if (event.caught == null) { return }
         if (event.caught!!.type != EntityType.ITEM) { return }
-        //
         val rod = if (event.player.inventory.itemInMainHand.type == Material.FISHING_ROD) {
             event.player.inventory.itemInMainHand
         }
@@ -53,7 +48,6 @@ object FishingListeners : Listener {
         }
     }
 
-    // When sending the line
     private fun castLine(event: PlayerFishEvent) {
         val rod = if (event.player.inventory.itemInMainHand.type == Material.FISHING_ROD) {
             event.player.inventory.itemInMainHand

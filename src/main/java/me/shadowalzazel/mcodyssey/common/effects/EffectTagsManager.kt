@@ -18,12 +18,6 @@ import org.bukkit.persistence.PersistentDataType
 import java.util.*
 
 interface EffectTagsManager : DataTagManager {
-
-    /*-----------------------------------------------------------------------------------------------*/
-
-    // Effects TODO: Finish maybe when official support for custom effects
-    // Reapply effects again
-
     fun ItemStack.hasOdysseyEffectTag(): Boolean {
         return hasTag(ItemDataTags.ODYSSEY_EFFECT_TAG) || hasTag(ItemDataTags.IS_ODYSSEY_EFFECT)
     }
@@ -32,7 +26,6 @@ interface EffectTagsManager : DataTagManager {
         return hasTag(ItemDataTags.IS_CUSTOM_EFFECT)
     }
 
-    // Get Effect
     fun ItemStack.getCustomEffectTag(): String {
         return getStringTag(ItemDataTags.ODYSSEY_EFFECT_TAG) ?: EffectTags.NO_EFFECT
     }
@@ -41,7 +34,6 @@ interface EffectTagsManager : DataTagManager {
         setStringTag(ItemDataTags.ODYSSEY_EFFECT_TAG, effectTag)
     }
 
-    // Default is Ticks
     fun ItemStack.getCustomEffectTimeInTicks(): Int {
         return getIntTag(ItemDataTags.ODYSSEY_EFFECT_TIME) ?: 0
     }
@@ -50,53 +42,41 @@ interface EffectTagsManager : DataTagManager {
         return getIntTag(ItemDataTags.ODYSSEY_EFFECT_TIME)?.div(20) ?: 0
     }
 
-    // Set Time in Ticks
     fun ItemStack.setCustomEffectTime(timeInTicks: Int) {
         setIntTag(ItemDataTags.ODYSSEY_EFFECT_TIME, timeInTicks)
     }
 
-    // Get Amplifier
     fun ItemStack.getCustomEffectAmplifier(): Int {
         return getIntTag(ItemDataTags.ODYSSEY_EFFECT_AMPLIFIER) ?: 0
     }
 
-    // Set Amplifier
     fun ItemStack.setCustomEffectAmplifier(amplifier: Int) {
         setIntTag(ItemDataTags.ODYSSEY_EFFECT_AMPLIFIER, amplifier)
     }
 
-    // Get Cloud effect tag
     fun AreaEffectCloud.getCloudEffectTag(): String {
         return persistentDataContainer[NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_TAG), PersistentDataType.STRING] ?: EffectTags.NO_EFFECT
     }
 
-    // Set cloud effect tag
     fun AreaEffectCloud.setCloudEffectTag(effectTag: String) {
         persistentDataContainer.set(NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_TAG), PersistentDataType.STRING, effectTag)
     }
 
-    // Get Cloud time in ticks
     fun AreaEffectCloud.getCloudEffectTimeInTicks(): Int {
         return persistentDataContainer[NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_TIME), PersistentDataType.INTEGER] ?: 1
     }
 
-    // Set cloud time in ticks
     fun AreaEffectCloud.setCloudEffectTimeInTicks(timeInTicks: Int) {
         persistentDataContainer.set(NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_TIME), PersistentDataType.INTEGER, timeInTicks)
     }
 
-    // Get Cloud time in ticks
     fun AreaEffectCloud.getCloudEffectAmplifier(): Int {
         return persistentDataContainer[NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_AMPLIFIER), PersistentDataType.INTEGER] ?: 0
     }
 
-    // Set cloud time in ticks
     fun AreaEffectCloud.setCloudEffectAmplifier(amplifier: Int) {
         persistentDataContainer.set(NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_AMPLIFIER), PersistentDataType.INTEGER, amplifier)
     }
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Test and Lore
 
     fun getRomanNumeral(number: Int): String {
         val numeralList = mapOf(1 to "I", 2 to "II", 3 to "III", 4 to "IV", 5 to "V", 6 to "VI", 7 to "VII", 8 to "VIII", 9 to "IX", 10 to "X")
@@ -137,7 +117,6 @@ interface EffectTagsManager : DataTagManager {
         }
     }
 
-    // Helper function that converts a char sequence (M:SS) to time Int
     private fun loreToSeconds(timeSequence: CharSequence): Int {
         val minute = timeSequence[1].toString().toInt()
         val tensSecond = timeSequence[3].toString().toInt()
@@ -146,14 +125,12 @@ interface EffectTagsManager : DataTagManager {
     }
 
     fun createOdysseyEffectCloud(potion: ThrownPotion, cloud: AreaEffectCloud) {
-        // Potion Cloud modifiers
         val cloudTag: String
         val effectTag = potion.item.getCustomEffectTag()
-        val effectDuration = potion.item.getCustomEffectTimeInTicks() // PDT
+        val effectDuration = potion.item.getCustomEffectTimeInTicks()
         val effectAmplifier = potion.item.getCustomEffectAmplifier()
         val cloudColor = getEffectColor(effectTag).value()
 
-        // Match names
         when (effectTag) {
             EffectTags.FREEZING -> {
                 cloudTag = EntityTags.FREEZING_CLOUD
@@ -181,11 +158,8 @@ interface EffectTagsManager : DataTagManager {
                 cloudTag = EntityTags.TIMED_CLOUD
             }
         }
-        // Add Tags, PDT and Effects to potion cloud
         cloud.apply {
-            //color = Color.fromRGB(cloudColor)
             setColor(Color.fromRGB(cloudColor))
-            //(potion.item.itemMeta as PotionMeta).addCustomEffect(effectToAdd, true)
             addScoreboardTag(cloudTag)
             addScoreboardTag(EntityTags.CUSTOM_EFFECT_CLOUD)
             setCloudEffectTag(effectTag)

@@ -26,18 +26,16 @@ object AmbassadorListeners: Listener {
             playSound(event.entity.location, Sound.AMBIENT_BASALT_DELTAS_MOOD, 2.5F, 0.8F)
             playSound(event.entity.location, Sound.ENTITY_DRAGON_FIREBALL_EXPLODE, 2.5F, 0.8F)
             playSound(event.entity.location, Sound.ENTITY_IRON_GOLEM_DEATH, 2.0F, 0.8F)
-            //spawnParticle(Particle.FLASH, event.entity.location, 5, 1.0, 1.0, 1.0)
         }
 
         val center = event.entity.location.clone()
         val radius = 3.0
         val entities = event.entity.getNearbyEntities(radius, radius, radius).filterIsInstance<LivingEntity>()
         for (e in entities) {
-            // indirect distance square
             val distance = e.location.distance(center)
             val power = (maxOf(radius - distance, 0.0)).pow(2.0) + (maxOf(radius - distance, 0.0)).times(1) + (radius * 0.5)
             val damageSource = DamageSource.builder(DamageType.EXPLOSION).build()
-            e.damage(power + 8.0, damageSource) // Create Damage Source
+            e.damage(power + 8.0, damageSource)
             e.world.spawnParticle(Particle.ENCHANTED_HIT, e.location, 95, 1.5, 1.0, 1.5)
         }
     }

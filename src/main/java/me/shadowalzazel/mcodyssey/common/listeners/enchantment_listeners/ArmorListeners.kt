@@ -38,42 +38,31 @@ import kotlin.math.absoluteValue
 
 @Suppress("UnstableApiUsage")
 object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
-
-    // Everything any armor enchant might need .
     private data class ArmorEnchantContext(
         val event: EntityDamageByEntityEvent,
-        val holder: LivingEntity,    // the wearer whose enchant is firing
-        val opponent: LivingEntity,  // the other party in the hit
+        val holder: LivingEntity,
+        val opponent: LivingEntity,
         val level: Int,
         val mods: DamageMods,
         val bonusImmunityTime: MutableList<Int>,
     )
 
-    /**
-     *  Flat Damage: raw base added before percents.
-     *  Percent Modifier: summed, applied as (1 + percent).
-     *  Post Percent: multiplied last.
-     * */
     private class DamageMods {
-        var flat: Float = 0.0f         // raw base added before percent
-        var percent: Float = 0.0f      // summed, applied as (1 + percent)
-        var postPercent: Float = 1.0f  // multiplied last (e.g. magic)
+        var flat: Float = 0.0f
+        var percent: Float = 0.0f
+        var postPercent: Float = 1.0f
     }
 
     private val armorDefenseEnchantmentsMap: Map<String, (ArmorEnchantContext) -> Unit> = mapOf(
-        // --- percent reductions (subtract from percent) ---
         "antibonk"   to { c -> c.mods.percent -= antibonkEnchantment(c.event.isCritical, c.level) },
         "relentless" to { c -> c.mods.percent -= relentlessEnchantment(c.holder, c.level) },
         "blurcise"   to { c -> c.mods.percent -= blurciseEnchantment(c.holder, c.level) },
         "brawler"    to { c -> c.mods.percent -= brawlerArmorEnchantment(c.holder, c.level) },
 
-        // --- percent increases (add to percent) ---
         "reckless"   to { c -> c.mods.percent += recklessDefenderEnchantment(c.level) },
 
-        // --- flat (base damage changes) ---
         "root_boots" to { c -> c.mods.flat -= rootBootsDefenseHandler(c.holder, c.level).toFloat() },
 
-        // --- side effects only, untouched ---
         "illumineye"       to { c -> illumineyeEnchantment(c.opponent, c.holder, c.level) },
         "opticalization"   to { c -> opticalizationHitEnchantment(c.holder, c.opponent, c.level) },
         "sslither_ssight"  to { c -> sslitherSsightEnchantment(c.opponent, c.holder, c.level) },
@@ -121,11 +110,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         }
     }
 
-    /**
-     * Walks the entity's armor (helmet → chestplate → leggings → boots) and yields
-     *  every enchant id + level on pieces with meta. Deterministic slot order.
-     *
-     * */
     private inline fun LivingEntity.forEachArmorEnchant(action: (id: String, level: Int) -> Unit) {
         val eq = equipment ?: return
         for (piece in listOfNotNull(eq.helmet, eq.chestplate, eq.leggings, eq.boots)) {
@@ -135,10 +119,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
             }
         }
     }
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ────────────────────────────── ENCHANTMENTS ──────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
 
     @EventHandler
     fun mainArmorHandler(event: EntityDamageByEntityEvent) {
@@ -160,9 +140,7 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
             defender.equipment?.leggings,
             defender.equipment?.boots,
         )
-        // Attacker's gear amplifies the outgoing hit...
         processArmor(attacker, defender, event, armorAttackEnchantmentsMap, atkMods, bonusImmunityTime)
-        // ...then the defender's gear mitigates the incoming hit
         processArmor(defender, attacker, event, armorDefenseEnchantmentsMap, defMods, bonusImmunityTime)
 
         if (bonusImmunityTime[0] > 0) {
@@ -171,9 +149,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
             defender.noDamageTicks = 10 + immunityTicks
         }
 
-        // Final Calculation Step
-        // (Base Damage + Base Flat Modifiers) * (1 + Percentage Modifiers) * postPercent
-        // attacker layer, then defender layer
         val outgoing = (event.damage + atkMods.flat) * (1 + atkMods.percent) * atkMods.postPercent
         event.damage = (outgoing + defMods.flat) * (1 + defMods.percent) * defMods.postPercent
         if (event.damage < 0.0) event.damage = 0.0
@@ -190,8 +165,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         }
     }
 
-
-    // Main function for enchantments relating to specific damage
     @EventHandler
     fun mainArmorHitHandler(event: EntityDamageEvent) {
         if (event.cause != EntityDamageEvent.DamageCause.FALL) return
@@ -209,7 +182,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         player.forEachArmorEnchant { id, level ->
             when (id) {
                 "brewful_breath" -> brewfulBreathEnchantment(player, event.item, level)
-                //"mandiblemania"  -> mandiblemaniaEnchantment(player, level)
                 "fairy_fare"  -> fairyFareEnchantment(player, event.item, level)
                 "potion_barrier" -> potionBarrierEnchantment(player, event.item, level)
             }
@@ -263,7 +235,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         }
     }
 
-    // UNUSED — also note there's no @EventHandler on this, so it never fires as written.
     fun playerInputHandler(event: PlayerInputEvent) {
         val player = event.player
         player.forEachArmorEnchant { id, level ->
@@ -272,10 +243,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
             }
         }
     }
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ──────────────────────────────── EFFECTS ─────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
 
     private fun antibonkEnchantment(
         isCrit: Boolean,
@@ -300,8 +267,7 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         defender: LivingEntity,
         level: Int
     ) : Float {
-        // If surrounded
-        return if (defender.location.getNearbyLivingEntities(4.0).size >= 4) { // 3 + self
+        return if (defender.location.getNearbyLivingEntities(4.0).size >= 4) {
             (0.03F * level)
         } else {
             0.0F
@@ -352,7 +318,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
     ) {
         if (potion.type != Material.POTION) { return }
         if (potion.itemMeta !is PotionMeta) { return }
-        // Lower Potency
         val potency = 0.15
         val potionMeta = (potion.itemMeta as PotionMeta).also {
             val newEffects = mutableListOf<PotionEffect>()
@@ -372,8 +337,8 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         ) as AreaEffectCloud
         cloud.apply {
             basePotionType = potionMeta.basePotionType
-            duration = 5 * 20 // 5 seconds
-            durationOnUse = 5 //
+            duration = 5 * 20
+            durationOnUse = 5
             radiusOnUse = 0.05F
             if (potionMeta.color != null) {
                 setColor(potionMeta.color!!)
@@ -400,7 +365,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
                 enchantmentStrength
             )
         )
-        // Movement Math
         if (attacker.location.distance(defender.location) <= 5.0) {
             defender.location.clone().subtract(attacker.location).toVector().normalize().multiply(1.6)
         }
@@ -413,7 +377,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
 
         val currentJumps = jumper.getIntTag(EntityTags.CLOUD_STRIDER_JUMPS) ?: 0
 
-        // On the ground: reset the counter, but only write the tag if it changed.
         if (jumper.isOnGround) {
             if (currentJumps != 0) {
                 jumper.setIntTag(EntityTags.CLOUD_STRIDER_JUMPS, 0)
@@ -421,7 +384,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
             return false
         }
 
-        // In the air: jump only if jumps remain.
         if (currentJumps >= maxJumps) return false
 
         jumper.velocity = jumper.velocity.setY(0.0).add(Vector(0.0, cloudJumpSpeed, 0.0))
@@ -434,7 +396,7 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         receivedDamage: Double,
         level: Int
     ) {
-        if (!dropper.isSneaking) return // Has to be sneaking
+        if (!dropper.isSneaking) return
         dropper.location.getNearbyLivingEntities(4.0).forEach {
             if (it != dropper) {
                 it.damage(receivedDamage * (0.25 * level))
@@ -446,25 +408,21 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         player: Player,
         food: ItemStack,
         level: Int): Double {
-        val fairyFareCooldown = 20 * 2 // In Ticks
+        val fairyFareCooldown = 20 * 2
         if (level <= 0) return 0.0
 
-        // Non-food items have no FOOD component -> bail.
         val nutrition = food.getData(DataComponentTypes.FOOD)?.nutrition() ?: return 0.0
         if (nutrition <= 0) return 0.0
 
-        // Rate-limit. Note: this now applies to *every* food (see below).
         if (player.getCooldown(food.type) > 0) return 0.0
 
         val maxHealth = player.getAttribute(Attribute.MAX_HEALTH)?.value ?: return 0.0
 
-        // (level × 10)% of nutrition — e.g. nutrition 8 at level 5 -> 4.0 health.
         val healAmount = nutrition * (level * 0.25F)
         val newHealth = (player.health + healAmount).coerceAtMost(maxHealth)
         val healed = newHealth - player.health
-        if (healed <= 0.0) return 0.0  // already at full health
+        if (healed <= 0.0) return 0.0
 
-        //player.health = newHealth
         player.heal(healAmount.toDouble(), EntityRegainHealthEvent.RegainReason.REGEN)
         player.setCooldown(food.type, fairyFareCooldown)
 
@@ -482,7 +440,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         level: Int) {
 
         defender.noDamageTicks = 11 - (level * 2)
-        // Effects
         if (!defender.hasPotionEffect(PotionEffectType.ABSORPTION)) {
             defender.addPotionEffect(
                 PotionEffect(
@@ -540,9 +497,8 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
 
         if (validBlock) {
             jumper.velocity = jumper.velocity.multiply(1.0 + (1.0 * level))
-        } // Tag not working?
+        }
         if (jumper.scoreboardTags.contains(EntityTags.LEAP_FROG_READY) || jumper.isSneaking) {
-            //jumper.velocity = jumper.velocity.no.multiply(1.0 + (2.5 * level))
             jumper.velocity.add(Vector(0.0, (1.0 * level), 0.0))
             jumper.scoreboardTags.remove(EntityTags.LEAP_FROG_READY)
         }
@@ -554,7 +510,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         level: Int
     ) {
         if (entity is Player) {
-            //entity.saturation += (entity.saturation * (1 + (level * 0.02))).toFloat()
             entity.saturation += (20.0 * (level * 0.02)).toFloat()
         }
     }
@@ -564,7 +519,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         attacker: LivingEntity,
         level: Int
     ) {
-        // Fire
         if (defender.fireTicks > 20 && defender.fireTicks <= (20 * 20)) {
             attacker.fireTicks += ((level * 4) * 20) * 2
         } else {
@@ -577,7 +531,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         attacker: LivingEntity,
         level: Int) {
         if (defender.location.distance(attacker.location) > (level * 2.0)) return
-        // Used for both attack and defense
         when (defender) {
             is Mob -> {
                 defender.lookAt(attacker)
@@ -591,7 +544,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
                 attacker.lookAt(defender)
             }
             is Player -> {
-                //attacker.lookAt(defender, LookAnchor.EYES, LookAnchor.EYES)
             }
         }
 
@@ -603,12 +555,10 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         dict: MutableMap<UUID, Int>,
         sneaking: Boolean
     ) {
-        // Sentries
         if (!sneaking) return
         if (defender.isSwimming) return
         if (defender.isRiptiding) return
 
-        // blocks
         val flowers = listOf(Material.DANDELION, Material.POPPY, Material.BLUE_ORCHID,
             Material.ALLIUM, Material.AZURE_BLUET, Material.RED_TULIP, Material.CORNFLOWER, Material.LILY_OF_THE_VALLEY,
             Material.ORANGE_TULIP, Material.PINK_TULIP, Material.WHITE_TULIP, Material.OXEYE_DAISY,
@@ -624,7 +574,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
             defender.setIntTag(EntityTags.POLLEN_GUARD_STACKS, 0)
             pollenStacks = 0
         }
-        // Set item max
         dict[defender.uniqueId] = level
         val maxStacks = 0
         if (pollenStacks < maxStacks) {
@@ -641,12 +590,8 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         if (potion.type != Material.POTION) { return }
         if (!potion.hasItemMeta()) { return }
 
-        // Effects
-        //player.addOdysseyEffect(EffectTags.BARRIER, (4 + (level * 4)) * 20)
         player.addPotionEffect(PotionEffect(PotionEffectType.RESISTANCE, 10 * 20, 0))
-        //val itemCooldown = (maxOf(1, 8 - (level * 2))) * 20
         player.setCooldown(potion.type, (2 + (level * 2)) * 20)
-        // Particles
         with(player.world) {
             spawnParticle(Particle.DAMAGE_INDICATOR, player.location, 15, 0.5, 0.5, 0.5)
             playSound(player.location, Sound.ITEM_SHIELD_BLOCK, 1.5F, 0.5F)
@@ -679,11 +624,9 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
     }
 
     private fun rootBootsDefenseHandler(defender: LivingEntity, level: Int): Double {
-        // Sentries
         if (defender.isSwimming) return 1.0
         if (defender.isRiptiding) return 1.0
 
-        // blocks
         val rootBlocks = listOf(Material.DIRT, Material.ROOTED_DIRT, Material.COARSE_DIRT,
             Material.MANGROVE_ROOTS, Material.MUDDY_MANGROVE_ROOTS, Material.MUD,
             Material.FARMLAND, Material.GRASS_BLOCK, Material.MYCELIUM)
@@ -700,7 +643,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         level: Int,
         sneaking: Boolean
     ) {
-        // Sentries
         if (defender.isSwimming) return
         if (defender.isRiptiding) return
 
@@ -736,7 +678,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
     }
 
     private fun sporefulEnchantment(defender: LivingEntity, level: Int) {
-        // List effects
         defender.world.getNearbyLivingEntities(defender.location, level.toDouble() * 0.75)
             .forEach {
                 if (it != defender) {
@@ -748,7 +689,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
                     )
                 }
             }
-        // Particles
         with(defender.world) {
             spawnParticle(Particle.FALLING_SPORE_BLOSSOM, defender.location, 45, 1.0, 0.5, 1.0)
         }
@@ -770,7 +710,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
                     }
                 }
             }
-        // Particles
         with(defender.world) {
             spawnParticle(Particle.SQUID_INK, defender.location, 85, 0.75, 0.5, 0.75)
             spawnParticle(Particle.LARGE_SMOKE, defender.location, 85, 1.0, 0.5, 1.0)
@@ -784,10 +723,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         if (!attacker.hasLineOfSight(defender)) return
         if (!defender.hasLineOfSight(attacker)) return
         if (!defender.hasLineOfSight(attacker.eyeLocation)) return
-        //val angle = attacker.eyeLocation.direction.angle(defender.eyeLocation.direction)
-        //if (angle < 1.74533) return
-        // Looking more than 90-deg (1.57-rads) away from attacker
-        // parallel angles mean looking same direction -> behind
         val inFrontOfTarget = attacker.eyeLocation.direction.angle(defender.eyeLocation.direction) > 1.5708
         if (!inFrontOfTarget) return
         attacker.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, (level) * 10, 6))
@@ -800,12 +735,10 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
     ) {
         if (!attacker.scoreboardTags.contains(EntityTags.STATIC_SOCKS_CHARGING)) return
         val charge = attacker.getIntTag(EntityTags.STATIC_SOCKS_CHARGE)!!
-        // Remove Tags and do Sound and Visual effects
         attacker.removeTag(EntityTags.STATIC_SOCKS_CHARGE)
         attacker.removeScoreboardTag(EntityTags.STATIC_SOCKS_CHARGING)
         attacker.world.spawnParticle(Particle.ELECTRIC_SPARK, attacker.location, charge * 3, 0.7, 0.5, 0.7)
         attacker.world.playSound(attacker.location, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.5F, 4.5F)
-        // Damage
         val damageSource = DamageSource.builder(DamageType.LIGHTNING_BOLT).build()
         victim.damage(level * 1.0, damageSource)
     }
@@ -843,7 +776,7 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
 
         val lightLevel = if (location.world == Odyssey.instance.overworld) {
             if (location.world.isDayTime) {
-                minOf(shadowLevelSky, shadowLevelBlock) // Get the lowest light level
+                minOf(shadowLevelSky, shadowLevelBlock)
             } else {
                 shadowLevelBlock
             }
@@ -852,7 +785,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         }
 
         val shadowTicks = maxOf(lightLevel, 0)
-        // gain at most 15 ticks of extra immunity when in full darkness with lvl 5
         if (shadowTicks > 0) {
             bonusImmunityTime[0] += shadowTicks
         }

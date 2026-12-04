@@ -6,8 +6,6 @@ import me.shadowalzazel.mcodyssey.common.items.custom.Potions
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 
-// This Represents an Item generated from loot/item from datapack
-
 open class Item(
     val name: String,
     val location: String?=null,
@@ -29,7 +27,6 @@ open class Item(
 
     @Suppress("unused")
     companion object {
-        // ---------------------------------- GENERIC DATA ITEMS -----------------------------------
         val ARCANE_BOOK = DataItem("arcane_book")
         val ARCANE_PEN = DataItem("arcane_pen")
         val ARCANE_POINTY_HAT = DataItem("arcane_pointy_hat")
@@ -61,7 +58,6 @@ open class Item(
         val CINNABAR_SHARD = DataItem("cinnabar_shard")
         val SULFUR_POWDER = DataItem("sulfur_powder")
         val CRYSTALLINE_COMPOST = DataItem("crystalline_compost")
-        // Smithing
         val IMPERIAL_ARMOR_TRIM_SMITHING_TEMPLATE = DataItem("imperial_armor_trim_smithing_template")
         val VOYAGER_ARMOR_TRIM_SMITHING_TEMPLATE = DataItem("voyager_armor_trim_smithing_template")
         val LEAF_ARMOR_TRIM_SMITHING_TEMPLATE = DataItem("leaf_armor_trim_smithing_template")
@@ -77,7 +73,6 @@ open class Item(
         val TITANIUM_UPGRADE_TEMPLATE = DataItem("titanium_upgrade_template")
         val IRIDIUM_UPGRADE_TEMPLATE = DataItem("iridium_upgrade_template")
         val CRYSTAL_ALLOY_UPGRADE_TEMPLATE = DataItem("crystal_alloy_upgrade_template")
-        // Enchanting
         val TOME_OF_DISCHARGE = DataItem("tome_of_discharge")
         val TOME_OF_EXPENDITURE = DataItem("tome_of_expenditure")
         val TOME_OF_EXTRACTION = DataItem("tome_of_extraction")
@@ -86,7 +81,6 @@ open class Item(
         val TOME_OF_AVARICE = DataItem("tome_of_avarice")
         val TOME_OF_HARMONY = DataItem("tome_of_harmony")
         val TOME_OF_REPLICATION = DataItem("tome_of_replication")
-        // Tool Parts
         val BLADE_PART_UPGRADE_TEMPLATE = DataItem("blade_part_upgrade_template")
         val HANDLE_PART_UPGRADE_TEMPLATE = DataItem("handle_part_upgrade_template")
         val POMMEL_PART_UPGRADE_TEMPLATE = DataItem("pommel_part_upgrade_template")
@@ -103,7 +97,6 @@ open class Item(
         val HUMBLE_PART_PATTERN = DataItem("humble_part_pattern")
         val EMPTY_PART_PATTERN = DataItem("empty_part_pattern")
         val MASTERCRAFTED_TOOL_TEMPLATE = DataItem("mastercrafted_tool_template")
-        // Glyphic
         val GLAZED_ORB = DataItem("glazed_orb")
         val GLAZED_RODS = DataItem("glazed_rods")
         val GLAZED_KEY = DataItem("glazed_key")
@@ -116,7 +109,6 @@ open class Item(
         val CLAY_SKULL = DataItem("clay_skull")
         val CLAY_DOWEL = DataItem("clay_dowel")
         val CLAY_TOTEM = DataItem("clay_totem")
-        // Glyphsherds
         val ASSAULT_GLYPHSHERD = DataItem("assault_glyphsherd")
         val GUARD_GLYPHSHERD = DataItem("guard_glyphsherd")
         val FINESSE_GLYPHSHERD = DataItem("finesse_glyphsherd")
@@ -130,7 +122,6 @@ open class Item(
         val GRAVITY_GLYPHSHERD = DataItem("gravity_glyphsherd")
         val RANGE_GLYPHSHERD = DataItem("range_glyphsherd")
         val SIZE_GLYPHSHERD = DataItem("size_glyphsherd")
-        // Food
         val GREEN_APPLE = DataItem("green_apple")
         val BACON = DataItem("bacon")
         val BERRY_TART = DataItem("berry_tart")
@@ -154,7 +145,6 @@ open class Item(
         val THAI_TULIP_BOBA_TEA = DataItem("thai_tulip_boba_tea")
         val ALLIUM_JADE_BOBA_TEA = DataItem("allium_jade_boba_tea")
         val CORNFLOWER_CEYLON_BOBA_TEA = DataItem("cornflower_ceylon_boba_tea")
-        // Misc
         val EXPLOSIVE_ARROW = DataItem("explosive_arrow")
         val TOTEM_OF_VEXING = DataItem("totem_of_vexing")
         val IRRADIATED_FRUIT = DataItem("irradiated_fruit")
@@ -165,20 +155,15 @@ open class Item(
         val SOUL_OMAMORI = DataItem("soul_omamori")
         val OMINOUS_EYE = DataItem("ominous_eye")
 
-        // ---------------------------------- DATA ITEMS with custom  -----------------------------------
-        // Exotics
         val ABZU_BLADE = DataItem("abzu_blade")
         val ELUCIDATOR = DataItem("elucidator")
         val EXCALIBUR = DataItem("excalibur")
         val KNIGHT_BREAKER = DataItem("knight_breaker")
         val SHOGUN_LIGHTNING = DataItem("shogun_lightning")
         val FROST_FANG = DataItem("frost_fang")
-        // Pet
         val DOG_SPINACH = DataItem("dog_spinach")
         val DOG_SIZZLE_CRISP = DataItem("dog_sizzle_crisp")
         val DOG_MILK_BONE = DataItem("dog_milk_bone")
-        // Equipment
-        // val HORNED_HELMET = DataItem("horned_helmet")
         val TINKERED_BOW = DataItem("tinkered_bow")
         val CHAIN_HOOK = DataItem("chain_hook")
         val TINKERED_MUSKET = DataItem("tinkered_musket")
@@ -195,7 +180,6 @@ open class Item(
         val SCROLL = DataItem("scroll")
         val BUILDERS_GAUNTLET = DataItem("builders_gauntlet")
         val CRYSTAL_ALLOY_TRIMMERS = DataItem("crystal_alloy_trimmers")
-        // Bucklers
         val WOODEN_BUCKLER = DataItem("wooden_buckler")
         val GOLDEN_BUCKLER = DataItem("golden_buckler")
         val IRON_BUCKLER = DataItem("iron_buckler")
@@ -210,8 +194,6 @@ open class Item(
         val MITHRIL_BUCKLER = DataItem("mithril_buckler")
         val CRYSTAL_ALLOY_BUCKLER = DataItem("crystal_alloy_buckler")
 
-        // ---------------------------------- ODYSSEY GENERATED -----------------------------------
-        // Potions
         val POTION_VIAL = GeneratedItem("potion_vial", Potions.POTION_VIAL)
         val CRYSTALLINE_POTION = GeneratedItem("crystalline_potion", Potions.CRYSTALLINE_POTION)
         val POTION_OF_LEVITATION = GeneratedItem("potion_of_levitation", Potions.POTION_OF_LEVITATION)
@@ -231,7 +213,6 @@ open class Item(
         val NETHER_OWL_CONCOCTION = GeneratedItem("nether_owl_concoction", Potions.NETHER_OWL_CONCOCTION)
         val SPELUNKERS_CONCOCTION = GeneratedItem("spelunkers_concoction", Potions.SPELUNKERS_CONCOCTION)
         val CUSTOM_CONCOCTION = GeneratedItem("custom_concoction", Potions.CUSTOM_CONCOCTION)
-        // Misc
         val BLAZING_ROCKET = GeneratedItem("blazing_rocket", Misc.BLAZING_ROCKET)
 
 

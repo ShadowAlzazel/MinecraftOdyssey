@@ -16,7 +16,7 @@ sealed class EntityConditions {
     data class IsMobType(val affectedType: EntityType): EntityConditions()
     data class IsSpecialEntity(val affectedType: EntityType, var mobTags: List<String>): EntityConditions()
     data class IsWet(val checkRain: Boolean, val checkWater: Boolean): EntityConditions()
-    data class ItemConsume(val itemList: List<Material>): EntityConditions() // TODO
+    data class ItemConsume(val itemList: List<Material>): EntityConditions()
     data class SkyLighting(val min: Int, val max: Int, val illuminable: Boolean) : EntityConditions()
     data class WithinHeight(var min: Int, var max: Int): EntityConditions()
     data object AlwaysTrue: EntityConditions()
@@ -65,11 +65,8 @@ sealed class EntityConditions {
         return inside.any { it.structure == this.conditionalStructure }
     }
 
-    // Passes In Item Consume Event
     open fun hasConsumedItem(consumedItem: Material): Boolean {
         return false
-        // FOR CONSUME CHECK RECENT CONSUMED FOOD
-        // CREATE EVENT THAT ADDS TAGE OF RECENT FOOD
     }
 
 }

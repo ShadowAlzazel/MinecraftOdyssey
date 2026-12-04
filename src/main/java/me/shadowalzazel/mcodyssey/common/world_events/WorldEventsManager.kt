@@ -13,29 +13,23 @@ class WorldEventsManager(val odyssey: Odyssey) {
     var currentDailyEvent: DailyWorldEvent? = null
     var hasRolledForDailyEvent: Boolean = false
 
-    // Have Different activation times
     val dayEvents = DayEvents.eventList
     val nightEvents = NightEvents.eventList
     val dailyEvents = (DayEvents.eventList + NightEvents.eventList).toSet()
 
 
     fun runOnNewDay(world: World) {
-        // Reset Day
         resetDailyEvent()
-        // Roll and store new event
-        val randomEvent = dailyEvents.random() // CHANGE TO WEIGHT!!
+        val randomEvent = dailyEvents.random()
         currentDailyEvent = randomEvent
         return
     }
 
-    // Roll for daily event
-    // If success -> activate if it is time (Check time type)
     fun rollForTrigger(world: World) {
         if (currentDailyEvent == null) return
         if (hasRolledForDailyEvent) return
         if (isDailyEventActive) return
-        // Roll to see if this event can activate
-        val rolled = currentDailyEvent!!.rollTriggered(world, 100) // TESTING
+        val rolled = currentDailyEvent!!.rollTriggered(world, 100)
         currentDailyEvent!!.triggerHandler(world, rolled)
         if (rolled) {
             isDailyEventTriggered = true

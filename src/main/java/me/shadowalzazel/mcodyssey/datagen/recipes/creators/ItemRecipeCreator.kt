@@ -23,8 +23,6 @@ class ItemRecipeCreator : ChoiceManager {
         }
     }
 
-    // TODO: UPGRADE REPLICATE
-
     private fun patternReplicateRecipe(item: Item): ShapedRecipe {
         val result = item.newItemStack(2)
         val recipe = ShapedRecipe(NamespacedKey(Odyssey.instance, "${item.name}_replicate"), result).apply {

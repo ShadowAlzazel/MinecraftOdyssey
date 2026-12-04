@@ -14,12 +14,11 @@ object Vanguard {
 
     fun spawn(world: World, location: Location): Skeleton {
         val mob = world.spawnEntity(location, EntityType.SKELETON) as Skeleton
-        mob.addScoreboardTag(EntityTags.VANGUARD) // <- required: VANGUARD.predicate matches on this
+        mob.addScoreboardTag(EntityTags.VANGUARD)
         MobFactory.factory.applyArchetype(mob, MobArchetypes.VANGUARD)
         return mob
     }
 
-    /** The horse-riding bit is real bespoke behavior, so it's layered on top rather than baked into the archetype. */
     fun spawnKnight(world: World, location: Location): Pair<Skeleton, SkeletonHorse> {
         val knight = spawn(world, location).apply {
             customName(Component.text("Vanguard Knight"))

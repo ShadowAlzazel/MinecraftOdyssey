@@ -18,11 +18,7 @@ import kotlin.math.round
 
 @Suppress("UnstableApiUsage")
 interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
-
-    // Main Method called by other functions
-    // ONLY updates the ToolTip Lore, does not do logic!
     fun ItemStack.updateToolTip(toggleDescriptions: Boolean = true, forceUpdate: Boolean = false): Boolean {
-        // Set boolean fields
         val hasAttributes = this.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS) != null
         val weaponType = getWeaponType()
         val isCustomWeapon = weaponType != null
@@ -31,32 +27,25 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
         val hasEnchants = enchantments != null && enchantments.isNotEmpty()
         val hasStoredEnchants = storedEnchantments != null && storedEnchantments.isNotEmpty()
 
-        // Needs to have at least one of these
         if (!forceUpdate) {
             if (!(isCustomWeapon || hasEnchants || hasStoredEnchants)) return false
         }
 
-        // Start the tool tips
         val oldLore = this.lore()
         val newToolTip = mutableListOf<Component>()
 
-        // Item Vars
         var usedEnchantabilityPoints = 0
         val enchantabilityMax = getMaxEnchantabilityPoints()
-        // Logic and ToolTip Vars
         var showDescriptions: Boolean = false
         var toolTipIndex = 0
         var startingIndex = 0
 
-        // Local Helper Functions
         fun addEnchantToolTip(
             enchantment: MutableMap.MutableEntry<Enchantment, Int>
         ) {
             val level = enchantment.value
             val enchant = enchantment.key
             val pointCost = enchant.enchantabilityCost(level)
-            //usedEnchantabilityPoints += pointCost
-            // Create the component
             val enchantComponent = createEnchantComponent(
                 enchant,
                 level,
@@ -64,7 +53,6 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
             )
             newToolTip.add(enchantComponent)
             toolTipIndex++
-            // Add all lines of description to the tool tip if Show is On
             if (showDescriptions) {
                 val enchantDescription = enchant.getDescription(level)
                 for (x in enchantDescription) {
@@ -74,59 +62,43 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
             }
         }
 
-
-        // Get all enchantments
         usedEnchantabilityPoints = this.getUsedEnchantabilityPoints()
 
-        // Check Toggles
         showDescriptions = this.getBoolTag(ItemDataTags.SHOW_TOOL_TIP_DESCRIPTIONS) ?: false
         if (toggleDescriptions) {
             showDescriptions = !showDescriptions
             this.setBoolTag(ItemDataTags.SHOW_TOOL_TIP_DESCRIPTIONS, showDescriptions)
         }
 
-        // If has lore, check for old seperator
         if (oldLore != null) {
-            // Check if custom tool tip exists
             if (oldLore.contains(toolTipSeperator)) {
-                // Starting index is one above the seperator
                 startingIndex = oldLore.indexOf(toolTipSeperator) - 1
             }
         }
-        startingIndex = maxOf(startingIndex, 0) // Check to make sure lowest index is 0
+        startingIndex = maxOf(startingIndex, 0)
 
-        // CREATE THE TOOL TIP, DO ALL LOGIC BEFORE THIS
-
-        // Create the New Tool Tip
         newToolTip.add(0, createEnchantHeader(usedEnchantabilityPoints, enchantabilityMax))
         newToolTip.add(1, toolTipSeperator)
 
-        // Loop Through all enchantments and add to tool tip
         toolTipIndex = 2
         if (enchantments != null && hasEnchants) {
             for (enchantment in enchantments) {
                 addEnchantToolTip(enchantment)
             }
-            // Add the item flag
             this.addItemFlags(ItemFlag.HIDE_ENCHANTS)
         } else if (storedEnchantments != null && hasStoredEnchants) {
             for (enchantment in storedEnchantments) {
                 addEnchantToolTip(enchantment)
             }
-            // Add the item flag
             this.addItemFlags(ItemFlag.HIDE_STORED_ENCHANTS)
         }
 
-        // Add an Empty Slot if there is points available
         if (usedEnchantabilityPoints < enchantabilityMax) {
-            //newToolTip.add(toolTipIndex++, emptyEnchantSlot)
         }
 
-        // Custom weapon data and skills
         if (isCustomWeapon && showDescriptions && weaponType != null) {
-            newToolTip.add(toolTipIndex++, smallToolTipSeperator) // Add Another Seperator
+            newToolTip.add(toolTipIndex++, smallToolTipSeperator)
             newToolTip.add(toolTipIndex++, createWeaponHeader(weaponType))
-            // Base Damage Type
             if (weaponType in WeaponMaps.PIERCING_WEAPONS) {
                 newToolTip.add(toolTipIndex++,
                     darkGrayTextComponent("- Piercing Damage (Deals damage along a ray)"))
@@ -138,7 +110,6 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
                     darkGrayTextComponent("- Blunt Damage (Can do AoE damage smashes)"))
             }
 
-            // Active Skills
             if (weaponType in WeaponMaps.CAN_PARRY) {
                 newToolTip.add(
                     toolTipIndex++,
@@ -160,7 +131,6 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
                     darkGrayTextComponent("- Chargeable (Hold weapon to do a charge attack)"))
             }
 
-            // Passives
             if (weaponType in WeaponMaps.BONUS_CRIT_DAMAGE) {
                 val critModifier = WeaponMaps.BONUS_CRIT_DAMAGE[weaponType]!! + 0.5F
                 newToolTip.add(
@@ -182,14 +152,11 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
 
         }
 
-        // Hide Attribute Modifiers on simple Screen
         if (isCustomWeapon) {
-            // Damage vars
             var flatAttackSpeed = 0.0
             var percentAttackSpeed = 0.0
             var flatAttackDamage = 0.0
             var percentAttackDamage = 0.0
-            // Damage Calculations
             var attacksPerSecond = 0.0
             var damagePerSecond = 0.0
             var attackRange = 3.0
@@ -197,15 +164,11 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
             val modifiers = this.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS)
             if (modifiers != null) {
                 for (x in modifiers.modifiers()) {
-                    // Get Attack Speed
                     if (x.attribute() == Attribute.ATTACK_SPEED) {
-                        // Skip Reset Speed but include base speed
                         if (x.modifier().key.key == AttributeTags.ITEM_RESET_ATTACK_SPEED) {
                             continue
                         } else {
-                            //flatAttackSpeed += 4.0
                         }
-                        // Get the modifiers
                         if (x.modifier().operation == AttributeModifier.Operation.ADD_NUMBER) {
                             flatAttackSpeed += x.modifier().amount
                         }
@@ -213,7 +176,6 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
                             percentAttackSpeed += x.modifier().amount
                         }
                     }
-                    // Get Attack Damage
                     if (x.attribute() == Attribute.ATTACK_DAMAGE) {
                         if (x.modifier().operation == AttributeModifier.Operation.ADD_NUMBER) {
                             flatAttackDamage += x.modifier().amount
@@ -222,7 +184,6 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
                             percentAttackDamage += x.modifier().amount
                         }
                     }
-                    // Attack Range Attribute
                     if (x.attribute() == Attribute.ENTITY_INTERACTION_RANGE) {
                         if (x.modifier().operation == AttributeModifier.Operation.ADD_NUMBER) {
                             attackRange += x.modifier().amount
@@ -230,7 +191,6 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
                     }
                 }
             }
-            // Check enchantments that modify base stats.
             if (hasEnchants) {
                 for (enchant in enchantments) {
                     when(enchant.key.getNameId()) {
@@ -245,14 +205,12 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
 
             }
 
-
-            // Calculate Per Seconds
             val speedFinal = flatAttackSpeed * (1 + percentAttackSpeed)
-            attacksPerSecond = (20 / (round(20 / speedFinal))) // APS = 20 / (round (20 / speed))
+            attacksPerSecond = (20 / (round(20 / speedFinal)))
             val attackFinal = flatAttackDamage * (1 + percentAttackDamage)
             damagePerSecond = ((0.2 + 0.8) * flatAttackDamage) * attacksPerSecond
 
-            newToolTip.add(toolTipIndex++,darkGrayTextComponent("")) // Add Another Seperator
+            newToolTip.add(toolTipIndex++,darkGrayTextComponent(""))
             newToolTip.add(
                 toolTipIndex++,
                 grayTextComponent("When in Main Hand: "))
@@ -265,49 +223,33 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
             newToolTip.add(
                 toolTipIndex++,
                 darkGrayTextComponent(" | ${"%.2f".format(attacksPerSecond)} Attacks per Second"))
-            // Toggleable
             if (showDescriptions) {
                 newToolTip.add(
                     toolTipIndex++,
                     darkGrayTextComponent(" | ${"%.2f".format(attackRange)} Attack Range"))
             }
 
-            // Flags
             this.addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
         }
 
-        // add the footer
-        //newToolTip.add(toolTipIndex, toolTipFooter)
-
-        // Method to inject and replace the old Odyssey Tool Tip, to keep other flavor text
-        // Delete old ToolTip within the header and footer and add the new one
-        if (oldLore != null) { //TEMP CHECK!!!!!!
+        if (oldLore != null) {
             var oldSeperatorIndex = oldLore.indexOf(toolTipSeperator)
-            // If No Seperator
             if (oldSeperatorIndex == -1) {
 
             }
-            // If Seperator
             else {
 
             }
         }
 
-        // Set the New ToolTip
         this.lore(newToolTip)
 
         return true
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // Helper Functions
     private fun ItemStack.getWeaponType(): String? {
        return this.getStringTag(ItemDataTags.TOOL_TYPE)
     }
-
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Constant Components
 
     private val toolTipSeperator: TextComponent
         get() = Component.text("-----------*-----------", CustomColors.DARK_GRAY.color).decoration(TextDecoration.ITALIC, TextDecoration.State.FALSE)
@@ -323,9 +265,6 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
 
     private val emptyEnchantSlot: TextComponent
         get() = Component.text("+ Empty Enchant Slot", CustomColors.GRAY.color).decoration(TextDecoration.ITALIC, TextDecoration.State.FALSE)
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Variable Components
 
     private fun darkGrayTextComponent(text: String): TextComponent {
         return Component.text(text, CustomColors.DARK_GRAY.color).decoration(TextDecoration.ITALIC, TextDecoration.State.FALSE)

@@ -30,46 +30,19 @@ import java.util.*
 
 @Suppress("UnstableApiUsage")
 object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
-
-    // IDEAS
-    // BOOK that stores EXP points
-    // can be read to take points
-    // like mending steal away points and is 1st priority
-
-    // MINI GAME
-    // Books with click events
-    // when clicked on thing -> changes the nbt data of that book
-    // When all clicks, transform Book?
-
-    // TOME OF INFUSION?
-    // sculk related, need sculk and echo shards to craft
-
-    // GILDED ENCHANTS ARE LIKE CURSES (not removable)
-
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ───────────────────────────────── HANDLERS ───────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
     @EventHandler
     fun anvilHandler(event: PrepareAnvilEvent) {
-        val first = event.inventory.firstItem ?: return    // left slot: the item being worked on
-        val second = event.inventory.secondItem            // right slot: book / material / item / null
-        val result = event.result ?: return                // vanilla's proposed output
+        val first = event.inventory.firstItem ?: return
+        val second = event.inventory.secondItem
+        val result = event.result ?: return
         val anvilView = event.view
 
-        // ──── Enchanting Scrolls ────────────────────────────────────────────────────────────────────
-        // Scrolls are single times use enchanting items
-
-        // ──── Cost model  ───────────────────────────────────────────────────────────────────────────
         // Cost is recomputed from scratch every time and never reads the vanilla prior-work penalty.
         // That, plus zeroing REPAIR_COST below, is what removes the exponential stacking mechanic.
 
         val firstEnchantments = first.readEnchants()
         val resultEnchantments = result.readEnchants()
 
-        // Enchantability points that are NEW on the result: brand-new enchants, plus the delta
-        // for level upgrades (Sharp III -> V charges only the difference).
         var addedPoints = 0
         for ((ench, lvl) in resultEnchantments) {
             val oldLvl = firstEnchantments[ench] ?: 0
@@ -81,18 +54,16 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
         }
 
         val rawCost = when {
-            second == null   -> 1                       // rename only
-            addedPoints > 0  -> addedPoints             // enchanting / combining that adds enchants
-            else             -> resultEnchantments.size + 1     // plain repair / merge with nothing new
+            second == null   -> 1
+            addedPoints > 0  -> addedPoints
+            else             -> resultEnchantments.size + 1
         }
         val cost = rawCost.coerceAtLeast(1)
 
-        // ──── Apply cost & kill the stacking penalty ────────────────────────────────────────────────
         anvilView.repairCost = cost
-        anvilView.maximumRepairCost = 50                 // lift the "Too Expensive!" ceiling
+        anvilView.maximumRepairCost = 50
         result.setData(DataComponentTypes.REPAIR_COST, 0)          // never escalate on next use
 
-        // ──── Enchantability soft-cap check ─────────────────────────────────────────────────────────
         val usedPoints = result.getUsedEnchantabilityPoints()
         val maxPoints = result.getMaxEnchantabilityPoints()
         if (usedPoints > maxPoints && result.type != Material.ENCHANTED_BOOK) {
@@ -101,7 +72,6 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
             return
         }
 
-        // ──── Finalise ──────────────────────────────────────────────────────────────────────────────
         result.updateToolTip()
         event.result = result
     }
@@ -109,13 +79,10 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
 
     @EventHandler
     fun grindstoneHandler(event: PrepareResultEvent) {
-        // Get grindstone
         if (event.inventory !is GrindstoneInventory) return
         val inventory: GrindstoneInventory = event.inventory as GrindstoneInventory
-        // Get result
         if (inventory.result == null) return
         val result = inventory.result ?: return
-        // Update points
         if (event.result?.type == Material.BOOK) {
             inventory.result = ItemStack(Material.BOOK)
             event.result = ItemStack(Material.BOOK)
@@ -135,35 +102,29 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
         val mineral = event.inventory.inputMineral ?: return
         val equipment = event.inventory.inputEquipment ?: return
         val template = event.inventory.inputTemplate ?: return
-        // Avoid Conflict with other smithing, using (Enchanted Book)
         val templateId = template.getItemNameFromData() ?: return
         if (recipe.result.type != Material.ENCHANTED_BOOK) return
         if (event.result?.type == Material.ENCHANTED_BOOK) {
             event.result = ItemStack(Material.AIR)
         }
-        // Variables
         val hasLapis = (mineral.type == Material.LAPIS_LAZULI)
         val hasEquipment = equipment.type != Material.ENCHANTED_BOOK && equipment.type != Material.BOOK
         val hasBook = equipment.type == Material.ENCHANTED_BOOK
         val hasItem = hasBook || hasEquipment
-        // Check for [TOME] + [EQUIPMENT] + [LAPIS]
         if (hasLapis && hasItem) {
             val result = when(templateId) {
                 "tome_of_avarice" -> tomeOfAvariceOnItem(equipment.clone(), event.viewers)
                 "tome_of_discharge" -> tomeOfDischargeOnItem(equipment.clone(), event.viewers)
                 "tome_of_expenditure" -> tomeOfExpenditureOnItem(equipment.clone(), event.viewers)
                 "tome_of_harmony" -> tomeOfHarmonyOnItem(equipment.clone())
-                //"tome_of_polymerization" -> tomeOfPolymerizationOnItem(template, equipment, event.viewers)
                 "tome_of_promotion" -> tomeOfPromotionOnItem(equipment.clone(), event.viewers)
                 "tome_of_imitation" -> tomeOfImitationOnItem(equipment.clone(), event.viewers)
                 "tome_of_replication" -> tomeOfReplicationOnItem(equipment.clone(), event.viewers)
                 "tome_of_extraction" -> tomeOfExtractionOnItem(equipment.clone(), event.viewers)
-                //"scroll" ->
                 else -> {
                     null
                 }
             }
-            // Change result to air if null result
             result?.updateToolTip()
             event.result = result ?: ItemStack(Material.AIR)
         }
@@ -176,12 +137,10 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
         val template = smithingInventory.inputTemplate ?: return
         val mineral = smithingInventory.inputMineral ?: return
         val equipment = smithingInventory.inputEquipment ?: return
-        //val result = smithingInventory.result ?: return
         val player = event.whoClicked
 
         val hasLapis = (mineral.type == Material.LAPIS_LAZULI)
         val isTome = (template.type == Material.ENCHANTED_BOOK)
-        // When for tomes
         if (hasLapis && isTome) {
             when(template.getItemNameId()) {
                 "tome_of_avarice" -> {
@@ -225,12 +184,6 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
         }
     }
 
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ────────────────────────────── ITEM HANDLERS ─────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
-    /*-----------------------------------------------------------------------------------------------*/
     private fun enchantingBookHandler(event: EnchantItemEvent) {
         val itemID = event.item.getItemNameFromData()
         when (itemID) {
@@ -240,19 +193,14 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
             "blank_tome" -> {
                 enchantingTomeHandler(event)
             }
-            else -> { // Update Points
-                //book.updatePoints(resetLore = true, toggleToolTip = true, newEnchants = event.enchantsToAdd)
-                //event.item = book
+            else -> {
             }
         }
     }
 
     private fun enchantingTomeHandler(event: EnchantItemEvent) {
         val randomTome: Item
-        //val enchanterLevel = maxOf(1, event.enchanter.level)
         val tierCost: Int
-        //val tableCost = event.expLevelCost
-        // Scale of Tomes
         when (event.whichButton()) {
             0 -> {
                 tierCost = 1
@@ -271,7 +219,6 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
                 randomTome = listOf(Item.TOME_OF_HARMONY).random()
             }
         }
-        // Particles and sounds
         with(event.enchantBlock.world) {
             val enchantLocation = event.enchantBlock.location.clone().toCenterLocation()
             spawnParticle(Particle.CRIT, enchantLocation, 75, 0.5, 0.5, 0.5)
@@ -279,12 +226,10 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
             playSound(enchantLocation, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 2.5F, 0.9F)
             playSound(enchantLocation, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 2.5F, 1.3F)
         }
-        // Set advancement from datapack
         val advancement = event.enchanter.server.getAdvancement(NamespacedKey.fromString("odyssey:odyssey/enchant_a_tome")!!)
         if (advancement != null) {
             event.enchanter.getAdvancementProgress(advancement).awardCriteria("requirement")
         }
-        // Set tome and XP
         (event.inventory as EnchantingInventory).item = randomTome.newItemStack(1)
         event.enchanter.level -= minOf(tierCost, event.enchanter.level)
         event.isCancelled = true
@@ -292,39 +237,31 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
 
 
     private fun arcaneBookHandler(event: EnchantItemEvent) {
-        // Create more enchants to add
         addChiseledBookshelfBonus(event)
         val book = event.item
         val newEnchants = event.enchantsToAdd
         val hint = event.enchantmentHint
         val tableCost = event.expLevelCost
-        // Create a copy of enchantments
         val arcaneBonusEnchants = (book.clone().enchantWithLevels(tableCost, false, Random()).itemMeta as EnchantmentStorageMeta).storedEnchants
         for (enchant in arcaneBonusEnchants) {
             if (enchant.key.conflictsWith(hint)) continue
             if (enchant.key == hint) continue
             newEnchants[enchant.key] = enchant.value
         }
-        // update
-        book.updateToolTip() // Not full trigger since its passed as a book
+        book.updateToolTip()
         event.item = book
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
     private fun enchantingItemHandler(event: EnchantItemEvent) {
-        // Create more enchants to add
         addChiseledBookshelfBonus(event)
         val item = event.item
         val newEnchants = event.enchantsToAdd
-        // Can get OVER-MAXED ITEMS if lucky
         item.updateToolTip()
         event.item = item
     }
 
     private fun addChiseledBookshelfBonus(event: EnchantItemEvent) {
-        // (Enchant, % chance)
         val shelfEnchantsMap = mutableMapOf<Enchantment, Int>()
-        // Pairs of x,z offsets
         val ringList = listOf(
             Pair(2, -1), Pair(2, 0), Pair(2, 1),
             Pair(-2, -1), Pair(-2, 0), Pair(-2, 1),
@@ -332,7 +269,6 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
             Pair(-1, -2), Pair(0, -2), Pair(1, -2),
         )
         for (pair in ringList) {
-            // Above y+1 above enchanting table
             val block = event.enchantBlock.location.clone().toCenterLocation().add(pair.first.toDouble(), 1.0, pair.second.toDouble()).block
             if (block.type != Material.CHISELED_BOOKSHELF) continue
             val shelfData = block.blockData
@@ -345,9 +281,7 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
                 if (book.itemMeta !is EnchantmentStorageMeta) continue
                 val bookMeta = book.itemMeta as EnchantmentStorageMeta
                 if (bookMeta.storedEnchants.isEmpty()) continue
-                // Add enchantability point to chance
                 bookMeta.storedEnchants.forEach {
-                    //val enchantabilityCost = it.key.enchantabilityCost(it.value)
                     val enchantWeight = it.key.weight
                     if (it.key !in shelfEnchantsMap) {
                         shelfEnchantsMap[it.key] = enchantWeight
@@ -358,15 +292,7 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
                 }
             }
         }
-        if (shelfEnchantsMap.isEmpty()) return // Skip if empty
-        // MAYBE add - negative modifier per unique enchants? OR positive bonus
-
-        // Get final calculations (Enchant, lvl)
-        //val playerLevel = event.enchanter.level
-        //val enchantSet = getTagFromRegistry(RegistryKey.ENCHANTMENT, "in_enchanting_table", "minecraft")
-
-        //val itemClone = event.item.clone().enchantWithLevels(playerLevel, enchantSet, Random())
-
+        if (shelfEnchantsMap.isEmpty()) return
 
         val bonusEnchants = mutableMapOf<Enchantment, Int>()
         for (shelfEnchants in shelfEnchantsMap) {
@@ -384,18 +310,13 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
         }
     }
 
-    // TODO
     private fun scrollItemEnchanting(item: ItemStack, scroll: ItemStack) {
         val enchantments = scroll.readEnchants()
         if (enchantments.isEmpty()) return
-        // Add Enchantments
         for (e in enchantments) {
-            //if (e.key.conflictsWith())
         }
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-    // Bar Message
     private fun LivingEntity.sendBarMessage(reason: String, color: TextColor = CustomColors.ENCHANT.color) {
         this.sendActionBar(
             Component.text(

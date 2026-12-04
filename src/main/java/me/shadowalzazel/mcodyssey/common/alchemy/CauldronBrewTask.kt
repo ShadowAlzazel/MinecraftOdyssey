@@ -18,18 +18,10 @@ class CauldronBrewTask(
     private var counter = 0
     private var cooldown = System.currentTimeMillis()
 
-    // ??? Do mini-game
-    // when hear ding, add chorus fruit for +10%
-
     override fun run() {
-
-        // Particle Effects
         with(cauldron.world) {
-            // Cancel task if not Water Cauldron
             if (getBlockAt(location).type != Material.WATER_CAULDRON) { this@CauldronBrewTask.cancel() }
-            // Static Particles
             spawnParticle(Particle.BUBBLE, location.clone().add(0.0, 0.25, 0.0), 5, 0.45, 0.25, 0.45)
-            // Directional Particles
             val randomLocation = location.clone().add((0..10).random() * 0.15, 0.0, (0..10).random() * 0.15)
             spawnParticle(Particle.BUBBLE_POP, randomLocation, 0, 0.0, 0.2, 0.0)
         }
@@ -44,7 +36,6 @@ class CauldronBrewTask(
 
     @Suppress("UnstableApiUsage")
     private fun finishHandler() {
-        // Lower Water
         val blockData = cauldron.blockData
         if (blockData is Levelled && blockData.level != 1) {
             blockData.level -= 1
@@ -52,12 +43,10 @@ class CauldronBrewTask(
         } else {
             cauldron.type = Material.CAULDRON
         }
-        // Maker Color particles from color potion
         with(cauldron.world) {
             dropItem(location.clone().add(0.0, 0.5, 0.0), result.clone())
             playSound(location, Sound.BLOCK_BREWING_STAND_BREW, 2.5F, 0.5F)
             spawnParticle(Particle.WITCH, location, 15, 0.25, 0.25, 0.25)
-            // Color
             val potionData = result.getData(DataComponentTypes.POTION_CONTENTS)
             if (potionData != null) {
                 val color = potionData.customColor()

@@ -6,25 +6,18 @@ import org.bukkit.entity.Entity
 import org.bukkit.persistence.PersistentDataType
 
 object EntityTags {
-
-    // PIGLINS
     const val IS_HIRED: String = "odyssey.is_hired"
     const val HIRED_BY: String = "odyssey.hired_by."
     const val STARTED_RALLYING: String = "odyssey.started_rallying"
     const val RUNNING_PIG: String = "odyssey.running_pig"
     const val CLONED: String = "odyssey.cloned"
 
-    // MINESHAFT
     const val IN_MINESHAFT: String = "odyssey.in_mineshaft"
     const val IN_SUPERSHAFT: String = "odyssey.in_supershaft"
     const val IN_LINE_MINE: String = "odyssey.in_line_mine"
 
-    // SNIFFERS
     const val CAN_DIG_BIOME_SEEDS: String = "odyssey.can_dig_biome_seeds"
 
-    // MOBS
-
-    // AREA_EFFECT_CLOUD
     const val FREEZING_CLOUD: String = "odyssey.freezing_cloud"
     const val DECAYING_CLOUD: String = "odyssey.decaying_cloud"
     const val TARRED_CLOUD: String = "odyssey.douse_cloud"
@@ -35,16 +28,13 @@ object EntityTags {
     const val ACCURSED_CLOUD: String = "odyssey.accursed_cloud"
     const val SOUL_DAMAGE_CLOUD: String = "odyssey.soul_damage_cloud"
 
-    // CLOUD UTILITY
     const val TIMED_CLOUD: String = "odyssey.timed_cloud"
     const val CUSTOM_EFFECT_CLOUD: String = "odyssey.custom_effect_cloud"
 
-    // ALCHEMY - PERSISTENT DATA CONTAINER
-    const val CUSTOM_EFFECT_TIME: String = "odyssey.custom_effect_time" // Stores Int for ticks [PDT]
-    const val CUSTOM_EFFECT_TAG: String = "odyssey.custom_effect_tag" // Stores String USE EffectTags [PDT]
-    const val CUSTOM_EFFECT_AMPLIFIER: String = "odyssey.custom_effect_amplifier" // Stores Int [PDT]
+    const val CUSTOM_EFFECT_TIME: String = "odyssey.custom_effect_time"
+    const val CUSTOM_EFFECT_TAG: String = "odyssey.custom_effect_tag"
+    const val CUSTOM_EFFECT_AMPLIFIER: String = "odyssey.custom_effect_amplifier"
 
-    // BOSS
     const val DRAGON_BOMB: String = "odyssey.dragon_bomb"
     const val LEFT_PORTAL: String = "odyssey.left_portal"
     const val LIGHTNING_BALL: String = "odyssey.lightning_ball"
@@ -52,7 +42,6 @@ object EntityTags {
 
     const val SUPER_FIREWORK: String = "odyssey.super_firework"
 
-    // MOBS
     const val ODYSSEY_MOB: String = "odyssey.mob"
     const val CUSTOMIZED_MOB: String = "odyssey.customized_mob"
     const val GILDED_MOB: String = "odyssey.gilded_mob"
@@ -71,9 +60,8 @@ object EntityTags {
     const val GILDED_MARAUDER: String = "odyssey.gilded_marauder"
     const val HOG_RIDER: String = "odyssey.hog_rider"
 
-    const val SPAWN_HANDLED: String = "odyssey.spawn_handled" // Used to check and not trigger spawn events
+    const val SPAWN_HANDLED: String = "odyssey.spawn_handled"
 
-    // ARROWS
     const val AMBUSH_ARROW: String = "odyssey.ambush_arrow"
     const val BALLISTICS_ARROW: String = "odyssey.ballistics_arrow"
     const val DEADEYE_ARROW: String = "odyssey.deadeye_arrow"
@@ -98,7 +86,6 @@ object EntityTags {
     const val REPLICATED_ARROW: String = "odyssey.replicated_arrow"
     const val REPLICATED_BURST_ARROW: String = "odyssey.replicated_burst_arrow"
 
-    // ARROW UTILITY
     const val AMBUSH_MODIFIER: String = "odyssey.ambush_modifier"
     const val BALLISTICS_MODIFIER: String = "odyssey.ballistics_modifier"
     const val BOLA_SHOT_MODIFIER: String = "odyssey.bola_shot_modifier"
@@ -127,19 +114,15 @@ object EntityTags {
     const val VULNEROCITY_MODIFIER: String = "odyssey.vulnerocity_modifier"
     const val DYNAMO_MODIFIER: String = "odyssey.dynamo_modifier"
 
-    // CONSUMABLE ARROWS
     const val EXPLOSIVE_ARROW: String = "odyssey.explosive_arrow"
 
-    // Grappling
-    const val GRAPPLE_HOOK: String = "odyssey.grapple_hook" // For the projectile
-    const val HAS_SHOT_GRAPPLE: String = "odyssey.has_shot_grapple" // for when shooter started the shot
-    const val IS_GRAPPLING: String = "odyssey.is_grappling" // WHen entity is grappling
-    const val CANCEL_GRAPPLE: String = "odyssey.cancel_grapple" // For canceling grapple midway pull
+    const val GRAPPLE_HOOK: String = "odyssey.grapple_hook"
+    const val HAS_SHOT_GRAPPLE: String = "odyssey.has_shot_grapple"
+    const val IS_GRAPPLING: String = "odyssey.is_grappling"
+    const val CANCEL_GRAPPLE: String = "odyssey.cancel_grapple"
 
-    // ARROW TASKS
     const val IS_BURST_BARRAGING: String = "odyssey.is_burst_barraging"
 
-    // ENCHANTS
     const val FALLING_SINGULARITY: String = "odyssey.falling_singularity"
     const val MOVING_SINGULARITY: String = "odyssey.moving_singularity"
     const val MARKED_FOR_VENGEANCE: String = "odyssey.marked_for_vengeance"
@@ -162,7 +145,6 @@ object EntityTags {
     const val AEROSION_STACKS: String = "odyssey.aerosion_stacks"
     const val GUARDING_STRIKE_READY: String = "odyssey.guarding_strike_ready"
 
-    // WEAPONS
     const val COMBOED: String = "odyssey.comboed"
     const val HIT_BY_AOE_SWEEP: String = "odyssey.melee_aoe_hit"
     const val THROWN_KUNAI: String = "odyssey.thrown_kunai"
@@ -172,15 +154,9 @@ object EntityTags {
     const val THROWABLE_DAMAGE: String = "odyssey.throwable_damage"
     const val THROWABLE_ATTACK_HIT: String = "odyssey.throwable_attack_hit"
 
-    // Magic
     const val MAGIC_MISSILE: String = "odyssey.magic_missile"
     const val MAGIC_BALL: String = "odyssey.magic_ball"
     const val RUNE_MARK: String = "odyssey:rune_mark"
-
-
-    /*-----------------------------------------------------------------------------------------------*/
-    /*--------------------------------------------FUNCTIONS------------------------------------------*/
-    /*-----------------------------------------------------------------------------------------------*/
 
     fun Entity.setIntTag(tag: String, value: Int) {
         val tagKey = NamespacedKey(Odyssey.instance, tag)

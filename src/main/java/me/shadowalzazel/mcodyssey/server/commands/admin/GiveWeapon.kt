@@ -16,12 +16,10 @@ object GiveWeapon : CommandExecutor, ToolMaker {
         val isCommandBlock = sender is BlockCommandSender
         if (!isOp && !isCommandBlock) return false
         if (args.size != 3) return false
-        // Variables
         val player = sender.server.getPlayer(args[0]) ?: return false
         val material = args[1]
         val tool = args[2]
         val foundMaterial = ToolMaterial.valueOf(material.uppercase())
-        // give all
         if (tool == "*") {
             for (toolType in ToolType.entries) {
                 val weapon = createToolStack(foundMaterial, toolType)
@@ -29,7 +27,6 @@ object GiveWeapon : CommandExecutor, ToolMaker {
             }
             return true
         }
-        // Give one specific
         val foundTool = ToolType.valueOf(tool.uppercase())
         val weapon = createToolStack(foundMaterial, foundTool)
         player.inventory.addItem(weapon)

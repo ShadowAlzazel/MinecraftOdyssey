@@ -9,9 +9,6 @@ import org.bukkit.entity.Player
 import org.bukkit.util.Vector
 
 interface RayTracerAndDetector {
-
-    // ---------- Newer --------
-
     fun getEntityRayTrace(
         start: Location,
         direction: Vector,
@@ -27,7 +24,6 @@ interface RayTracerAndDetector {
             true,
             raySize,
             entityPredicate)
-        // target
         val target = result?.hitEntity ?: return null
         val distance = start.distance(target.location)
         if (range < distance) return null
@@ -40,9 +36,7 @@ interface RayTracerAndDetector {
         filter: List<LivingEntity>,
         maxRange: Double,
         raySize: Double): Location? {
-        // Setup
         val filterPredicate = { e: Entity -> e !in filter}
-        // Do a ray trace for entities first
         val entity = getEntityRayTrace(
             start,
             direction,
@@ -73,9 +67,7 @@ interface RayTracerAndDetector {
         filter: List<LivingEntity>,
         range: Double,
         raySize: Double): Location? {
-        // Setup
         val entityPredicate = { e: Entity -> e !in filter}
-        // Do a ray trace for entities first
         val result = start.world.rayTrace(
             start,
             direction,

@@ -21,20 +21,10 @@ import org.bukkit.entity.Player
 import org.bukkit.entity.Slime
 import org.bukkit.plugin.java.JavaPlugin
 
-/**
- * The Slime King: a simple bruiser boss.
- *
- * Gimmick — it starts enormous and *shrinks as it's hurt*. Scale is driven by
- * the [Attribute.GENERIC_SCALE] attribute (not the slime's `size`), so the
- * visual/hitbox scale is fully decoupled from health: no accidental health
- * resets, and a `size = 1` body means it never splits into smaller slimes.
- */
 class SlimeKing(
     plugin: JavaPlugin,
     private val spawnLocation: Location,
 ) : OdysseyBoss(plugin, KEY, NAME) {
-
-    // Scale gimmick: huge at full health, down to a common slime near death.
     private val maxScale = 16.0
     private val minScale = 2.0
 
@@ -48,12 +38,9 @@ class SlimeKing(
 
     override val dialogue: Dialogue = SlimeKingDialogue.pack
 
-    // Continuous (solid) health bar.
     override val bossBarTitle: Component = NAME
     override val bossBarColor: BossBar.Color = BossBar.Color.GREEN
     override val bossBarOverlay: BossBar.Overlay = BossBar.Overlay.PROGRESS
-
-    // ---------------------------------------------------------------- spawning
 
     override fun createEntity(location: Location): LivingEntity {
         val slime = (location.world.spawnEntity(location, EntityType.SLIME) as Slime).apply {
@@ -73,13 +60,10 @@ class SlimeKing(
     override fun onSpawn(location: Location) {
         playSoundNearby(Sound.ENTITY_SLIME_JUMP, 2.5f, 0.5f)
         announce(SlimeKingLine.ARRIVAL)
-        activate() // simple boss: fights right away
+        activate()
     }
 
-    // --------------------------------------------------------------- attacks
-
     override fun attackOptions(): List<AttackOption> = listOf(
-        // Bounce high onto a player and slam a slimy shockwave on landing.
         AttackOption(
             weight = 3,
             attack = LeapAttack(
@@ -95,7 +79,6 @@ class SlimeKing(
             target = TargetMode.RANDOM_PLAYER,
             line = SlimeKingLine.SLAM,
         ),
-        // Simple in-place ground pound.
         AttackOption(
             weight = 2,
             attack = SlimeShockwaveAttack(
@@ -109,10 +92,7 @@ class SlimeKing(
         ),
     )
 
-    // ------------------------------------------------------- shrinking gimmick
-
     override fun onDamaged(source: Entity?, amount: Double) {
-        // Health isn't reduced until after this event resolves, so read it next tick.
         runLater(1L) { updateScale() }
     }
 
@@ -124,8 +104,6 @@ class SlimeKing(
         entity.getAttribute(Attribute.SCALE)?.baseValue = scale
     }
 
-    // ------------------------------------------------------------- end of fight
-
     override fun onDefeat(killer: Player?) {
         killer?.giveExpLevels(25)
         announce(SlimeKingLine.DEFEATED, nearbyPlayers())
@@ -133,7 +111,6 @@ class SlimeKing(
             it.playSound(it, Sound.ENTITY_SLIME_DEATH, 1.5f, 0.6f)
             it.giveExp(1500)
         }
-        // TODO: drop your unique Slime King loot here.
     }
 
     companion object {
@@ -141,11 +118,6 @@ class SlimeKing(
         val NAME: Component = Component.text("The Slime King", TextColor.color(120, 220, 90))
     }
 }
-
-/* ============================================================================
- *  Slime King speech — minimal. Delete lines or the pack entirely if you'd
- *  rather he stay silent.
- * ========================================================================== */
 
 enum class SlimeKingLine : DialogueKey {
     ARRIVAL,

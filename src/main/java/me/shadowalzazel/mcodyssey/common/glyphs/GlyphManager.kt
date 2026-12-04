@@ -14,8 +14,6 @@ import org.bukkit.inventory.ItemStack
 
 @Suppress("UnstableApiUsage")
 interface GlyphManager :  AttributeManager, DataTagManager, RegistryTagManager {
-
-    // Checks for "odyssey:glyph.slot.[SLOT_GROUP_NAME]"
     fun getGlyphEntry(item: ItemStack): ItemAttributeModifiers.Entry? {
         val modifiers = item.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS) ?: return null
         val name = AttributeTags.GLYPH_SLOT
@@ -23,7 +21,6 @@ interface GlyphManager :  AttributeManager, DataTagManager, RegistryTagManager {
         return found
     }
 
-    // Checks for raw "odyssey:glyph.slot"
     fun getRawGlyphEntry(item: ItemStack): ItemAttributeModifiers.Entry? {
         val modifiers = item.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS) ?: return null
         val found = modifiers.modifiers().find { AttributeTags.GLYPH_SLOT in it.modifier().name }
@@ -36,38 +33,30 @@ interface GlyphManager :  AttributeManager, DataTagManager, RegistryTagManager {
 
     fun ItemStack.addGlyph(glyphItem: ItemStack) {
         if (this.hasTag(ItemDataTags.IS_GLYPHIC_ITEM)) {
-            return // TODO: Finish
+            return
         } else {
             this.addGlyphToSlot(glyphItem)
         }
     }
 
-    // Used for most items that have a singular glyph slot
     private fun ItemStack.addGlyphToSlot(glyphItem: ItemStack) {
-        // Sentries
-        // ADD Separate function to handle holders of glyphs
         val glyphAugment = getGlyphAttributeModifier(glyphItem) ?: return
         val glyphModifier = glyphAugment.modifier()
-        // Add sentry to PREVENT Adding glyphs to glyphs?
-        // Try and get old Augment -> if found then remove it
         val hasAugment = this.hasTag(ItemDataTags.HAS_GLYPH_AUGMENT)
         val oldGlyphAugment = if (hasAugment) getGlyphAttributeModifier(this) else null
         val itemModifiers = this.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS)?.modifiers()?.toMutableList() ?: mutableListOf()
         if (oldGlyphAugment != null) itemModifiers.remove(oldGlyphAugment)
-        // Create New augment
         val newSlotGroup = EquipmentSlotGroup.getByName(getSlotGroupFromMaterial(this.type)) ?: glyphModifier.slotGroup
         val newGlyphKey = createOdysseyKey("${AttributeTags.GLYPH_SLOT}.$newSlotGroup")
         val newValue = glyphModifier.amount
         val operation = glyphModifier.operation
         val newGlyphAugment = AttributeModifier(newGlyphKey, newValue, operation, newSlotGroup)
-        // Add
         val attributeBuilder = ItemAttributeModifiers.itemAttributes().addModifier(glyphAugment.attribute(), newGlyphAugment)
         if (itemModifiers.isNotEmpty()) {
             for (x in itemModifiers) {
                 attributeBuilder.addModifier(x.attribute(), x.modifier())
             }
         }
-        // Set Data
         this.addTag(ItemDataTags.HAS_GLYPH_AUGMENT)
         this.setData(DataComponentTypes.ATTRIBUTE_MODIFIERS, attributeBuilder)
     }

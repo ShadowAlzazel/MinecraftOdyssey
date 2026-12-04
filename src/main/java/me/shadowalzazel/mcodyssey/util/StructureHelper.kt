@@ -10,12 +10,10 @@ interface StructureHelper {
         if (chunkStructures.isEmpty()) return null
         val structuresInside = chunkStructures.filter { entity.boundingBox.overlaps(it.boundingBox) }
         if (structuresInside.isEmpty()) return null
-        // Add to list to return
         val finalList = mutableListOf<Structure>()
         for (structure in structuresInside) {
             finalList.add(structure.structure)
         }
-        // Return null if empty
         return if (finalList.isEmpty()) {
             null
         } else {

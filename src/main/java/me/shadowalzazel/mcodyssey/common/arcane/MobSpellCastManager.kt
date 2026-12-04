@@ -7,32 +7,13 @@ import org.bukkit.plugin.java.JavaPlugin
 import java.util.UUID
 import java.util.concurrent.ThreadLocalRandom
 
-/**
- * Periodically casts spells for mobs, without scanning the full mob list every tick.
- *
- * Implementation: a "timing wheel" (same idea Netty's HashedWheelTimer uses). Each
- * registered caster is dropped directly into the future tick-slot it's next due on.
- * The per-tick cost is O(1) + (number of casters actually due *this* tick) -- never
- * O(total registered casters).
- *
- * Not thread-safe -- only call register/unregister/init/shutdown from the main
- * server thread (e.g. from inside event handlers), same as the rest of Bukkit's API.
- */
 object MobSpellCastManager {
-
-    /**
-     * Number of slots in the wheel = the max delay (in ticks) you can schedule.
-     * Must be strictly greater than the largest maxIntervalTicks you ever register with.
-     * 200 ticks = 10 seconds at 20 TPS. Bump this if you want e.g. a boss with a
-     * 30-second cooldown (600+).
-     */
     private const val WHEEL_SIZE = 200
 
     private val wheel = Array(WHEEL_SIZE) { mutableListOf<CasterEntry>() }
     private var currentSlot = 0
     private var taskId = -1
 
-    /** Entities currently registered. Doubles as the "is this mob still an active caster" check. */
     private val activeEntityIds = HashSet<UUID>()
 
     enum class MobSpell {
@@ -59,11 +40,6 @@ object MobSpellCastManager {
         taskId = -1
     }
 
-    /**
-     * Register a mob as a periodic spell caster. Safe to call again for the same
-     * entity -- duplicate registrations are ignored (call unregisterCaster first
-     * if you want to change its spell/intervals).
-     */
     fun registerCaster(
         entity: LivingEntity,
         spell: MobSpell,
@@ -74,7 +50,7 @@ object MobSpellCastManager {
         require(maxIntervalTicks < WHEEL_SIZE) {
             "maxIntervalTicks ($maxIntervalTicks) must be less than WHEEL_SIZE ($WHEEL_SIZE), or increase WHEEL_SIZE"
         }
-        if (!activeEntityIds.add(entity.uniqueId)) return // already registered
+        if (!activeEntityIds.add(entity.uniqueId)) return
 
         val entry = CasterEntry(
             entityId = entity.uniqueId,
@@ -87,7 +63,6 @@ object MobSpellCastManager {
         scheduleEntry(entry, ThreadLocalRandom.current().nextInt(minIntervalTicks, maxIntervalTicks + 1))
     }
 
-    /** Stop a mob from casting. It'll be dropped silently the next time it's touched. */
     fun unregisterCaster(entity: LivingEntity) {
         activeEntityIds.remove(entity.uniqueId)
     }
@@ -110,13 +85,13 @@ object MobSpellCastManager {
     }
 
     private fun processEntry(entry: CasterEntry) {
-        if (entry.entityId !in activeEntityIds) return // unregistered, drop it
+        if (entry.entityId !in activeEntityIds) return
 
         val world = Bukkit.getWorld(entry.worldName)
         val entity = Bukkit.getEntity(entry.entityId) as? LivingEntity
 
         if (world == null || entity == null || !entity.isValid || entity.isDead) {
-            activeEntityIds.remove(entry.entityId) // dead/removed, drop it
+            activeEntityIds.remove(entry.entityId)
             return
         }
 
@@ -127,7 +102,6 @@ object MobSpellCastManager {
             return
         }
 
-        // Only actually cast if there's a player worth casting at nearby.
         val hasTarget = entity.getNearbyEntities(entry.castRange, entry.castRange, entry.castRange)
             .any { it is Player }
 
@@ -145,9 +119,6 @@ object MobSpellCastManager {
                 val item = caster.equipment?.itemInMainHand ?: return
                 ArcaneSpellItems.castScroll(caster, item)
             }
-            // NOTE: castBuiltInWand/castBuiltInScepter take a Player in your snippet.
-            // Widen their parameter type to LivingEntity (like castScroll already is)
-            // for these two branches to compile.
             MobSpell.ARCANE_WAND -> ArcaneSpellItems.castBuiltInWand(caster)
             MobSpell.ARCANE_SCEPTER -> ArcaneSpellItems.castBuiltInScepter(caster)
         }

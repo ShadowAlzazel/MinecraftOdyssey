@@ -18,7 +18,6 @@ class ItemRecipes : ChoiceManager {
 
     fun getRecipes(): List<Recipe> {
         return listOf(
-            // Odyssey
             soulSteelUpgradeTemplateRecipe(), titaniumUpgradeTemplateRecipe(), iridiumUpgradeTemplateRecipe(),
             silverIngotRecipe(), silverNuggetRecipe(), iridiumIngotRecipe(), iridiumNuggetRecipe(),
             mithrilUpgradeTemplateRecipe(), blankTomeRecipe(), clayTotemRecipe(), clayOrbRecipe(), claySkullRecipe(), clayDowelRecipe(),
@@ -26,13 +25,11 @@ class ItemRecipes : ChoiceManager {
             imperialTrimReplicateRecipe(), voyagerTrimReplicateRecipe(), dangerTrimReplicateRecipe(), leafTrimReplicateRecipe(), ringTrimReplicateRecipe(),
             pommelPartUpgradeTemplateRecipe(), hiltPartUpgradeTemplateRecipe(), bladePartUpgradeTemplateRecipe(), handlePartUpgradeTemplateRecipe(),
             mastercraftedToolTemplateRecipe(), crystalAlloyIngotRecipe(), crystalAlloyUpgradeTemplateRecipe(),
-            // New Recipes for Vanilla
             sulfurGunpowderRecipe(), sulfurRecipe(), crystallineCompostRecipe(), prismaticNameTagRecipe(),
             ominousEyeRecipe()
         )
     }
 
-    // Smithing
     private fun soulSteelUpgradeTemplateRecipe(): ShapedRecipe {
         val result = Item.SOUL_STEEL_UPGRADE_TEMPLATE.newItemStack(1)
         val recipe = ShapedRecipe(NamespacedKey(Odyssey.instance, "soul_steel_upgrade_template"), result).apply {
@@ -119,7 +116,6 @@ class ItemRecipes : ChoiceManager {
         return recipe
     }
 
-    // Trims
     private fun imperialTrimReplicateRecipe(): ShapedRecipe {
         val result = Item.IMPERIAL_ARMOR_TRIM_SMITHING_TEMPLATE.newItemStack(2)
         val recipe = ShapedRecipe(NamespacedKey(Odyssey.instance, "imperial_armor_trim_smithing_template_replicate"), result).apply {
@@ -180,7 +176,6 @@ class ItemRecipes : ChoiceManager {
         return recipe
     }
 
-    // Enchanting
     private fun blankTomeRecipe(): ShapedRecipe {
         val result = Item.BLANK_TOME.newItemStack(1)
         val recipe = ShapedRecipe(NamespacedKey(Odyssey.instance, "blank_tome"), result).apply {
@@ -202,7 +197,6 @@ class ItemRecipes : ChoiceManager {
         return recipe
     }
 
-    // Glyphic
     private fun clayOrbRecipe(): ShapedRecipe {
         val result = Item.CLAY_ORB.newItemStack(1)
         val recipe = ShapedRecipe(NamespacedKey(Odyssey.instance, "clay_orb"), result).apply {

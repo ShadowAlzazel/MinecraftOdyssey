@@ -13,11 +13,6 @@ import org.bukkit.persistence.PersistentDataType
 import java.util.*
 
 interface DataTagManager {
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ───────────────────────────────── ITEM ID ────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
     private fun PersistentDataContainer.hasItemIdTag(): Boolean {
         return has(NamedKeys.ITEM_KEY)
     }
@@ -34,17 +29,13 @@ interface DataTagManager {
         return itemMeta.persistentDataContainer[NamedKeys.ITEM_KEY, PersistentDataType.STRING]
     }
 
-    // Tries to get item_name
     fun ItemStack.getItemNameFromData(): String? {
         val text = getData(DataComponentTypes.ITEM_NAME)
         if (text is TextComponent) return text.content()
-        if (text is TranslatableComponent) return null // Ignore Translate Key
+        if (text is TranslatableComponent) return null
         return null
     }
 
-    /*
-     * Get item name from data, or defaults to Item Type name
-     */
     fun ItemStack.getItemNameId(): String {
         return getItemNameFromData() ?: this.type.name.lowercase()
     }
@@ -52,10 +43,6 @@ interface DataTagManager {
     fun ItemStack.matchItem(tag: String): Boolean {
         return this.getItemNameId() == tag
     }
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ─────────────────────────────────── TAGS ─────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
 
     fun ItemStack.addTag(tag: String) {
         val tagKey = NamespacedKey(Odyssey.instance, tag)

@@ -14,14 +14,6 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import java.util.*
 
-/**
- * The Ambassador: an envoy you can appease with gifts or provoke into a fight.
- *
- * All of its *content* (speech + trade table) lives in AmbassadorContent.kt.
- * This file is only behaviour: the trading state machine and how it hooks into
- * the shared boss framework.
- */
-
 class TheAmbassador(
     plugin: JavaPlugin,
     private val spawnLocation: Location,
@@ -36,7 +28,6 @@ class TheAmbassador(
 
     private val giftTable = GiftTable.ambassador()
 
-    // --- trading state ---
     internal var patience: Double = 55.0
         private set
     internal var appeasement: Double = 0.0
@@ -45,13 +36,10 @@ class TheAmbassador(
     private val playerLikeness = mutableMapOf<UUID, Double>()
     private val giftCooldown = mutableMapOf<UUID, Long>()
 
-    // --- boss bar (fixed: now actually shown + kept in sync) ---
     override val bossBarTitle: Component = NAME
     override val bossBarColor: BossBar.Color = BossBar.Color.PINK
     override val bossBarOverlay: BossBar.Overlay = BossBar.Overlay.NOTCHED_10
     override val bossBarRadius: Double = 48.0
-
-    // ---------------------------------------------------------------- spawning
 
     private fun createWeapon(): ItemStack {
         val bow = ItemStack(Material.BOW).apply {
@@ -68,8 +56,8 @@ class TheAmbassador(
             isCustomNameVisible = true
             removeWhenFarAway = false
             isCanJoinRaid = false
-            isAware = false            // dormant until provoked
-            canPickupItems = true      // needed for the gift mechanic
+            isAware = false
+            canPickupItems = true
             equipment.itemInMainHandDropChance = 100f
             equipment.setItemInMainHand(createWeapon())
             addPotionEffects(
@@ -90,8 +78,6 @@ class TheAmbassador(
         plugin.logger.info("The Ambassador has arrived at x:${location.blockX}, z:${location.blockZ}")
     }
 
-    // --------------------------------------------------------------- combat loop
-
     override fun onActivate() {
         playSoundNearby(Sound.ENTITY_WITHER_SPAWN)
         (entity as? Illusioner)?.isAware = true
@@ -105,10 +91,8 @@ class TheAmbassador(
         AttackOption(2, GravityAnchorAttack(), TargetMode.ALL_PLAYERS, AmbassadorLine.GRAVITY_ANCHOR),
     )
 
-    // --------------------------------------------------------- pre-combat: damage
-
     override fun onDamaged(source: Entity?, amount: Double) {
-        if (state == BossState.ACTIVE) return // already fighting; let normal combat run
+        if (state == BossState.ACTIVE) return
         val audience = nearbyPlayers()
         val damagerName = (source as? Player)?.name ?: "your kind"
 
@@ -145,8 +129,6 @@ class TheAmbassador(
         }
     }
 
-    // ----------------------------------------------------------- trading: gifts
-
     override fun onGift(giver: Player, item: Item) {
         val now = System.currentTimeMillis()
         val last = giftCooldown[giver.uniqueId]
@@ -174,7 +156,6 @@ class TheAmbassador(
             return
         }
 
-        // Not on the menu: the Ambassador ignores it and keeps his composure.
         val reaction = giftTable.reactionFor(material) ?: return
 
         val extraValue = (likeness / 25).toInt() + 1
@@ -186,7 +167,6 @@ class TheAmbassador(
         playerLikeness[giver.uniqueId] = newLikeness
         item.remove()
 
-        // Feedback: explicit reaction line, then generic mood particles/lines.
         reaction.message?.let { AmbassadorDialogue.send(giver, it, mapOf("player" to giver.name)) }
         when {
             reaction.likeness >= 10 -> world.spawnParticle(Particle.WITCH, giver.location, 35, 1.0, 1.0, 1.0)
@@ -197,8 +177,6 @@ class TheAmbassador(
             AmbassadorDialogue.send(giver, AmbassadorLine.GIFT_NICE, mapOf("player" to giver.name))
         }
     }
-
-    // ------------------------------------------------------------- end of fight
 
     override fun onDefeat(killer: Player?) {
         val killerName = killer?.name ?: "an unknown hero"
@@ -214,7 +192,6 @@ class TheAmbassador(
             it.playSound(it, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f)
             it.giveExp(3550)
         }
-        // TODO: drop your unique loot here (gilded book, primo gems, etc.)
     }
 
     override fun onDepart() {
@@ -230,10 +207,6 @@ class TheAmbassador(
         val NAME: Component = Component.text("The Ambassador", PINK)
         private const val GIFT_COOLDOWN_MS = 1000L * 5
 
-        /**
-         * Backwards-compatible "world event" spawn: the Ambassador descends from
-         * the sky onto a random online player's land, like the old createEvent().
-         */
         fun summonEvent(plugin: JavaPlugin, world: World) {
             val host = world.players.randomOrNull() ?: return
             val spot = host.location.clone().add(

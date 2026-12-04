@@ -17,11 +17,9 @@ class EnderDragonBossBattle : CommandExecutor, AttributeManager {
     override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<out String>): Boolean {
         val isOP = sender is Player && sender.isOp
         if (!isOP) return false
-        // Get Dragon
         val player = sender
         val dragonBattle = player.world.enderDragonBattle ?: return false
         val dragon = dragonBattle.enderDragon ?: return false
-        // Buff Dragon
         dragon.setHealthAttribute(1500.0, AttributeTags.EXTRA_HEALTH_GENERIC)
         dragon.heal(1500.0, EntityRegainHealthEvent.RegainReason.CUSTOM)
         dragon.removeAttributeModifier("odyssey.dragon_armor", Attribute.ARMOR)
@@ -44,10 +42,8 @@ class EnderDragonBossBattle : CommandExecutor, AttributeManager {
         )
         player.server.pluginManager.registerEvents(DragonListeners, Odyssey.instance)
 
-        // Passive regeneration: 1 HP per second
         val regenTask = object : BukkitRunnable() {
             override fun run() {
-                // Stop the task once the fight is over
                 if (dragon.isDead || !dragon.isValid) {
                     cancel()
                     return

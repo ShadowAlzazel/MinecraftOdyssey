@@ -39,13 +39,12 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
     fun createToolStack(material: ToolMaterial, type: ToolType, amount: Int = 1): ItemStack {
         val otherTools = listOf(ToolType.SHURIKEN)
         val minecraftItemKey = if (type in otherTools) {
-            type.vanillaBase // Get item key from tool
+            type.vanillaBase
         } else {
             "${material.vanillaBase}_${type.vanillaBase}"
         }
         val minecraftMaterial = Material.matchMaterial(minecraftItemKey) ?: return ItemStack(Material.AIR)
         val itemStack = ItemStack(minecraftMaterial, amount).apply {
-            // Create Variables
             val itemName = "${material.nameId}_${type.toolName}"
             val upperName = "${material.customName} ${type.fullName}"
             val customName = Component.text(upperName).decoration(TextDecoration.ITALIC, TextDecoration.State.FALSE)
@@ -54,27 +53,21 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
             var speed = type.baseSpeed
             val bonusRange = type.bonusRange
             val itemModel = createOdysseyKey(itemName)
-            // Iridium and titanium have different speeds
             if (material == ToolMaterial.IRIDIUM) {
                 speed *= 0.9
             }
             else if (material == ToolMaterial.TITANIUM || material == ToolMaterial.ANODIZED_TITANIUM) {
                 speed *= 1.1
             }
-            // ------------------------ADD COMPONENTS---------------------------------
 
-            // Set item names and models
             this.setData(DataComponentTypes.ITEM_MODEL, itemModel)
             this.setData(DataComponentTypes.CUSTOM_NAME, customName)
             this.setData(DataComponentTypes.ITEM_NAME, Component.text(itemName))
-            // Set type and material identifiers
-            this.setStringTag("item", itemName) // ItemKey
+            this.setStringTag("item", itemName)
             this.setStringTag(ItemDataTags.TOOL_TYPE, type.toolName)
             this.setStringTag(ItemDataTags.MATERIAL_TYPE, material.nameId)
 
-            // Tool and Mining
             if (maxDurability != null) this.setData(DataComponentTypes.MAX_DAMAGE, maxDurability)
-            // Tools with mining ToolComponent
             val mineableTags = getMiningTags(type.toolName)
             if (mineableTags != null) {
                 val newToolComponent = newToolComponent(material.nameId, type.toolName)
@@ -84,36 +77,26 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                 }
             }
 
-            // Assign Base Combat Attributes
             this.addAttackDamageAttribute(damage, AttributeTags.ITEM_BASE_ATTACK_DAMAGE)
             this.setNewAttackSpeedAttribute(speed)
 
-            // Pure weapons cant mine any blocks
             if (mineableTags == null) {
                 if (!this.hasData(DataComponentTypes.TOOL)) {
                     val weaponData = Weapon.weapon()
                         .itemDamagePerAttack(1)
 
-                    // Check can disable blocking
-                    val disableBlockingTime = WeaponMaps.DISABLE_SHIELDS[type.toolName]  // Is In Ticks
+                    val disableBlockingTime = WeaponMaps.DISABLE_SHIELDS[type.toolName]
                     if (disableBlockingTime != null) {
                         weaponData.disableBlockingForSeconds(disableBlockingTime / 20F)
                     }
-                    // Build Weapon Data
                     this.setData(DataComponentTypes.WEAPON, weaponData.build())
                 }
             }
 
-            // ---------------------------------------------------------
-            // Assign Special Combat Components
-
-            // Damage Types one of (Slash, Pierce, Blunt)
             val defaultDamageType = DamageType.PLAYER_ATTACK
             if (type.toolName in WeaponMaps.PIERCING_WEAPONS) {
-                // Set Damage type
                 val piercingDamageType = DamageType.SPEAR
                 this.setData(DataComponentTypes.DAMAGE_TYPE, piercingDamageType)
-                // Set piercing weapon
                 val piercingData = PiercingWeapon.piercingWeapon()
                     .dealsKnockback(true)
                     .build()
@@ -130,34 +113,27 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                 this.setData(DataComponentTypes.DAMAGE_TYPE, defaultDamageType)
             }
 
-            // Change swing animation
             if (type.hasSwingAnimation()) {
-                var animationDuration = 12 // In Ticks
+                var animationDuration = 12
                 var animationType = SwingAnimation.Animation.WHACK
-                // Check if other animation types
                 if (WeaponMaps.STAB_ANIMATION.contains(type.toolName)) {
                     animationType = SwingAnimation.Animation.STAB
                     animationDuration = WeaponMaps.STAB_ANIMATION[type.toolName]!!
                 } else if (WeaponMaps.WHACK_ANIMATION.contains(type.toolName)) {
                     animationDuration = WeaponMaps.WHACK_ANIMATION[type.toolName]!!
                 }
-                // Build
                 val swingAnimation = SwingAnimation.swingAnimation()
                     .type(animationType)
-                    .duration(animationDuration) // In Ticks
+                    .duration(animationDuration)
                     .build()
-                // 26.3 split swing_animation into attack_animation + interact_animation.
-                // swing_animation used to cover both, so keep them in sync.
                 this.setData(DataComponentTypes.ATTACK_ANIMATION, swingAnimation)
                 this.setData(DataComponentTypes.INTERACT_ANIMATION, swingAnimation)
             }
 
-            // Interaction and Attack Ranges
             if (bonusRange != null) {
                 this.addEntityRangeAttribute(bonusRange, AttributeTags.ITEM_BASE_ENTITY_RANGE)
                 val trueRange = (3.0 + bonusRange).toFloat()
                 val hitboxAssist = WeaponMaps.HITBOX_ASSIST[type.toolName] ?: 0.3F
-                // Create Range Component
                 val attackRange = AttackRange.attackRange()
                     .hitboxMargin(hitboxAssist)
                     .minReach(0.0F)
@@ -167,13 +143,10 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                 this.setData(DataComponentTypes.ATTACK_RANGE, attackRange)
             }
 
-            // Change Spear mechanics
             if (type.vanillaBase == "spear" && type != ToolType.SPEAR) {
-                // Remove old spear data first
                 this.unsetData(DataComponentTypes.KINETIC_WEAPON)
             }
 
-            // If kinetic charge
             if (type.canKineticCharge()) {
                 this.unsetData(DataComponentTypes.KINETIC_WEAPON)
                 val kineticWeapon = KineticWeapon.kineticWeapon()
@@ -192,30 +165,17 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                             0.0F
                         )
                     )
-                // Check if Pike
                 if (type == ToolType.PIKE) {
-                    kineticWeapon.damageMultiplier(1.5F) // 50% Damage * Speed
+                    kineticWeapon.damageMultiplier(1.5F)
                 }
 
                 this.setData(DataComponentTypes.KINETIC_WEAPON, kineticWeapon.build())
             }
 
-            // Assign parry/blocking
             if (type.canParry()) {
                 val damageReductions = DamageReduction.damageReduction()
                     .base(0.0F)
-                    .factor(0.5F) // Negates 50% damage on parry/block
-                    /*
-                    .type(
-                        RegistrySet.keySet(RegistryKey.DAMAGE_TYPE,
-                            listOf(
-                                TypedKey.create(RegistryKey.DAMAGE_TYPE, "mob_attack"),
-                                TypedKey.create(RegistryKey.DAMAGE_TYPE, "mob_attack_no_aggro"),
-                                TypedKey.create(RegistryKey.DAMAGE_TYPE, "player_attack"),
-                                TypedKey.create(RegistryKey.DAMAGE_TYPE, "mace_smash"))
-                        )
-                    )
-                     */
+                    .factor(0.5F)
                     .type(getTagFromRegistry(
                         RegistryKey.DAMAGE_TYPE,
                         "can_be_parried",
@@ -226,20 +186,16 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                     .disableCooldownScale(1F)
                     .damageReductions(listOf(damageReductions))
                     .blockSound(NamespacedKey.minecraft("block.anvil.place"))
-                    //.bypassedBy(DamageType.MAGIC)
                     .build()
                 this.setData(DataComponentTypes.BLOCKS_ATTACKS, blockingAttacks)
             }
 
-            // Minimum Charge (noob protection)
             if (WeaponMaps.MINIMUM_CHARGE.containsKey(type.toolName)) {
                 val minCharge = WeaponMaps.MINIMUM_CHARGE[type.toolName]!!
                 this.setData(DataComponentTypes.MINIMUM_ATTACK_CHARGE, minCharge.toFloat())
             }
 
-            // Unique
-            if (type.toolName == "battlesaw") { //BATTLESAW
-                // Special Hitbox Mechanic
+            if (type.toolName == "battlesaw") {
                 this.unsetData(DataComponentTypes.KINETIC_WEAPON)
                 val kineticWeapon = KineticWeapon.kineticWeapon()
                     .delayTicks(16)
@@ -259,15 +215,12 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                     )
                     .build()
                 this.setData(DataComponentTypes.KINETIC_WEAPON, kineticWeapon)
-                // Speed
                 val useEffects = UseEffects.useEffects()
                     .canSprint(true)
                     .speedMultiplier(0.6F)
                     .build()
                 this.setData(DataComponentTypes.USE_EFFECTS, useEffects)
             }
-
-            // Finish
         }
         return itemStack
     }

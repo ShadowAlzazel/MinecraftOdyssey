@@ -21,16 +21,10 @@ interface RuneInscribing : RuneDataManager {
         val arcanePen = event.inventory.inputEquipment ?: return
         val ink = event.inventory.inputMineral ?: return
         val scrolls = event.inventory.inputTemplate ?: return
-        // Check if items
         if (arcanePen.getItemNameId() != "arcane_pen") return
         if (scrolls.getItemNameId() != "scroll") return
-        // Default set to AIR
         val spellScroll = Item.SPELL_SCROLL.newItemStack()
         event.result = ItemStack(Material.AIR)
-
-        // Read runes from pen
-        //val bundleContents = arcanePen.getData(DataComponentTypes.BUNDLE_CONTENTS) ?: return
-        //val runeItems = bundleContents.contents()
 
         val penRunes = readBundledRunes(arcanePen) ?: return
 

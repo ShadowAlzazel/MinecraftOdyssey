@@ -16,18 +16,11 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
 
-/**
- * A ground slam that sends a visible ring of "block smash" particles racing
- * outward like a wave. Each player the wavefront passes over is knocked back
- * and damaged exactly once.
- *
- * Fully reusable — drop it on any boss, or hand it to [LeapAttack] as its onLand.
- */
 class ShockwaveSmashAttack(
     private val maxRadius: Double = 12.0,
-    private val ringSpeed: Double = 0.8,    // blocks the wavefront advances per step
+    private val ringSpeed: Double = 0.8,
     private val stepTicks: Long = 2L,
-    private val band: Double = 1.6,         // how "thick" the damaging front is
+    private val band: Double = 1.6,
     private val damage: Double = 12.0,
     private val knockback: Double = 1.3,
     private val debris: Material = Material.NETHERRACK,
@@ -116,27 +109,12 @@ class ShockwaveSmashAttack(
     }
 }
 
-
-
-/**
- * Summons a wave of reinforcements onto valid "seat" blocks arranged in a ring
- * around an arena centre (e.g. a coliseum's diorite-slab stands).
- *
- * Optimised placement: instead of scanning a volume, it walks points around the
- * ring's *circumference* only, probing a couple of blocks vertically at each,
- * and stops the moment it has enough spots. Anything it can't seat is spawned
- * near the boss instead, so the move never silently under-delivers.
- *
- * The attack is deliberately generic — it finds positions and fires FX, but the
- * caller owns *what* gets summoned (via [summon]) and *where the centre is*
- * (via [centerResolver]). That keeps it reusable for any arena boss.
- */
 class SummonReinforcementsAttack(
     private val count: IntRange = 3..4,
     private val ringRadius: Double = 25.0,
-    private val ringHeight: Int = 11,          // blocks above the centre where seats sit
-    private val ringSamples: Int = 48,         // candidate points around the circumference
-    private val verticalProbe: Int = 1,        // search this many blocks up/down for a slab
+    private val ringHeight: Int = 11,
+    private val ringSamples: Int = 48,
+    private val verticalProbe: Int = 1,
     private val isSeat: (Material) -> Boolean = { it == Material.DIORITE_SLAB },
     private val centerResolver: (LivingEntity) -> Location?,
     private val canTrigger: (LivingEntity) -> Boolean = { true },
@@ -154,7 +132,6 @@ class SummonReinforcementsAttack(
 
         ctx.nearby.forEach { it.playSound(it.location, Sound.ITEM_GOAT_HORN_SOUND_5, 2.0f, 0.85f) }
 
-        // Fallback: fill any shortfall right next to the boss.
         while (placements.size < needed) {
             placements += ctx.source.location.clone().add(
                 (-3..3).random().toDouble(), 0.0, (-3..3).random().toDouble(),
@@ -168,7 +145,6 @@ class SummonReinforcementsAttack(
         ctx.source.world.playSound(ctx.source.location, Sound.EVENT_RAID_HORN, 2.0f, 0.7f)
     }
 
-    /** Walk the ring's circumference, collecting up to [needed] valid seat spots. */
     private fun findSeats(center: Location, needed: Int): List<Location> {
         val world = center.world
         val ringY = center.blockY + ringHeight
@@ -177,7 +153,7 @@ class SummonReinforcementsAttack(
         // Random start offset so repeat casts don't always seat on the same slabs.
         val start = (0 until ringSamples).random()
         for (i in 0 until ringSamples) {
-            if (found.size >= needed) break // early exit — the whole point of the optimisation
+            if (found.size >= needed) break
             val step = (start + i) % ringSamples
             val angle = 2.0 * Math.PI * step / ringSamples
             val bx = floor(center.x + ringRadius * cos(angle)).toInt()
@@ -186,14 +162,13 @@ class SummonReinforcementsAttack(
             val seat = probeForSeat(world, bx, ringY, bz) ?: continue
             if (found.none { it.blockX == seat.blockX && it.blockZ == seat.blockZ }) {
                 val toCenter = center.toVector().subtract(seat.toVector()).setY(0.0)
-                if (toCenter.lengthSquared() > 1e-4) seat.direction = toCenter // face inward
+                if (toCenter.lengthSquared() > 1e-4) seat.direction = toCenter
                 found += seat
             }
         }
         return found
     }
 
-    /** Look a few blocks up/down and out (X/Z) around this column for a seat slab with headroom. */
     private fun probeForSeat(world: World, bx: Int, ringY: Int, bz: Int): Location? {
         val horizontalProbe = 2
         for (dx in -horizontalProbe..horizontalProbe) {
@@ -206,7 +181,6 @@ class SummonReinforcementsAttack(
                     val headroom = world.getBlockAt(x, y + 1, z).isPassable &&
                             world.getBlockAt(x, y + 2, z).isPassable
                     if (isSeat(slab.type) && headroom) {
-                        // Stand on top of the slab (small settle drop for bottom slabs).
                         return Location(world, x + 0.5, (y + 1).toDouble(), z + 0.5)
                     }
                 }

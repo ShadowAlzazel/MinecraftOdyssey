@@ -9,14 +9,12 @@ import org.bukkit.inventory.meta.trim.TrimPattern
 object SmithingMaps {
 
     val TOOL_MATERIALS = mapOf(
-        // Vanilla
         "wooden" to ToolMaterial.WOODEN,
         "golden" to ToolMaterial.GOLDEN,
         "stone" to ToolMaterial.STONE,
         "iron" to ToolMaterial.IRON,
         "diamond" to ToolMaterial.DIAMOND,
         "netherite" to ToolMaterial.NETHERITE,
-        // Odyssey
         "copper" to ToolMaterial.COPPER,
         "silver" to ToolMaterial.SILVER,
         "soul_steel" to ToolMaterial.SOUL_STEEL,
@@ -45,28 +43,8 @@ object SmithingMaps {
         "crystal_alloy_ingot" to "crystal_alloy_upgrade_template"
     )
 
-    /*
-    val TOOL_DURABILITY_MAP = mapOf(
-        "iridium" to 3178,
-        "mithril" to 1789,
-        "titanium" to 1002,
-        "anodized_titanium" to 1002,
-        "soul_steel" to 666,
-        "netherite" to 2031
-    )
-
-    val ARMOR_DURABILITY_MAP = mapOf(
-        "iridium" to 3.7,
-        "mithril" to 2.3,
-        "titanium" to 1.9,
-        "anodized_titanium" to 1.9,
-        "soul_steel" to 1.6
-    )
-
-     */
-
     val MODEL_DATA_MAP = mapOf(
-        "tool_type" to 0, // Not available to modify
+        "tool_type" to 0,
         "blade" to 1,
         "handle" to 2,
         "hilt" to 3,
@@ -123,13 +101,11 @@ object SmithingMaps {
     )
 
     val ARMOR_TRIM_PATTERNS_FROM_ITEM = mapOf(
-        // Odyssey
         "imperial_armor_trim_smithing_template" to TrimPatterns.IMPERIAL,
         "voyager_armor_trim_smithing_template" to TrimPatterns.VOYAGER,
         "leaf_armor_trim_smithing_template" to TrimPatterns.LEAF,
         "danger_armor_trim_smithing_template" to TrimPatterns.DANGER,
         "ring_armor_trim_smithing_template" to TrimPatterns.RING,
-        // Vanilla
         "ward_armor_trim_smithing_template" to TrimPattern.WARD,
         "spire_armor_trim_smithing_template" to TrimPattern.SPIRE,
         "coast_armor_trim_smithing_template" to TrimPattern.COAST,
@@ -158,8 +134,6 @@ object SmithingMaps {
         "jewel_weapon_trim_smithing_template" to TrimPatterns.JEWEL,
     )
 
-    // LISTS
-
     val UPGRADE_TEMPLATES = listOf(
         "mithril_upgrade_template",
         "soul_steel_upgrade_template",
@@ -174,7 +148,6 @@ object SmithingMaps {
     )
 
     val TRIM_TEMPLATES = listOf(
-        // Odyssey
         "imperial_armor_trim_smithing_template",
         "voyager_armor_trim_smithing_template",
         "leaf_armor_trim_smithing_template",
@@ -185,7 +158,6 @@ object SmithingMaps {
         "wings_weapon_trim_smithing_template",
         "trace_weapon_trim_smithing_template",
         "jewel_weapon_trim_smithing_template",
-        // Vanilla
         "ward_armor_trim_smithing_template",
         "spire_armor_trim_smithing_template",
         "coast_armor_trim_smithing_template",

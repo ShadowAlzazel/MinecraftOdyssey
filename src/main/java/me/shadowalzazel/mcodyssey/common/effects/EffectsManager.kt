@@ -11,37 +11,14 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 
 interface EffectsManager : EffectTagsManager {
-
-    //val blazingTasks: MutableMap<UUID, BlazingTask>
-    //    get() = mutableMapOf()
-    // Create player uuid task manager
-
-    /*
-    Effect Notes:
-
-    AFTERSHOCK: Electric based attack, when moving too much, charges static, then deals damage.
-    AFTERSHOCK is an effect, 10F. Moving 1 block adds 1 unit. Getting Attacked adds 1 unit.
-
-
-    FIRE: DoT Damage
-    FREEZE: Slowness
-    SHOCK:
-    VOID: Damage Amplification and Stacking Damage
-    GLOW/LUMEN: True Damage?
-    AEROSION: Armor Shredding
-
-     */
-
-
     fun LivingEntity.addOdysseyEffect(
         effect: String,
         durationInTicks: Int,
         level: Int = 1,
-        intensity: Double = 1.0 // 0.0 -> 1.0
+        intensity: Double = 1.0
     ) {
         val modifiedDuration = (durationInTicks * intensity).toInt()
         val hasEffect = scoreboardTags.contains(effect)
-        // switch
         when(effect) {
             EffectTags.AEROSION -> {
                 aerosionAssigner(modifiedDuration, level)
@@ -84,8 +61,6 @@ interface EffectsManager : EffectTagsManager {
         }
     }
 
-    /*-----------------------------------------------------------------------------------------------*/
-
     private fun LivingEntity.aerosionAssigner(
         durationInTicks: Int = 300,
         level: Int = 1,
@@ -99,12 +74,10 @@ interface EffectsManager : EffectTagsManager {
                 this,
                 amplifier = amplifier,
                 maxCount = count)
-            // Run every 1.5 seconds for 15 seconds
             task.runTaskTimer(Odyssey.instance, 0, 15)
         }
     }
 
-    // Ablaze
     private fun LivingEntity.ablazeAssigner(
         durationInTicks: Int,
         amplifier: Int
@@ -116,7 +89,6 @@ interface EffectsManager : EffectTagsManager {
         }
     }
 
-    // Accursed
     private fun LivingEntity.accursedAssigner(
         durationInTicks: Int,
         amplifier: Int
@@ -127,7 +99,6 @@ interface EffectsManager : EffectTagsManager {
         }
     }
 
-    // Ablaze
     private fun LivingEntity.barrierAssigner(
         durationInTicks: Int
     ) {
@@ -138,7 +109,6 @@ interface EffectsManager : EffectTagsManager {
         }
     }
 
-    // Corroding
     private fun LivingEntity.corrodingAssigner(
         durationInTicks: Int,
         amplifier: Int
@@ -149,7 +119,6 @@ interface EffectsManager : EffectTagsManager {
         }
     }
 
-    // Freezing
     private fun LivingEntity.freezingAssigner(
         durationInTicks: Int,
         amplifier: Int
@@ -163,7 +132,6 @@ interface EffectsManager : EffectTagsManager {
         }
     }
 
-    // Hemorrhaging
     private fun LivingEntity.hemorrhageAssigner(
         durationInTicks: Int,
         amplifier: Int
@@ -176,19 +144,16 @@ interface EffectsManager : EffectTagsManager {
         }
     }
 
-    // Honeyed
     private fun LivingEntity.honeyedAssigner(
         durationInTicks: Int,
         amplifier: Int
     ) {
         if (EffectTags.HONEYED !in scoreboardTags) {
-            // ALSO REDUCE JUMP VELOCITY BY 80% !!!!!!!!!
             addScoreboardTag(EffectTags.HONEYED)
             HoneyedTask(this, (durationInTicks / 20) * 2).runTaskTimer(Odyssey.instance, 0, 20 / 2)
         }
     }
 
-    // Irradiated
     private fun LivingEntity.irradiatedAssigner(
         durationInTicks: Int,
         amplifier: Int
@@ -199,7 +164,6 @@ interface EffectsManager : EffectTagsManager {
         }
     }
 
-    // Miasma
     private fun LivingEntity.miasmaAssigner(
         durationInTicks: Int,
         amplifier: Int
@@ -210,7 +174,6 @@ interface EffectsManager : EffectTagsManager {
         }
     }
 
-    // Decaying
     private fun LivingEntity.buddingAssigner(
         durationInTicks: Int,
         amplifier: Int
@@ -223,7 +186,6 @@ interface EffectsManager : EffectTagsManager {
         BuddingTask(this, amplifier, (durationInTicks / 20) / 2).runTaskTimer(Odyssey.instance, 0, 20 * 2)
     }
 
-    // Soul Damage
     private fun LivingEntity.soulDamageAssigner(
         durationInTicks: Int,
         amplifier: Int

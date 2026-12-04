@@ -25,7 +25,6 @@ object ToolListeners : Listener, EnchantmentManager {
         if (!player.inventory.itemInMainHand.hasItemMeta()) return
         if (!player.inventory.itemInMainHand.itemMeta.hasEnchants()) return
         val hand = player.inventory.itemInMainHand
-        // Loop
         for (enchant in hand.enchantments) {
             when (enchant.key.getNameId()) {
                 "pluck" -> {
@@ -42,7 +41,6 @@ object ToolListeners : Listener, EnchantmentManager {
         if (!player.inventory.itemInMainHand.hasItemMeta()) return
         if (!player.inventory.itemInMainHand.itemMeta.hasEnchants()) return
         val hand = player.inventory.itemInMainHand
-        // Loop
         for (enchant in hand.enchantments) {
             when (enchant.key.getNameId()) {
                 "metabolic" -> {
@@ -58,7 +56,6 @@ object ToolListeners : Listener, EnchantmentManager {
 
     private fun metabolicEnchantment(event: BlockBreakEvent, level: Int) {
         if (level < (0..9).random()) return
-        // Regenerate some food
         val player = event.player
         if (player.foodLevel < 20) {
             player.foodLevel = minOf(player.foodLevel + (0..1).random(), 20)
@@ -71,15 +68,12 @@ object ToolListeners : Listener, EnchantmentManager {
     private fun lodesightEnchantment(event: BlockBreakEvent, level: Int) {
         val player = event.player
         val minedBlock = event.block
-        // Lists of blocks to skip
         val blockBlackList = listOf(Material.STONE, Material.COBBLESTONE, Material.DIRT, Material.GRASS_BLOCK)
 
-        // Want to skip common blocks
         if (minedBlock.type in blockBlackList) {
             return
         }
 
-        // Delete Old Lodesight Blocks
         player.getNearbyEntities(16.0, 16.0, 16.0).forEach {
             if (it is BlockDisplay && it.scoreboardTags.contains(EntityTags.LODESIGHT_BLOCK)) {
                 it.remove()
@@ -88,20 +82,17 @@ object ToolListeners : Listener, EnchantmentManager {
 
         val heldItem = player.inventory.itemInMainHand
         var maxCount = 0
-        val r = 6 // Radius to scan
+        val r = 6
         for (dx in -r..r) {
             if (maxCount >= 8) break
             for (dy in -r..r) {
                 if (maxCount >= 8) break
                 for (dz in -r..r) {
                     if (maxCount >= 8) break
-                    // Check radial distance
                     if (dx*dx + dy*dy + dz*dz <= r*r) {
                         val scanBlock: Block = minedBlock.world.getBlockAt(minedBlock.x + dx, minedBlock.y + dy, minedBlock.z + dz)
                         if (scanBlock.type in blockBlackList) continue
-                        // Skip if NOT matching
                         if (scanBlock.type != minedBlock.type) continue
-                        // Do stuff
                         val blockDisplay = player.world.spawnEntity(scanBlock.location, EntityType.BLOCK_DISPLAY) as BlockDisplay
                         blockDisplay.also {
                             it.block = minedBlock.blockData
@@ -113,7 +104,6 @@ object ToolListeners : Listener, EnchantmentManager {
                             it.addScoreboardTag(EntityTags.LODESIGHT_BLOCK)
                         }
                         heldItem.damage(4, player)
-                        // Set to remove
                         val removerTask = RemoveEntityLater(blockDisplay)
                         removerTask.runTaskLater(Odyssey.instance, 20 * 4)
                         maxCount += 1
@@ -129,7 +119,6 @@ object ToolListeners : Listener, EnchantmentManager {
         val player = event.player
         for (drop in items) {
             val overflow = player.inventory.addItem(drop.itemStack.clone())
-            // Empty -> Success
             if (overflow.isEmpty()) {
                 drop.remove()
             }

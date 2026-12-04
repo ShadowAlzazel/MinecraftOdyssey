@@ -8,10 +8,6 @@ import org.bukkit.potion.PotionEffectType
 import org.bukkit.potion.PotionType
 
 object CauldronRecipes {
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Singular Potions
-
     private val CRYSTALLINE_POTION_RECIPE = CauldronAlchemyRecipe(
         result = Item.CRYSTALLINE_POTION.newItemStack(3),
         itemCount = 2,
@@ -28,9 +24,6 @@ object CauldronRecipes {
         ingredients = listOf(
             IngredientChoice.PotionTypeChoice(PotionType.AWKWARD),
             IngredientChoice.MaterialChoice(Material.SHULKER_SHELL, 1)))
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Powerful Potions
 
     private val POTION_OF_STONE_SKIN_RECIPE = CauldronAlchemyRecipe(
         result = Item.POTION_OF_STONE_SKIN.newItemStack(3),
@@ -86,10 +79,6 @@ object CauldronRecipes {
             IngredientChoice.MaterialChoice(Material.GLOW_BERRIES, 1),
             IngredientChoice.MaterialChoice(Material.AMETHYST_SHARD, 1)))
 
-
-    /*-----------------------------------------------------------------------------------------------*/
-    // Concoctions
-
     private val ANGLERS_CONCOCTION_RECIPE = CauldronAlchemyRecipe(
         result = Item.ANGLERS_CONCOCTION.newItemStack(1),
         itemCount = 4,
@@ -125,7 +114,6 @@ object CauldronRecipes {
             IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 1)),
         isCombination = true)
 
-    // Custom Concoctions
     private val CUSTOM_CONCOCTION_2_RECIPE = CauldronAlchemyRecipe(
         result = Item.CUSTOM_CONCOCTION.newItemStack(1),
         itemCount = 3,
@@ -136,7 +124,6 @@ object CauldronRecipes {
             IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 2)),
         isCombination = true)
 
-    // Custom Concoctions
     private val CUSTOM_CONCOCTION_3_RECIPE = CauldronAlchemyRecipe(
         result = Item.CUSTOM_CONCOCTION.newItemStack(1),
         itemCount = 4,
@@ -148,7 +135,6 @@ object CauldronRecipes {
             IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 3)),
         isCombination = true)
 
-    // Custom Concoctions
     private val CUSTOM_CONCOCTION_4_RECIPE = CauldronAlchemyRecipe(
         result = Item.CUSTOM_CONCOCTION.newItemStack(1),
         itemCount = 5,
@@ -161,7 +147,6 @@ object CauldronRecipes {
             IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 4)),
         isCombination = true)
 
-    // Custom Concoctions
     private val CUSTOM_CONCOCTION_5_RECIPE = CauldronAlchemyRecipe(
         result = Item.CUSTOM_CONCOCTION.newItemStack(1),
         itemCount = 6,
@@ -174,9 +159,6 @@ object CauldronRecipes {
             IngredientChoice.AnyEffectChoice(),
             IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 5)),
         isCombination = true)
-
-
-    /*-----------------------------------------------------------------------------------------------*/
 
     val allRecipes = setOf(
         CRYSTALLINE_POTION_RECIPE,

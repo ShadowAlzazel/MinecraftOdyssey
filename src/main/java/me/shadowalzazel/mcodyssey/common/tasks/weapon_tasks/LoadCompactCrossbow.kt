@@ -18,7 +18,6 @@ class LoadCompactCrossbow(
         if (entity !is Player) return
         if (entity.inventory.itemInMainHand.type != Material.CROSSBOW) return
         if (entity.inventory.itemInOffHand.type != Material.CROSSBOW) return
-        // Load
         val loadedCrossbow = if (handToLoad == EquipmentSlot.HAND) EquipmentSlot.OFF_HAND else EquipmentSlot.HAND
         val projectiles = entity.inventory.getItem(loadedCrossbow).getData(DataComponentTypes.CHARGED_PROJECTILES) ?: return
         val handCrossbow = entity.inventory.getItem(handToLoad)

@@ -15,17 +15,11 @@ import org.bukkit.inventory.ItemStack
 
 @Suppress("UnstableApiUsage")
 interface AttributeManager : ItemComponentsManager, RegistryTagManager {
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ───────────────────────────── DATA COMPONENTS ────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
     data class AttributeTotal(
-        val flatAdd: Double = 0.0,               // ADD_NUMBER, summed
-        val percentAdd: Double = 0.0,            // ADD_SCALAR, summed
-        val percentMultiply: List<Double> = emptyList() // MULTIPLY_SCALAR_1, applied one at a time
+        val flatAdd: Double = 0.0,
+        val percentAdd: Double = 0.0,
+        val percentMultiply: List<Double> = emptyList()
     ) {
-        /** Folds this total onto a base value, vanilla-style. */
         fun applyTo(base: Double): Double {
             var value = base + flatAdd
             value *= (1.0 + percentAdd)
@@ -34,10 +28,6 @@ interface AttributeManager : ItemComponentsManager, RegistryTagManager {
         }
     }
 
-    /**
-     * Sums up all of this item's modifiers for [attribute] into flat/percent buckets.
-     * Pass [exclude] to skip specific modifiers, e.g. by their key.
-     */
     fun ItemStack.getAttributeTotal(
         attribute: Attribute,
         exclude: (AttributeModifier) -> Boolean = { false }
@@ -63,51 +53,33 @@ interface AttributeManager : ItemComponentsManager, RegistryTagManager {
         return AttributeTotal(flat, percentAdd, percentMultiply)
     }
 
-    /** Base value + all item modifiers -> one final number, no manual math needed at the call site. */
     fun ItemStack.getFinalAttributeValue(
         attribute: Attribute,
         base: Double,
         exclude: (AttributeModifier) -> Boolean = { false }
     ): Double = getAttributeTotal(attribute, exclude).applyTo(base)
 
-    /**
-     * When copying attributes for armor upgrading
-     */
     fun ItemStack.copyAttributes(input: ItemStack, union: Boolean=true) {
-        // Copy from input
         if (!union) {
             transferComponent(this, input, DataComponentTypes.ATTRIBUTE_MODIFIERS)
             return
         }
-        // If union, transfer old attributes not found in new input
         else {
             val transferredAttributes = input.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS)?.modifiers()?.toList() ?: return
             val existingAttributes = this.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS)?.modifiers()?.toList()
-            // Builder for attributes
             val builder = ItemAttributeModifiers.itemAttributes()
             transferredAttributes.forEach { builder.addModifier(it.attribute(), it.modifier()) }
-            // Loop through existing attributes to get the key and match to the Data Item
             if (existingAttributes != null) {
                 for (modifier in existingAttributes) {
-                    // If modifier key not in modifiers -> add to builder
                     val modifierKey = modifier.modifier().key
-                    if (modifierKey.namespace == "minecraft") continue // Ignore default modifiers
+                    if (modifierKey.namespace == "minecraft") continue
                     val hasKey = transferredAttributes.any { it.modifier().key == modifierKey }
                     if (!hasKey) builder.addModifier(modifier.attribute(), modifier.modifier())
-                    //else if (override) builder.addModifier(modifier.attribute(), modifier.modifier())
                 }
             }
             this.setData(DataComponentTypes.ATTRIBUTE_MODIFIERS, builder)
         }
     }
-
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ───────────────────────────── LIVING ENTITY ──────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // Public Getters and setters
 
     fun setHealthAttribute(entity: LivingEntity, value: Double) {
         entity.setHealthAttribute(value)
@@ -124,9 +96,6 @@ interface AttributeManager : ItemComponentsManager, RegistryTagManager {
     fun addSpeedAttribute(entity: LivingEntity, value: Double) {
         entity.addSpeedAttribute(value)
     }
-
-    // ──────────────────────────────────────────────────────────────────────────────
-    // Extended Methods
 
     fun LivingEntity.setAttributeModifier(
         value: Double,
@@ -218,10 +187,6 @@ interface AttributeManager : ItemComponentsManager, RegistryTagManager {
         this.setAttributeModifier(value, name, Attribute.STEP_HEIGHT)
     }
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // ────────────────────────────────── ITEMS ─────────────────────────────────────
-    // ──────────────────────────────────────────────────────────────────────────────
-
     fun ItemStack.setGenericAttribute(
         value: Double,
         name: String,
@@ -233,7 +198,6 @@ interface AttributeManager : ItemComponentsManager, RegistryTagManager {
         val slots = slotGroup ?: EquipmentSlotGroup.ANY
         val newModifier = AttributeModifier(nameKey, value, AttributeModifier.Operation.ADD_NUMBER, slots)
         itemMeta = itemMeta.also { meta ->
-            // Check if already has named modifier to remove
             val attributeModifiers = meta.getAttributeModifiers(attribute)
             if (attributeModifiers != null) {
                 if (attributeModifiers.contains(newModifier)) {
@@ -244,14 +208,12 @@ interface AttributeManager : ItemComponentsManager, RegistryTagManager {
         }
     }
 
-    // Used when creating a custom weapon
     fun ItemStack.setNewAttackSpeedAttribute(
         speed: Double)
     {
         val resetKey = NamespacedKey(Odyssey.instance, AttributeTags.ITEM_RESET_ATTACK_SPEED)
         val speedKey = NamespacedKey(Odyssey.instance, AttributeTags.ITEM_BASE_ATTACK_SPEED)
         val slots = EquipmentSlotGroup.MAINHAND
-        // Add A Base Speed
         val resetModifier = AttributeModifier(resetKey, -4.0, AttributeModifier.Operation.ADD_NUMBER, slots)
         val speedModifier = AttributeModifier(speedKey, speed, AttributeModifier.Operation.ADD_NUMBER, slots)
         itemMeta = itemMeta.also {

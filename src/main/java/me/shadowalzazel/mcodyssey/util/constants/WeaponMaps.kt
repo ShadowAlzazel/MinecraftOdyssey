@@ -2,27 +2,6 @@ package me.shadowalzazel.mcodyssey.util.constants
 
 
 object WeaponMaps {
-
-    // IDEAS
-    // --------------------------------- IDEAS --------------------------------
-    // Mounted Bonus i.e. Cavalry Charges
-    // Scepter -> checks if offhand is a tome of _enchantment_, does spell.
-    // Can craft weapons without recipe, but with recipe, it is greater quality
-    // RUNE STONES vs ENCHANTMENTS
-    // Entities have custom dual and range wield mechanics!!!!!
-    // Make crit and still combos !!
-    // SWEEP PARTICLES!
-    // Rabbit Hide -> Sheath
-
-    // MINATO enchant
-    // If throw kunai
-    // it has tag
-    // If surface normalized
-    // spawn armor stand with kunai
-    // can tp if throw another
-    // Offhand DeprecatedWeapon
-
-    // WEAPON ARCHETYPE DAMAGERS
     val PIERCING_WEAPONS = setOf(
         "rapier",
         "dagger",
@@ -57,7 +36,6 @@ object WeaponMaps {
         "warhammer"
     )
 
-    // ACTIVE SKILLS (these are mainly exclusive)
     val CAN_PARRY = setOf(
         "katana",
         "claymore",
@@ -69,8 +47,6 @@ object WeaponMaps {
         "kriegsmesser",
         "zweihander",
         "poleaxe",
-        //"cutlass", Usable with shield
-        //"glaive", Usable with shield
     )
 
     val DUAL_WIELDABLE = setOf(
@@ -92,8 +68,7 @@ object WeaponMaps {
         "lance",
     )
 
-    // PASSIVES
-    val DISABLE_SHIELDS = mapOf( // In ticks
+    val DISABLE_SHIELDS = mapOf(
         "longaxe" to 100,
         "double_axe" to 100,
         "poleaxe" to 80,
@@ -130,7 +105,6 @@ object WeaponMaps {
         "longaxe" to 0.25F
     )
 
-    // ANIMATIONS (Defaults to SWING)
     val STAB_ANIMATION = mapOf(
         "rapier" to 8,
         "dagger" to 8,
@@ -146,7 +120,6 @@ object WeaponMaps {
     val WHACK_ANIMATION = mapOf(
         "katana" to 11,
         "longsword" to 13,
-        //"claymore" to 15,
         "cutlass" to 10,
         "saber" to 10,
         "sickle" to 8,
@@ -157,7 +130,6 @@ object WeaponMaps {
         "longaxe" to 14,
     )
 
-    // MOVED TO NEW ATTRIBUTE
     val REACH_MAP = mapOf(
         "claymore" to 4.2,
         "longaxe" to 3.7,
@@ -172,13 +144,9 @@ object WeaponMaps {
         "poleaxe" to 6.2,
     )
 
-    // Minimum Distance -> Inside attack is reduced
     val MIN_RANGE_MAP = mapOf(
-        //"spear" to 0.5,
-        //"halberd" to 1.0,
         "lance" to 1.0,
     )
-    // MAYBE ADD PERFECT RANGE MECHANIC?! -> small 10% damage bonus if in sweet spot / perfect range
 
     val REQUIRES_TWO_HANDS = setOf(
         "zweihander",
@@ -192,20 +160,8 @@ object WeaponMaps {
         "zweihander",
     )
 
-    // BONUS PASSIVE DAMAGE TYPES
-    // Lacerating - more damage to unarmored targets
-    // Piercing - damage that ignores armor
-    // Bludgeoning - extra damage to armored targets
-    // Cleaving - damages armor durability
-    // Sweeping - increased sweep damage
-    // Mounted - more damage when on a mount
-
     val LACERATE_DAMAGE_MAP = mapOf(
         "saber" to 1.0,
-        //"claymore" to 3.0,
-        //"sickle" to 3.0,
-        //"scythe" to 4.0,
-        //"katana" to 4.0,
     )
 
     val PIERCE_TRUE_DAMAGE_MAP = mapOf(
@@ -243,14 +199,11 @@ object WeaponMaps {
         "cutlass" to 1.0
     )
 
-
-
-    // FOR MAGIC WEAPONS
     val ARCANE_RANGES = mapOf(
-        "arcane_wand" to 32.0, // Range
+        "arcane_wand" to 32.0,
         "arcane_blade" to 8.0,
         "arcane_scepter" to 48.0,
-        "warping_wand" to 8.0, // Cone
+        "warping_wand" to 8.0,
     )
 
 }

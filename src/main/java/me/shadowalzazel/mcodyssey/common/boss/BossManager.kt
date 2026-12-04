@@ -13,8 +13,6 @@ import org.bukkit.event.entity.EntityPickupItemEvent
 import org.bukkit.plugin.java.JavaPlugin
 import java.util.UUID
 
-
-/** Lifecycle state of a single boss instance. */
 enum class BossState {
     DORMANT,
     SPAWNED,
@@ -23,39 +21,23 @@ enum class BossState {
     DEPARTED
 }
 
-/**
- * Everything a designer might want to tune without touching behaviour.
- * Give each boss its own [BossStats] and the base class handles the rest.
- */
 data class BossStats(
     val maxHealth: Double,
     val armor: Double = 0.0,
     val activationRadius: Double = 32.0,
     val attackRadius: Double = 28.0,
     val attackPeriodTicks: Long = 20L * 10,
-    val despawnAfterTicks: Long = 20L * 60 * 120, // 2 hours safety net
+    val despawnAfterTicks: Long = 20L * 60 * 120,
 )
 
-
-/**
- * A boss that reacts to items thrown to it (the Ambassador's trading mechanic).
- * Any boss can opt in; the listener wires the pickup event for you.
- */
 interface GiftReceiver {
     fun onGift(giver: Player, item: Item)
 }
 
-/**
- * Central registry. Register each boss once (usually in onEnable), then summon
- * anywhere by key:
- *
- *     BossManager.register("ambassador") { plugin, loc -> TheAmbassador(plugin, loc) }
- *     BossManager.summon(plugin, "ambassador", someLocation)
- */
 object BossManager {
 
     private val factories = mutableMapOf<String, (JavaPlugin, Location) -> OdysseyBoss>()
-    private val active = mutableMapOf<UUID, OdysseyBoss>() // entity uuid -> boss instance
+    private val active = mutableMapOf<UUID, OdysseyBoss>()
 
     fun register(key: String, factory: (JavaPlugin, Location) -> OdysseyBoss) {
         factories[key.lowercase()] = factory
@@ -79,10 +61,6 @@ object BossManager {
     }
 }
 
-/**
- * Single listener that turns raw Bukkit events into boss callbacks.
- * Register it once: server.pluginManager.registerEvents(BossListener(), plugin)
- */
 class BossListener : Listener {
 
     @EventHandler
@@ -100,7 +78,6 @@ class BossListener : Listener {
     @EventHandler
     fun onGiftPickup(event: EntityPickupItemEvent) {
         val boss = BossManager.bossFor(event.entity) as? GiftReceiver ?: return
-        // The Item entity remembers who threw it; that's our "giver".
         val giverId = event.item.thrower ?: return
         val giver = event.entity.server.getPlayer(giverId) ?: return
         event.isCancelled = true

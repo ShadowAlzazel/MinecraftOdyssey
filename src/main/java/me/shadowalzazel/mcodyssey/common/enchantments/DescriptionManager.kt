@@ -8,9 +8,6 @@ import org.bukkit.enchantments.Enchantment
 import kotlin.math.pow
 
 interface DescriptionManager {
-
-
-    // Extension Helper
     fun Enchantment.getDescription(level: Int): List<Component>  {
         val name = this.key.key
         val textList = getToolTipText(name, level)
@@ -23,9 +20,6 @@ interface DescriptionManager {
 
     private fun getToolTipText(name: String, level: Int): List<String> {
         return when(name) {
-            // ──────────────────────────────────────────────────────────────────────────────
-            // ──────────────────────────────── VANILLA ───────────────────────────────────────
-            // ──────────────────────────────────────────────────────────────────────────────
             "curse_of_vanishing" -> listOf(
                 "- Item disappears on death.")
             "curse_of_binding" -> listOf(
@@ -118,21 +112,17 @@ interface DescriptionManager {
             "power" -> listOf(
                 "- Increase arrow damage by ${25 + level * 25}%=[25 + (level x 25)].")
 
-            // ──────────────────────────────────────────────────────────────────────────────
-            // ──────────────────────────────── ARMOR ───────────────────────────────────────
-            // ──────────────────────────────────────────────────────────────────────────────
-
             "aerodynamic" -> listOf(
                 "- Reduce air drag by ${5 * level}%=[level x 5].")
-            "analysis" -> listOf( // Helmet
+            "analysis" -> listOf(
                 "- Increase experience gained by ${level * 10}%=[level x 10].")
-            "antibonk" -> listOf( // Helmet
+            "antibonk" -> listOf(
                 "- Reduce critical hit damage by ${level * 10}%=[level x 10].",
                 "- Reduce smashing damage by ${level * 4}%=[level x 4].")
             "beastly" -> listOf(
                 "- Increase health by ${level * 0.5}=[level x 0.5] hearts.",
                 "- Increase size by ${level * 3}%=[level x 3].")
-            "blurcise" -> listOf( // Leggings
+            "blurcise" -> listOf(
                 "- While moving, take ${level * 8}%=[level x 8] reduced damage.")
             "brawler" -> listOf(
                 "- When surrounded (by 3 or more enemies within a 4 block radius),",
@@ -145,41 +135,41 @@ interface DescriptionManager {
                 "- Increase automatic step height by $level=[level] blocks.")
             "cloud_strider" -> listOf(
                 "- Crouching in the air causes a small jump. This can only be done $level times.")
-            "cowardice" -> listOf( // Leggings
+            "cowardice" -> listOf(
                 "- Get knock backed further and gain speed $level=[level] for 6 seconds when hit.")
-            "devastating_drop" -> listOf( // Boots
+            "devastating_drop" -> listOf(
                 "- When sneaking, converts fall damage into AoE damage at ${25 * level}%=[level x 25] potency.")
-            "fairy_fare" -> listOf( // Renamed from fruitful_fare
+            "fairy_fare" -> listOf(
                 "- Eating food recovers ${25 * level}%=[level x 25] of its hunger as health.")
-            "heartened" -> listOf(  // Chestplate
+            "heartened" -> listOf(
                 "- Increase max health by ${level * 10}%=[level x 10].")
-            "ignore_pain" -> listOf( // Chestplate
+            "ignore_pain" -> listOf(
                 "- Decrease Invulnerable time when hit by ${(level * 0.1).format(2)}=[level x 0.1] seconds",
                 "but gain absorption for ${5 - level}=[5 - level] seconds.")
-            "illumineye" -> listOf( // Helmet
+            "illumineye" -> listOf(
                 "- Taking or dealing damage to an entity within line of sight applies",
                 "Glowing I for ${3 + (level * 2)}=[3 + (level x 2)] seconds.")
-            "leap_frog" -> listOf( // Leggings
+            "leap_frog" -> listOf(
                 "- Increase jump height by ${level * 25}%=[level x 25]; the jump strength is doubled when sneaking.")
-            "magic_protection" -> listOf( // All
+            "magic_protection" -> listOf(
                 "- Reduce post mitigated magic damage by ${level * 4}%=[level x 4].")
-            "mandiblemania" -> listOf( // Helmet
+            "mandiblemania" -> listOf(
                 "- Dealing damage restores your saturation by ${level * 2}%=[level x 2].")
-            "molten_core" -> listOf(  // Chestplate
+            "molten_core" -> listOf(
                 "- Enemies that attack the wearer are set on fire for ${4 * level}=[level x 4] seconds.",
                 "This effect is doubled when on fire, magma or in lava.")
-            "moon_walker" -> listOf( // boots
+            "moon_walker" -> listOf(
                 "- Reduce gravity by ${level * 10}%=[level x 10].")
-            "opticalization" -> listOf( // From multi-level to 1
+            "opticalization" -> listOf(
                 "- Getting damaged by an entity or attacking an entity within",
                 "forces the wearer and entity to target each other.")
-            "reckless" -> listOf( // All
+            "reckless" -> listOf(
                 "- Deal ${level * 7.5}%=[level x 7.5] increased damage but receive ${level * 5}%=[level x 5] more damage.")
-            "relentless" -> listOf( // All
+            "relentless" -> listOf(
                 "- While below 40% health, take ${level * 5}%=[level x 5] reduced damage.")
-            "reinforced_plating" -> listOf( // Chestplate
+            "reinforced_plating" -> listOf(
                 "- Increase armor toughness by ${level * 10}%=[level x 10].")
-            "revitalize" -> listOf( // All
+            "revitalize" -> listOf(
                 "- Increase health regeneration amount by ${(level * 5)}=[level x 5]%")
             "root_boots" -> listOf(
                 "- Reduce knockback by ${10 * level}%=[10 x level]. This is doubled when crouching.")
@@ -189,32 +179,28 @@ interface DescriptionManager {
                 "- Reduce surface friction by ${20 * level}%=[level x 20].")
             "speedy_spurs" -> listOf(
                 "- Increases the Base movement speed of ridden mounts by ${level * 0.1}%=[level x 10]")
-            "squidify" -> listOf( // Leggings
+            "squidify" -> listOf(
                 "- Getting hit applies Blindness I for ${level + 1}=[level + 1] seconds",
                 "and Slowness I to enemies for ${level + 1}=[level + 1] seconds.")
-            "sslither_ssight" -> listOf( // Helmet
+            "sslither_ssight" -> listOf(
                 "- Taking damage by an entity within line of sight disables",
                 "their movement for ${0.5 * level}=[0.5 x level] seconds." )
-            "static_socks" -> listOf( // Boots
+            "static_socks" -> listOf(
                 "- Gain a static charge every time you sneak maxed at ${level * 2}=[level x 2].",
                 "Attacking an entity discharges all stacks for $level=[level] Electric damage.")
-            "styx_rose" -> listOf( // chestplate, 4 cost, max 2
+            "styx_rose" -> listOf(
                 "- Applies Wither II for ${level * 4}=[level x 4] seconds to enemies",
                 "that attacked the wearer.",
                 "- While below ${level * 15}%=[level x 15] health, projectiles miss the wearer.")
-            "untouchable" -> listOf( // Chestplate
+            "untouchable" -> listOf(
                 "- Increase invulnerable time by 0.5 seconds.")
-            "veiled_in_shadow" -> listOf( // All
+            "veiled_in_shadow" -> listOf(
                 "- Gain invulnerable time negatively proportional to light level.",
                 "Reduce required light level by $level=[level].")
-            "vigor" -> listOf( // All Armor (3 cost, max 3)
+            "vigor" -> listOf(
                 "- Deal ${level * 4}%=[level x 4] increased damage while above 60% health.")
-            "void_jump" -> listOf( // Elytra
+            "void_jump" -> listOf(
                 "- When flying, using an ender pearl teleports ${5 + (level) * 5}=[5 + (level x 5)] blocks in your direction.")
-
-            // ──────────────────────────────────────────────────────────────────────────────
-            // ──────────────────────────────── MELEE ───────────────────────────────────────
-            // ──────────────────────────────────────────────────────────────────────────────
 
             "aerosion_aspect" -> listOf(
                 "- Applies Aerosion. Targets have their armor shredded by ${level * 4}%=[level x 4] for 6 seconds.")
@@ -237,13 +223,13 @@ interface DescriptionManager {
                 "- Increase Base Melee Damage to ocean mobs by ${2.5 * level}=[2.5 x level]")
             "bane_of_the_swine" -> listOf(
                 "- Increase Base Melee Damage to piglins by ${2.5 * level}=[2.5 x level]")
-            "besiege" -> listOf( // Melee (2 cost, max 4)
+            "besiege" -> listOf(
                 "- Standing still or Crouching increases damage by ${10 * level}%=[level x 10].")
             "buzzy_bees" -> listOf(
                 "- Summons an angered bee to attack most recent target.",
                 "The bee has ${level * 3} increased damage.",
                 "- Applies Honeyed to target, which increases friction.",)
-            "chain_lightning" -> listOf( // Melee
+            "chain_lightning" -> listOf(
                 "- Attacks bounces up to ${2 + level}=[2 + level] nearby targets dealing 25% Electric damage.")
             "cleave" -> listOf(
                 "- Deals ${level}=[level] item damage to armor.",
@@ -271,7 +257,7 @@ interface DescriptionManager {
                 "- Nearby enemies also have their immunity time reduced by ${level * 0.1}=[level x 0.1] seconds.")
             "freezing_aspect" -> listOf(
                 "- Applies Freezing for ${level * 4}=[level x 4] seconds.")
-            "frog_fright" -> listOf( // Utility
+            "frog_fright" -> listOf(
                 "- Attacking a target pulls them back after a 0.5 second delay.")
             "frosty_fuse" -> listOf(
                 "- Applies a ticking frost bomb to the target that detonates after 5 seconds.",
@@ -280,22 +266,22 @@ interface DescriptionManager {
                 "- Spawn a black hole at the target hit.")
             "gust" -> listOf(
                 "- Targets are knocked-up for ${level * 50}%=[level x 50] of knockback force.")
-            "hemorrhage" -> listOf( // Simple DoT
+            "hemorrhage" -> listOf(
                 "- Applies a Bleeding effect that ignores armor for 8 seconds.",
                 "Bleeding deals ${level * 3}%=[level x 3] of the Base Damage every second.")
             "illucidation" -> listOf(
                 "- Deal ${level * 15}%=[level x 15] bonus damage to enemies that are glowing.",
                 "On a Critical Hit, the damage bonus is doubled and the glowing is removed.")
-            "impetus" -> listOf( // Moved from Leggings -> Melee (2 cost, max 4)
+            "impetus" -> listOf(
                 "- While moving, deal ${level * 10}%=[level x 10] increased damage.")
-            "invocative" -> listOf( // The previous enemy you have damaged
+            "invocative" -> listOf(
                 "- Attacking deals ${level * 15}%=[level x 15] Void Damage to the last enemy you have damaged.")
-            "life_force" -> listOf( // Melee
+            "life_force" -> listOf(
                 "- Increase Base Damage based on ${level * 5}%=[level x 5] max health.",
                 "- This effect is doubled while below 50% max health.")
             "magic_aspect" -> listOf(
                 "- Convert ${level * 5}%=[level x 5] of Final damage into Magic type damage.")
-            "miscalibrate" -> listOf( // Melee (2 cost, max 5)
+            "miscalibrate" -> listOf(
                 "- On a successful attack, lower immunity by ${level}=[level] ticks.")
             "pestilence" -> listOf(
                 "- Killing an enemy that is afflicted by a potion effect, spreads the effect",
@@ -311,7 +297,7 @@ interface DescriptionManager {
             "thunderous" -> listOf(
                 "- Knockback is also applied at ${30 * level}%=[level x 30] potency",
                 "to targets in a cone behind the damaged target.")
-            "unyielding" -> listOf( // Melee (2 cost) max 4
+            "unyielding" -> listOf(
                 "- Increase damage by ${level * 20}%=[level x 20] while below 40% health.")
             "vengeful" -> listOf(
                 "- Deal ${level * 15}%=[level x 15] more damage to enemies that have damaged you.")
@@ -320,14 +306,10 @@ interface DescriptionManager {
             "void_strike" -> listOf(
                 "- Apply a stack of Void each attack; up to 10. At 10 all stacks are removed.",
                 "Attacks deal ${level * 10}%=[level x 10] bonus damage per Void stack.")
-            "whirlwind" -> listOf( // For non swords -> Spears, Axes
+            "whirlwind" -> listOf(
                 "- Attacks knock nearby away in a cone. Enemies are damaged at ${level * 40}%=[level x 40] efficiency.")
 
-            // ──────────────────────────────────────────────────────────────────────────────
-            // ──────────────────────────────── MINING ──────────────────────────────────────
-            // ──────────────────────────────────────────────────────────────────────────────
-
-            "expedite" -> listOf( // 1 cost, Table goes up to 5, but max is 10
+            "expedite" -> listOf(
                 "- Increase base mining speed by ${level * 10}=[level x 10]%.")
             "grasp" -> listOf(
                 "- Gain ${1 + level * 0.5}=[1 + (level x 0.5)] block interaction range.")
@@ -336,7 +318,7 @@ interface DescriptionManager {
                 "Each detected block drains durability by 2.")
             "metabolic" -> listOf(
                 "- Have a ${level * 10}%=[level x 10] chance to regain food levels when breaking a block.")
-            "pluck" -> listOf( // Mining
+            "pluck" -> listOf(
                 "- Items that are mined are directly added to the players inventory.")
 
             "bomb_ob" -> listOf(
@@ -350,11 +332,6 @@ interface DescriptionManager {
             "lengthy_line" -> listOf(
                 "- Increase cast line velocity by ${level * 50}%=[level x 50].")
 
-            // ──────────────────────────────────────────────────────────────────────────────
-            // ─────────────────────────────── PROJECTILE ───────────────────────────────────
-            // ──────────────────────────────────────────────────────────────────────────────
-
-            // Odyssey - Ranged
             "alchemy_artillery" -> listOf(
                 "- Potion effect projectiles have their effect timers increased",
                 "by ${(.0 * level).format(2)}=[20 x level]%. These projectiles also have their",
@@ -368,7 +345,7 @@ interface DescriptionManager {
                 "- Places a cobweb at the target's location.")
             "burst_barrage" -> listOf(
                 "- Shoot ${level + 2}=[2 + level] consecutive arrows. (Projectiles do not bypass immunity).")
-            "cluster_shot" -> listOf( // A circle attack
+            "cluster_shot" -> listOf(
                 "- Shoots ${(level * 4)}=[level x 4] projectiles radially from the target.")
             "deadeye" -> listOf(
                 "- Projectiles deal ${30 * level}%=[level x 30] more damage if it hits the target's head.")
@@ -377,7 +354,7 @@ interface DescriptionManager {
                 "was launched from ${level * 5}=[level x 4] blocks high.")
             "double_tap" -> listOf(
                 "- When you shoot a projectile, an identical one is automatically fired.")
-            "dynamo" -> listOf( // Bow
+            "dynamo" -> listOf(
                 "- Converts ${level * 40}%=[level x 40] of projectile speed into Electric damage")
             "entanglement" -> listOf(
                 "- On projectile hit, the target is Entangled. If a nearby target is",
@@ -396,7 +373,7 @@ interface DescriptionManager {
                 "Each charge increase damage and velocity by ${level * 30}%=[level x 30].")
             "perpetual" -> listOf(
                 "- Projectiles ignore gravity for ${5 + (level * 5)}=[5 + (level x 5)] seconds.")
-            "rain_of_arrows" -> listOf( // A timed rain
+            "rain_of_arrows" -> listOf(
                 "- After a 1s delay, ${level * 6}=[level x 6] projectiles shoot up and come down from the target location.")
             "ricochet" -> listOf(
                 "- Projectiles ricochet off entities/block up to a max of ${level}=[level].",
@@ -421,7 +398,6 @@ interface DescriptionManager {
             "vulnerocity" -> listOf(
                 "- On projectile hit, reduce entity immunity time by ${(10.0 * level).format(2)}%=[10 x level] seconds.")
 
-            // Odyssey - Misc
             "shade_aid" -> listOf(
                 "- Regenerate $level durability per second during the night or when in darkness.")
             "chitin" -> listOf(
@@ -432,7 +408,6 @@ interface DescriptionManager {
             "fealty" -> listOf(
                 "- When the wearer dies, this item is kept when respawning.")
 
-            // Curses
             "encumbering_curse" -> listOf(
                 "- Increase weight by ${level * 10}%=[level x 10].")
             "parasitic_curse" -> listOf(
@@ -444,53 +419,39 @@ interface DescriptionManager {
                 "- Converts all mob drop types into golden nuggets (or ingots).")
             "frailty_curse" -> listOf(
                 "- Decrease wearer invulnerable time by $level=[level] ticks.")
-            "obfuscation_curse" -> listOf( // 2 cost
+            "obfuscation_curse" -> listOf(
                 "- This curse obfuscates what enchantments are on this item")
 
-
-            // ──────────────────────────────────────────────────────────────────────────────
-            // ────────────────────────────────── REWORKED ───────────────────────────────────
-            // ──────────────────────────────────────────────────────────────────────────────
-
-            // Elemental damages, 2 cost, up to 5 levels
             "flame_edge" -> listOf(
                 "- Convert ${level * 6}%=[level x 6] of Final damage into Fire type damage.")
-            "danger_close" -> listOf( // Melee 2 cost, max 5
+            "danger_close" -> listOf(
                 "- Deals ${20 * level}%=[level x 20] bonus damage to enemies within 2 blocks.")
-            "dematerialize" -> listOf( // Melee (3 cost, max 4)
+            "dematerialize" -> listOf(
                 "- Converts attack into Void damage ticking every 0.5 seconds for 10 seconds.",
                 "The damage amount is ${level * 2}%=[level x 2] of the original.",
                 "Re-hitting the same target refreshes the 10s window and folds leftover damage.")
 
-            // SHIELDS
             "mirror_force" -> listOf(
                 "- Reflect enemy projectiles at ${40 * level}%=[level x 40] the original speed.")
-            "fortification" -> listOf( // Melee (4 cost, max 4)
+            "fortification" -> listOf(
                 "- Increase armor by ${1 * level}=[level x 1] when holding the shield.")
-            "carapace" -> listOf( // Melee (5 cost, max 5)
+            "carapace" -> listOf(
                 "- Increase health by ${10 * level}=[level x 10]% hearts when holding the shield.")
 
-            // BLOCKS/PARRY
-            "guarding_strike" -> listOf( // Shield (3 cost, max 5)
+            "guarding_strike" -> listOf(
                 "- After a Parry/Block, your next attack deals ${10 * level}%=[level x 10] more damage.",
                 "This effect is doubled when the blocking item is a shield.")
-            "blowback" -> listOf( // Blocking (2 cost, max 2)
+            "blowback" -> listOf(
                 "- Enemies that attack the wielder while blocking, are knocked back.",
                 "This effect is doubled when the item is a shield.")
-            "frostbite" -> listOf(  // Blocking (2 cost, max 3)
+            "frostbite" -> listOf(
                 "- Parrying/Blocking applies Freezing for ${2 + level}=[level + 2] seconds.")
 
-
-            // ──────────────────────────────────────────────────────────────────────────────
-            // ────────────────────────────────── NEW/WIP ───────────────────────────────────
-            // ──────────────────────────────────────────────────────────────────────────────
-
-            // WIP BLOCKING
-            "riposte" -> listOf( // WEAPON ONLY
+            "riposte" -> listOf(
                 "- On a successful weapon parry, automatically strike the attacker you are facing.",
                 "This attack has ${25 + (25 * level)}%=[25 + (25 x level)] base damage.",
                 "- After attacking, the weapon goes on cooldown equal to 100% of your attack speed.")
-            "counterattack" -> listOf( // SHIELD ONLY
+            "counterattack" -> listOf(
                 "- On a shield block, strike the attacker you are facing with your free hand.",
                 "This attack has ${20 + (20 * level)}%=[20 + (20 x level)] base damage.",
                 "- After attacking, the weapon goes on cooldown equal to 150% of the items attack speed.")
@@ -503,108 +464,62 @@ interface DescriptionManager {
             "void_edge" -> listOf(
                 "- Convert ${level * 6}%=[level x 6] of Final damage into Void type damage.")
 
-            // Reworked/Changed
-            "nullify" -> listOf( // Melee (2 cost)
+            "nullify" -> listOf(
                 "- Attacking an enemy reduces the damage it does to you by ${5 * level}%=[level x 5].")
 
-            // New Melee
-            "duelist" -> listOf( // Melee (2 cost, max 5)
+            "duelist" -> listOf(
                 "- If you and the target are the only entities within 10 blocks,",
                 "Damage is increased by ${15 * level}%=[level x 15]",
                 "- Also blocking/parrying is 25% more effective.")
-            "laceration" -> listOf( // Melee (1 cost, max 5)
+            "laceration" -> listOf(
                 "- Deals bonus damage ${10 * level}%=[level x 10] to unarmored targets.")
 
-            // Lightning
             "shocking_impact" -> listOf(
                 "Applies Shock Charge to a target. If the target moves more than 10 blocks, it takes Electric damage.")
 
-            // Void
-
-
-            // Armor
-
-            // Mining
-            "soul_breaker" -> listOf( // Incompatible with mending
+            "soul_breaker" -> listOf(
                 "- Mining a block gives experience.")
             "strip_TODO" -> listOf(
                 "- Stripping a log, gives sticks 1-${level + 1} sticks.",
                 "- 10% chance to get saplings"
             )
 
-            "old_riposte" -> listOf( // WEAPON ONLY
+            "old_riposte" -> listOf(
                 "- After a successful weapon parry, your next weapon attack also reflects ${10 * level}%=[10 x level]",
                 "of the absorbed damage. (This attack has 0.2 seconds to complete).")
 
-
-            // Ranged
             "point_blank"-> listOf(
                 "- Increase damage against close ranged targets.")
 
-            // Charge/Piercing weapons
-
-            // Ideas: Bastion, Buttress, Safeguard
-
-
-
-            // Fallback
             else -> listOf("No description for $name")
         }
     }
 
     private fun ideas(level: Int, name: String) {
         val enchantIdeas = when(name) {
-            // TUNE BREAK POTION -> breaks I-frames
-            // More cursed enchantments and more curses
-            // Maybe a CURSED material that scales of curses
-            // Maybe SOLARIUM, in sunlight, more stats
-
-            // When you DIE YOU EXPLODE!!
-
-            // DODGE AN ATTACK WITH (IDK)
-            // If CAN SEE AND WITHIN 3 BLOCKS DODGE MELEE
-            // IF LINE OF SIGHT projectile
-            // DODGE
-            // COOLDOWN
-            // IF SOMETHING
-            // IDK
-            // LIGHTNING REFLEXES -> dodge attacks if within range?
-            // CLOSE COMBAT SPECIALIST -> less damage if close?
-
-            "adaptive_protection" -> listOf( // Max 4, Incompatible with other protection
+            "adaptive_protection" -> listOf(
                 "- Getting damaged by the same source reduces its amount by 4% up to ${5 * level}%=[level x 5]")
 
-
-            // Other
-            "magistrate" -> listOf( // Helmet
+            "magistrate" -> listOf(
                 "- TODO: Sounds cool though")
 
             "enshrouded" -> listOf(
                 "- ")
-            "enchantment_based_enchant" -> listOf( // 5 cost,
+            "enchantment_based_enchant" -> listOf(
                 "- Per each available enchantment point, increase Base Melee Damage by 0.25"
             )
-            "enchantment_based_enchant_p2" -> listOf( // Cost 5
+            "enchantment_based_enchant_p2" -> listOf(
                 "Each Free Point increases damage by 2%"
             )
 
-            // 1 cost
             "intrinsic" -> listOf(
                 "- ")
 
-
-            // Names for void:
-            // Evocation, Invocation, Invocative, Spectral Slash, void rift.
-            // Eldritch
-
-            "invocative" -> listOf( // Maybe can be another damage type
+            "invocative" -> listOf(
                 "- Attacking deals ${level * 15}%=[level x 15] Void Damage to the last enemy you have damaged.")
-            "evocation" -> listOf( // The previous enemy you have damaged
+            "evocation" -> listOf(
                 "- Attacking an enemy leaves behind a Void Rift. When ever you attack",
                 "any target within 1 block of the Rift also gets attacked.")
-
-            // When in moon do more attack damage,
-            // A curse that makes you hunger
 
             "insatiable_curse" -> listOf(
                 "Drain more hunger on use"
@@ -613,26 +528,21 @@ interface DescriptionManager {
             "bloodthirsty" -> listOf(
                 "- Increase Base Melee Damage by ${level * 0.1}=[level x 0.1] for each kill.",
                 "This effects stacks up to 50 times ${level * 0.1 * 50}"
-                // Every 30 seconds removes 1 stack
             )
 
-            // PROBABLY NOT
             "??" -> listOf(
                 "- Enemies that you attack have their current speed reduced by ${20 * level}%=[level x 20].")
 
-            // OLD/OUTDATED
-            "new_expedite" -> listOf( // 1 cost, Up to 5
-                "- Increase base mining speed by ${level * 4}=[level x 4].") // (4 base speed per level)
-            // idea -> When damaged, after 1.0 seconds apply that damage, taking damage resets this cooldown but stacks the damage.
+            "new_expedite" -> listOf(
+                "- Increase base mining speed by ${level * 4}=[level x 4].")
             "grit" -> listOf(
                 "Mitigate any damage taken; after [0.5 x level] seconds apply the stored damage to yourself and nearby entities.",
                 "Taking damage resets this cooldown but stacks the damage up to your [%] max health.")
 
-            // Removed
-            "old_aerosion_aspect" -> listOf( // Melee
+            "old_aerosion_aspect" -> listOf(
                 "- Apply a stack of Aerosion on hit. Up to a max of ${level}=[level].",
                 "- Aerosion deals 3.0 wind damage per stack every 1.5 seconds")
-            "tempest_splitter" -> listOf( // Melee
+            "tempest_splitter" -> listOf(
                 "- REMOVED")
 
             "chain_reaction_old" -> listOf(
@@ -645,7 +555,6 @@ interface DescriptionManager {
 
     private fun Double.format(digits: Int) = "%.${digits}f".format(this)
 
-    // Helper Functions
     private fun getGrayTextComponent(text: String): TextComponent {
         return Component
             .text(text)

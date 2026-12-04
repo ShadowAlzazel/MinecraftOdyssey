@@ -62,7 +62,6 @@ interface ChoiceManager {
         return RecipeChoice.ExactChoice(bukkitItem, dataItem)
     }
 
-    // Const
     fun woodChoices(): RecipeChoice {
         return RecipeChoice.itemType(
             ItemType.ACACIA_PLANKS, ItemType.BIRCH_PLANKS, ItemType.DARK_OAK_PLANKS,
@@ -71,11 +70,8 @@ interface ChoiceManager {
         )
     }
 
-
-    // Keys
     val materialKeys: Map<String, Map<Char, RecipeChoice>>
         get() = mapOf(
-            // Minecraft
             "wooden" to mapOf(
                 'X' to woodChoices(),
                 '|' to RecipeChoice.MaterialChoice(Material.STICK)
@@ -100,7 +96,6 @@ interface ChoiceManager {
                 'X' to RecipeChoice.MaterialChoice(Material.NETHERITE_INGOT),
                 '|' to RecipeChoice.MaterialChoice(Material.STICK)
             ),
-            // Odyssey
             "copper" to mapOf(
                 'X' to RecipeChoice.MaterialChoice(Material.COPPER_INGOT),
                 '|' to RecipeChoice.MaterialChoice(Material.STICK)

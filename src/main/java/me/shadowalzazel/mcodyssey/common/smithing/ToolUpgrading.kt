@@ -22,12 +22,10 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
 
     fun toolSmithingHandler(event: PrepareSmithingEvent) {
         val recipe = event.inventory.recipe
-        // Avoid Conflict with enchanting tomes
         if (recipe?.result?.type == Material.ENCHANTED_BOOK) return
         val inputMaterial = event.inventory.inputMineral ?: return
         val equipment = event.inventory.inputEquipment ?: return
         if (getItemMaterialType(equipment) in SmithingMaps.NOT_UPGRADEABLE) return
-        // Switch case
         when (inputMaterial.type) {
             Material.NETHERITE_INGOT -> netheriteUpgrading(event)
             Material.IRON_INGOT -> customUpgrading(event)
@@ -38,12 +36,9 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
 
     private fun netheriteUpgrading(event: PrepareSmithingEvent) {
         val equipment = event.inventory.inputEquipment ?: return
-        // Skip if empty model -> vanilla tool
         val oldModel = equipment.getData(DataComponentTypes.ITEM_MODEL) ?: return
-        //if (equipment.getData(DataComponentTypes.ITEM_MODEL) == null) return
         val upgradeMaterial = "netherite"
         val upgradeItemType = event.result?.type ?: return
-        // Upgrade the item
         val upgradedItem = toolUpgrader(equipment.withType(upgradeItemType), upgradeMaterial)
         modifyDamage(upgradedItem, 1.0)
         upgradedItem.updateToolTip()
@@ -56,15 +51,11 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
         event.result = ItemStack(Material.AIR)
         val equipment = event.inventory.inputEquipment ?: return
         val item = equipment.clone()
-        // Get ids
         val inputMaterialId = event.inventory.inputMineral?.getItemNameFromData() ?: return
         val templateId = event.inventory.inputTemplate?.getItemNameFromData() ?: return
-        // Cross-check
         if (SmithingMaps.GET_TEMPLATE_FROM_MATERIAL[inputMaterialId] != templateId) return
-        // Get upgrade path from the inputMaterial
         val upgradeMaterial = SmithingMaps.GET_UPGRADE_PATH[inputMaterialId] ?: return
         if (!itemIsUpgradeable(item, upgradeMaterial)) return
-        // Upgrade
         val upgradedItem = toolUpgrader(item, upgradeMaterial)
         when (upgradeMaterial) {
             "iridium" -> {
@@ -82,7 +73,6 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
             }
             "crystal_alloy" -> {
                 modifyDamage(upgradedItem, 1.0)
-                //rewardAdvancement(event.viewers, "odyssey/smith_crystal_alloy")
             }
             "titanium", "anodized_titanium" -> {
                 modifyDamage(upgradedItem, 1.0)
@@ -90,10 +80,8 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
                 rewardAdvancement(event.viewers, "odyssey/smith_titanium")
             }
         }
-        // Add ToolComponent
         val mineableTags = getMiningTags(getItemToolType(upgradedItem) ?: "none")
         if (mineableTags != null) toolMiningUpgrader(upgradedItem, upgradeMaterial)
-        // Finish
         upgradedItem.updateToolTip()
         event.result = upgradedItem
         event.inventory.result = upgradedItem
@@ -105,7 +93,6 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
         return true
     }
 
-    // Main method to upgrade
     private fun toolUpgrader(item: ItemStack, upgradeMaterial: String): ItemStack {
         val toolType = getItemToolType(item)!!
         val itemName = "${upgradeMaterial}_${toolType}"
@@ -129,7 +116,6 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
     }
 
     private fun modifyDamage(item: ItemStack, bonus: Double = 1.0) {
-        // Get Old Modifier
         val oldDamageModifier = item.itemMeta.getAttributeModifiers(Attribute.ATTACK_DAMAGE)?.first {
             it.name == AttributeTags.ITEM_BASE_ATTACK_DAMAGE
         } ?: return
@@ -137,7 +123,6 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
         val slots = EquipmentSlotGroup.MAINHAND
         val nameKey = NamespacedKey(Odyssey.instance, AttributeTags.ITEM_BASE_ATTACK_DAMAGE)
         val newMeta = item.itemMeta
-        // Set Meta Attribute
         newMeta.also {
             it.removeAttributeModifier(Attribute.ATTACK_DAMAGE, oldDamageModifier)
             val newModifier = AttributeModifier(nameKey, newDamage, AttributeModifier.Operation.ADD_NUMBER, slots)
@@ -148,7 +133,6 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
 
 
     private fun modifyAttackSpeed(item: ItemStack, speed: Double = 1.0) {
-        // Get Old Modifier
         val oldModifier = item.itemMeta.getAttributeModifiers(Attribute.ATTACK_SPEED)?.first {
             it.name == AttributeTags.ITEM_BASE_ATTACK_SPEED
         } ?: return
@@ -156,7 +140,6 @@ internal interface ToolUpgrading : EquipmentDataManager, ToolComponentHelper, Ad
         val slots = EquipmentSlotGroup.MAINHAND
         val nameKey = NamespacedKey(Odyssey.instance, AttributeTags.ITEM_BASE_ATTACK_SPEED)
         val newMeta = item.itemMeta
-        // Set Meta Attribute
         newMeta.also {
             it.removeAttributeModifier(Attribute.ATTACK_SPEED, oldModifier)
             val newModifier = AttributeModifier(nameKey, newSpeed, AttributeModifier.Operation.ADD_NUMBER, slots)
