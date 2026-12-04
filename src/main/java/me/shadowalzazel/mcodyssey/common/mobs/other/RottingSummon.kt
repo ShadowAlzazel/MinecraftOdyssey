@@ -4,7 +4,6 @@ import me.shadowalzazel.mcodyssey.common.mobs.base.OdysseyMob
 import org.bukkit.Location
 import org.bukkit.World
 import org.bukkit.entity.EntityType
-import org.bukkit.entity.HumanEntity
 import org.bukkit.entity.Zombie
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType

@@ -1,6 +1,5 @@
 package me.shadowalzazel.mcodyssey.common.boss
 
-import me.shadowalzazel.mcodyssey.Odyssey
 import org.bukkit.Location
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Item
@@ -51,8 +50,6 @@ object BossManager {
     }
 
     fun bossFor(entity: Entity): OdysseyBoss? = active[entity.uniqueId]
-
-    fun activeBosses(): Collection<OdysseyBoss> = active.values.toList()
 
     fun keys(): List<String> = factories.keys.sorted()
 

@@ -294,17 +294,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         if (attacker is Player) SUCCESSFUL_BLOCK_TIMER.remove(attacker.uniqueId)
     }
 
-    fun mainMeleeBlockHandler(event: EntityDamageByEntityEvent) {
-        val projectile = event.damager as? Projectile ?: return
-        val blocker = event.entity as? LivingEntity ?: return
-        val blocked = resolveBlockedAttack(event) ?: return
-        val level = blocked.item.enchantments.entries
-            .firstOrNull { it.key.getNameId() == "mirror_force" }?.value ?: return
-
-        event.isCancelled = true
-        mirrorForceEnchantment(blocker, projectile, level)
-    }
-
     @EventHandler
     fun mainMeleeDeathHandler(event: EntityDeathEvent) {
         if (event.entity.killer !is LivingEntity) return
@@ -968,46 +957,6 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         val flatDamage = maxHealth * (0.05F * level)
         if (isBelowHalf) return (flatDamage * 2.0F).toFloat()
         return (flatDamage).toFloat()
-    }
-
-    private fun mirrorForceEnchantment(
-        blocker: LivingEntity,
-        projectile: Projectile,
-        level: Int) {
-        val speed = projectile.velocity.length()
-        val shooter = projectile.shooter as? LivingEntity
-        val dir = if (shooter != null && shooter.isValid)
-            shooter.eyeLocation.toVector().subtract(projectile.location.toVector()).normalize()
-        else
-            projectile.velocity.clone().normalize().multiply(-1.0)
-        projectile.shooter = blocker
-        projectile.velocity = dir.multiply(speed * 0.40 * level)
-    }
-
-    private fun oldMirrorForceEnchantment(
-        defender: LivingEntity,
-        projectile: Entity?,
-        level: Int
-    ) {
-        if (projectile == null) return
-        val currentVelocity = projectile.velocity
-        val currentSpeed = projectile.velocity.length()
-        if (currentSpeed <= 0.0) return
-
-        val hasShield = defender.equipment?.itemInMainHand?.type == Material.SHIELD
-        val isBlocking = if (defender is Player) defender.isBlocking && hasShield else hasShield
-        if (projectile is Projectile && isBlocking) {
-            val shieldNormal = defender.location.direction.normalize()
-
-            val dot = currentVelocity.dot(shieldNormal)
-            val reflectedVelocity = currentVelocity.clone()
-                .subtract(shieldNormal.multiply(2.0 * dot))
-                .normalize()
-
-            val newSpeed = currentSpeed * (level * 0.4F)
-            projectile.velocity = reflectedVelocity.multiply(newSpeed)
-            projectile.shooter = defender
-        }
     }
 
     private fun magicAspectEnchantment(

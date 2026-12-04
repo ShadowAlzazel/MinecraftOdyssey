@@ -82,13 +82,6 @@ interface EquipmentGenerator : ToolMaker, ItemToolTipManager {
         return ArmorTrim(materials.random(), patterns.random())
     }
 
-    private fun createWeaponPartsData(pattern: String, toolType: String): CustomModelData.Builder {
-        val pat = { name: String -> "${pattern}_${name}"}
-        val parts = mutableListOf(toolType, pat("blade"), pat("handle"), pat("hilt"), pat("pommel"), "no_trim")
-        val customData = CustomModelData.customModelData().addStrings(parts)
-        return customData
-    }
-
     private fun createDataArmorSet(material: String): List<ItemStack> {
         val lootItem = { name: String -> LootTableManager.createItemStackFromItemTable("${material}_${name}")}
         val dataItems = listOf(lootItem("helmet"), lootItem("chestplate"), lootItem("leggings"), lootItem("boots"))

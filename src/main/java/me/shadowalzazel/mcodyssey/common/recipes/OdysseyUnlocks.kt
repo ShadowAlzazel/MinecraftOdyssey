@@ -11,12 +11,6 @@ object OdysseyUnlocks {
     private fun armorSet(prefix: String) =
         listOf("helmet", "chestplate", "leggings", "boots").map { "${prefix}_$it" }
 
-    private fun toolSet(prefix: String) =
-        listOf("sword", "pickaxe", "axe", "shovel", "hoe", "spear").map { "${prefix}_$it" }
-
-    private fun allWeapons(material: ToolMaterial) =
-        ToolType.getOdysseyTypes().map { "${material.nameId}_${it.toolName}" }
-
     fun register() {
         RecipeUnlocks.clear()
         RecipeUnlocks.debug = false

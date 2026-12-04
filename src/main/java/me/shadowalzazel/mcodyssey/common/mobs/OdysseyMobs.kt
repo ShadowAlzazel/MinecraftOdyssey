@@ -36,14 +36,8 @@ object OdysseyMobs {
 
     val ids: Set<String> get() = registry.keys
 
-    fun isRegistered(id: String): Boolean = registry.containsKey(id)
-
     fun spawn(id: String, world: World, location: Location): Entity? {
         return registry[id]?.spawn(world, location)
-    }
-
-    fun spawnOrThrow(id: String, world: World, location: Location): Entity {
-        return spawn(id, world, location) ?: error("No Odyssey mob registered with id '$id'")
     }
 
 }

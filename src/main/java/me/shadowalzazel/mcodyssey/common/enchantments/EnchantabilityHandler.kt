@@ -1,15 +1,10 @@
 package me.shadowalzazel.mcodyssey.common.enchantments
 
-import io.papermc.paper.datacomponent.DataComponentType
-import io.papermc.paper.datacomponent.DataComponentTypes
-import io.papermc.paper.datacomponent.item.ItemEnchantments
 import me.shadowalzazel.mcodyssey.util.DataTagManager
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemStack
-import kotlin.collections.component1
-import kotlin.collections.component2
 
 interface EnchantabilityHandler : EnchantmentManager, DescriptionManager, DataTagManager {
     fun Enchantment.enchantabilityCost(level: Int = 1): Int {
@@ -23,10 +18,6 @@ interface EnchantabilityHandler : EnchantmentManager, DescriptionManager, DataTa
 
     fun ItemStack.getMaxEnchantabilityPoints(): Int {
         return itemEnchantabilityPoints(this)
-    }
-
-    fun ItemStack.setMaxEnchantabilityPoints(amount: Int) {
-        setIntTag(ItemDataTags.EXTRA_ENCHANTABILITY_POINTS, amount)
     }
 
     fun ItemStack.getUsedEnchantabilityPoints(): Int {

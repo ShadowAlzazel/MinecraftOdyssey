@@ -1,7 +1,6 @@
 package me.shadowalzazel.mcodyssey.common.effects
 
 import me.shadowalzazel.mcodyssey.util.constants.EffectTags
-import org.bukkit.Color
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.Particle

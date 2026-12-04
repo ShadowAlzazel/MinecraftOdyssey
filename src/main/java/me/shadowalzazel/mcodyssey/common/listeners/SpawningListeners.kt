@@ -3,7 +3,6 @@ package me.shadowalzazel.mcodyssey.common.listeners
 import io.papermc.paper.registry.RegistryKey
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.api.RegistryTagManager
-import me.shadowalzazel.mcodyssey.common.boss.BossManager
 import me.shadowalzazel.mcodyssey.common.mobs.MobFactory
 import me.shadowalzazel.mcodyssey.common.mobs.SpawnProfiles
 import me.shadowalzazel.mcodyssey.common.mobs.SpawnRegistry

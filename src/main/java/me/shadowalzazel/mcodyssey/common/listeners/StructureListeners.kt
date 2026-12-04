@@ -15,8 +15,6 @@ import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerTeleportEvent
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
-import org.bukkit.structure.Structure
-import org.bukkit.util.Vector
 
 object StructureListeners : Listener, StructureHelper {
 

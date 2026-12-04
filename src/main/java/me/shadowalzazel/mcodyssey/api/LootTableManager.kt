@@ -34,19 +34,6 @@ object LootTableManager : RegistryTagManager {
         return items.first()
     }
 
-    private fun getItemsFromResource(name: String, namespace: String): MutableCollection<ItemStack> {
-        val lootTableKey: ResourceKey<NmsLootTable> = newLootKey(name, namespace)
-        val lootTable = CraftLootTable.minecraftToBukkit(lootTableKey)
-        val contextBuilder = LootContext.Builder(Odyssey.instance.overworld.spawnLocation).apply {
-            lootedEntity(null)
-            luck(0F)
-            killer(null)
-        }
-        val context = contextBuilder.build()
-        val items = lootTable.populateLoot(Random(0L), context)
-        return items
-    }
-
     fun createItemStackFromItemTable(name: String): ItemStack {
         return singleItemFromResource("item/$name", "odyssey")
     }
@@ -69,14 +56,6 @@ object LootTableManager : RegistryTagManager {
     }
 
     fun generateItemFromLootTable(name: String, namespace: String = "odyssey"): ItemStack {
-        return singleItemFromResource(name, namespace)
-    }
-
-    private fun getMinecraftLoot(name: String): ItemStack {
-        return singleItemFromResource(name, "minecraft")
-    }
-
-    private fun getCustomLoot(name: String, namespace: String): ItemStack {
         return singleItemFromResource(name, namespace)
     }
 

@@ -3,7 +3,6 @@ package me.shadowalzazel.mcodyssey.common.items.custom
 import me.shadowalzazel.mcodyssey.common.items.ItemConstructor.GenericItemConstructor
 import me.shadowalzazel.mcodyssey.util.constants.CustomColors
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
 

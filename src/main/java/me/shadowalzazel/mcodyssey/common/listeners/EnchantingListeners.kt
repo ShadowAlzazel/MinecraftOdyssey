@@ -25,7 +25,6 @@ import org.bukkit.inventory.EnchantingInventory
 import org.bukkit.inventory.GrindstoneInventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.EnchantmentStorageMeta
-import org.bukkit.inventory.meta.Repairable
 import java.util.*
 
 @Suppress("UnstableApiUsage")

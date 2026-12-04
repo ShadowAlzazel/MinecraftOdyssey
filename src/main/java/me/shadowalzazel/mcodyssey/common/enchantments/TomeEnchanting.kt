@@ -1,6 +1,5 @@
 package me.shadowalzazel.mcodyssey.common.enchantments
 
-import io.papermc.paper.datacomponent.DataComponentType
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.ItemEnchantments
 import me.shadowalzazel.mcodyssey.api.AdvancementManager
@@ -16,9 +15,6 @@ import org.bukkit.entity.HumanEntity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
-import org.bukkit.inventory.meta.Damageable
-import org.bukkit.inventory.meta.EnchantmentStorageMeta
-import org.bukkit.inventory.meta.Repairable
 
 @Suppress("UnstableApiUsage")
 internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, ItemToolTipManager {

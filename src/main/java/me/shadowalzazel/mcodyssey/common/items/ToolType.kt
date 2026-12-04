@@ -79,20 +79,10 @@ enum class ToolType(
             SCYTHE,
             BATTLESAW)
         fun getOdysseyTypes(): List<ToolType> = ODYSSEY
-
-        fun getFromName(name: String): ToolType? = entries.find { name == it.toolName }
     }
 
     fun canParry(): Boolean {
         return WeaponMaps.CAN_PARRY.contains(this.toolName)
-    }
-
-    fun isThrowable(): Boolean {
-        return WeaponMaps.THROWABLE.contains(this.toolName)
-    }
-
-    fun isDualWieldable(): Boolean {
-        return WeaponMaps.DUAL_WIELDABLE.contains(this.toolName)
     }
 
     fun hasSwingAnimation(): Boolean {

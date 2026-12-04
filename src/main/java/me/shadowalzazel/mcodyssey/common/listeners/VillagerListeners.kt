@@ -2,7 +2,6 @@ package me.shadowalzazel.mcodyssey.common.listeners
 
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
-import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.api.RegistryTagManager
 import me.shadowalzazel.mcodyssey.datagen.RecipeManager
 import org.bukkit.NamespacedKey

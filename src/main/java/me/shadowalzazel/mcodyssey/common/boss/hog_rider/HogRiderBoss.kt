@@ -90,11 +90,6 @@ class HogRider(
         reinforcements += brute
     }
 
-    private fun clearReinforcements() {
-        reinforcements.forEach { if (it.isValid) it.remove() }
-        reinforcements.clear()
-    }
-
     override fun createEntity(location: Location): LivingEntity {
         val world = location.world
 

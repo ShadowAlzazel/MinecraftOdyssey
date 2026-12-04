@@ -36,9 +36,6 @@ import org.bukkit.potion.PotionEffectType
 
 object ItemListeners : Listener, EnchantabilityHandler, RegistryTagManager {
 
-    private fun ItemStack.hasMaterialType(type: String): Boolean =
-        getStringTag(ItemDataTags.MATERIAL_TYPE) == type || getItemNameId().contains(type)
-
     @EventHandler
     fun playerItemInteractEntityHandler(event: PlayerInteractAtEntityEvent) {
         val item = event.player.inventory.itemInMainHand

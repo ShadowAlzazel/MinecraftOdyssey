@@ -6,7 +6,6 @@ import org.bukkit.World
 import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.HumanEntity
-import org.bukkit.entity.Pig
 
 
 object Doppelganger : OdysseyMob(

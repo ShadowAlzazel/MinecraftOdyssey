@@ -1,7 +1,5 @@
 package me.shadowalzazel.mcodyssey.common.boss
 
-import me.shadowalzazel.mcodyssey.common.boss.hog_rider.ShockwaveSmashAttack
-import org.bukkit.Sound
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.plugin.java.JavaPlugin

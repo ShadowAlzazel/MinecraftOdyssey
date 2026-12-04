@@ -1,8 +1,5 @@
 package me.shadowalzazel.mcodyssey.common.alchemy
 
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.api.AdvancementManager
 import me.shadowalzazel.mcodyssey.common.alchemy.utility.CauldronRunner
@@ -30,14 +27,6 @@ interface CauldronManager : AdvancementManager {
     private fun recipeFinder(items: MutableCollection<Item>, fuel: Material): CauldronAlchemyRecipe? {
         return CauldronRecipes.allRecipes.find {
             it.validateRecipe(items, fuel)
-        }
-    }
-
-    @OptIn(DelicateCoroutinesApi::class)
-    private fun asyncRecipeSearcher(items: MutableCollection<Item>, fuel: Material) {
-        GlobalScope.launch {
-            val recipe = recipeFinder(items, fuel)
-            if (recipe != null) CauldronRunner(recipe, items).runTask(Odyssey.instance)
         }
     }
 

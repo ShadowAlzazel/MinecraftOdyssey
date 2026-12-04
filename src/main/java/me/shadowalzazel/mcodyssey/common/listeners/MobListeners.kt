@@ -1,6 +1,5 @@
 package me.shadowalzazel.mcodyssey.common.listeners
 
-import io.papermc.paper.entity.LookAnchor
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.common.tasks.mob_tasks.PiglinRallyTask
 import me.shadowalzazel.mcodyssey.util.DataTagManager
@@ -9,9 +8,7 @@ import org.bukkit.Material
 import org.bukkit.MusicInstrument
 import org.bukkit.Sound
 import org.bukkit.entity.Boat
-import org.bukkit.entity.EntityType
 import org.bukkit.entity.LivingEntity
-import org.bukkit.entity.Monster
 import org.bukkit.entity.Piglin
 import org.bukkit.entity.PiglinBrute
 import org.bukkit.entity.Player

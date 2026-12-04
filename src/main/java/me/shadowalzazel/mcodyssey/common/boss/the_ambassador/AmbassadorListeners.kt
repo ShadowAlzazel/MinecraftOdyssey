@@ -1,6 +1,5 @@
 package me.shadowalzazel.mcodyssey.common.boss.the_ambassador
 
-import com.destroystokyo.paper.event.player.PlayerElytraBoostEvent
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import org.bukkit.Particle
 import org.bukkit.Sound
@@ -9,10 +8,7 @@ import org.bukkit.damage.DamageType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.EntityDamageByEntityEvent
-import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.entity.FireworkExplodeEvent
-import org.bukkit.event.player.PlayerDropItemEvent
 import kotlin.math.pow
 
 object AmbassadorListeners: Listener {
