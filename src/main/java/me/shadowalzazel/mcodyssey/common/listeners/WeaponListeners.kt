@@ -143,6 +143,15 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         }
     }
 
+    /**
+     * Damage-type attributes on top of the weapon's base hit, each from its own map keyed on
+     * weapon type (no entry = no effect). All scale with attack charge.
+     *   Piercing    up to `pierce` damage becomes true damage, capped at the target's armor.
+     *   Lacerating  flat bonus reduced by armor: max(lac - armor, 0). Strong vs light targets.
+     *   Bludgeoning flat bonus that grows with armor: min(blunt, armor / 2). Strong vs heavy.
+     * Lacerate and bludgeon feed event damage so crits scale them; piercing goes straight to
+     * health so armor can't soften it.
+     */
     private fun applyDamageAttributes(ctx: WeaponContext, weaponType: String) {
         val victim = ctx.victim
         if (victim.isDead) return

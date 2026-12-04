@@ -7,6 +7,14 @@ import me.shadowalzazel.mcodyssey.common.arcane.runes.DomainRune
 import me.shadowalzazel.mcodyssey.common.arcane.runes.ModifierRune
 import org.bukkit.entity.LivingEntity
 
+/**
+ * Runs a linear rune sequence, left to right. Each casting rune fires a sub-cast, and the runes
+ * after it continue from wherever that cast ended (impact point, entity hit, ...).
+ *
+ * Chaining uses a completion callback, not polling: synchronous forms (Beam, Zone, Disperse)
+ * finish immediately, projectiles (Ball, Bolt) finish on impact. That is what lets
+ * `[Bolt, Next, Zone]` wait for the bolt to land before dropping the zone on it.
+ */
 class ArcaneSpell(
     val source: ArcaneSource,
     private val originalContext: CastingContext,

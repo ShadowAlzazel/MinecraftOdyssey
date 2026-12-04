@@ -25,6 +25,7 @@ enum class TargetMode {
     SELF
 }
 
+// One entry in a boss's attack rotation: attack, weight, targeting and an optional line.
 class AttackOption(
     val weight: Int,
     val attack: BossAttack,

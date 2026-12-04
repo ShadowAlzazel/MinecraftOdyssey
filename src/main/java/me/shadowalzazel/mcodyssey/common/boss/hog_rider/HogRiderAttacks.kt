@@ -107,6 +107,11 @@ class ShockwaveSmashAttack(
     }
 }
 
+/**
+ * Seats reinforcements on blocks in a ring around the arena centre (e.g. coliseum stands).
+ * Walks the ring's circumference only and stops once it has enough spots; anything it can't
+ * seat spawns near the boss.
+ */
 class SummonReinforcementsAttack(
     private val count: IntRange = 3..4,
     private val ringRadius: Double = 25.0,

@@ -84,9 +84,11 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
     }
 
     private val meleeDamageEnchantmentsMap: Map<String, (MeleeEnchantContext) -> Unit> = mapOf(
+        // base multipliers
         "counterattack"    to { c -> c.mods.base *= counterattackModifyEnchantment(c.attacker, c.level) },
         "riposte"          to { c -> c.mods.base *= riposteAttackModifyEnchantment(c.attacker, c.level) },
 
+        // percent (summed, applied as 1 + percent)
         "backstabber"      to { c -> c.mods.percent += backstabberEnchantment(c.attacker, c.victim, c.level) },
         "besiege"          to { c -> c.mods.percent += besiegeEnchantment(c.attacker, c.level) },
         "brutality_curse"  to { c -> c.mods.percent += brutalityCurseEnchantment(c.attacker, c.level) },
@@ -103,8 +105,10 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         "void_strike"      to { c -> c.mods.percent += voidStrikeEnchantment(c.attacker, c.victim, c.level) },
         "vengeful"         to { c -> c.mods.percent += vengefulEnchantment(c.attacker, c.victim, c.level) },
 
+        // flat (added before percent)
         "life_force"       to { c -> c.mods.flat += lifeForceEnchantment(c.attacker, c.level) },
 
+        // post-percent multipliers (applied last)
         "flame_edge"       to { c -> c.mods.postPercent -= flameEdgeEnchantment(c.attacker, c.victim, c.eventDamage, c.level) },
         "magic_aspect"     to { c -> c.mods.postPercent -= magicAspectEnchantment(c.attacker, c.victim, c.eventDamage, c.level) },
         "rupture"          to { c -> c.mods.postPercent -= ruptureEnchantment(c.attacker, c.victim, c.eventDamage, c.level) },

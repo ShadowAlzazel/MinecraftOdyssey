@@ -4,6 +4,14 @@ import me.shadowalzazel.mcodyssey.util.AttributeManager
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason
 
+/**
+ * An immutable, composable bundle of attribute modifiers, declared once and applied anywhere:
+ *     val EDGE = statProfile {
+ *         attack(3.0, AttributeTags.MOB_EDGE_ATTACK_BONUS)
+ *         health(15.0, AttributeTags.MOB_EDGE_HEALTH_BONUS)
+ *     }
+ *     EDGE.applyTo(mob)
+ */
 class StatProfile private constructor(private val ops: List<(LivingEntity) -> Unit>) {
 
     fun applyTo(mob: LivingEntity) = ops.forEach { it(mob) }

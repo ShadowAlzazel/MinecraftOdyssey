@@ -75,6 +75,11 @@ class ArcaneTarget(
     }
 }
 
+/**
+ * The element of a spell; fixed once casting starts. Each element overrides
+ * affectEntity (default: scaled damage) and affectBlock (default: nothing), so a new element
+ * is just a new `data object`.
+ */
 sealed class ArcaneSource(
     val name: String,
     val damageType: DamageType,
@@ -140,6 +145,7 @@ sealed class ArcaneSource(
         }
     }
 
+    // Burns entities and ignites the space above a struck block.
     data object Fire : ArcaneSource("fire", DamageType.ON_FIRE, Particle.FLAME) {
         override val damageMultiplier = 2.0
 
@@ -154,6 +160,7 @@ sealed class ArcaneSource(
         }
     }
 
+    // Chills entities, freezes water and glazes lava.
     data object Frost : ArcaneSource("frost", DamageType.FREEZE, Particle.SNOWFLAKE) {
         override val damageMultiplier = 2.0
 
@@ -171,10 +178,12 @@ sealed class ArcaneSource(
         }
     }
 
+    // Reliable baseline: high scaling, no side effects.
     data object Magic : ArcaneSource("magic", DamageType.MAGIC, Particle.WITCH) {
         override val damageMultiplier = 3.0
     }
 
+    // Double damage to undead; mends the living.
     data object Radiant : ArcaneSource("radiant", DamageType.MAGIC, Particle.WAX_OFF) {
         override val damageMultiplier = 2.0
 
@@ -188,6 +197,7 @@ sealed class ArcaneSource(
         }
     }
 
+    // True damage: lowers health directly, ignoring armour and resistance.
     data object Soul : ArcaneSource("soul", DamageType.MAGIC, Particle.SCULK_SOUL) {
         override val damageMultiplier = 1.0
 
@@ -198,6 +208,7 @@ sealed class ArcaneSource(
         }
     }
 
+    // Knocks entities back and blasts loose blocks into debris.
     data object Aero : ArcaneSource("aero", DamageType.MAGIC, Particle.SMALL_GUST) {
         override val damageMultiplier = 2.0
 
@@ -211,6 +222,7 @@ sealed class ArcaneSource(
         }
     }
 
+    // Blinks entities away and unmakes blocks without drops.
     data object Void : ArcaneSource("void", DamageType.OUT_OF_WORLD, Particle.ENCHANT) {
         override val damageMultiplier = 3.0
 

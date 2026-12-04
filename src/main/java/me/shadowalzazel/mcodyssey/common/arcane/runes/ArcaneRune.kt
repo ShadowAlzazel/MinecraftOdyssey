@@ -239,6 +239,7 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
 
     }
 
+    // Cast location goes back to the original cast.
     data object Origin : DomainRune() {
         override val name = "origin"
         override val displayName = "Origin"
@@ -249,6 +250,7 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
         override val displayName = "Kernel"
     }
 
+    // Cast location moves to the current target location.
     data object Next : DomainRune() {
         override val name = "next"
         override val displayName = "Next"
@@ -269,6 +271,7 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
         override val displayName = "Self"
     }
 
+    // Target becomes the nearest entity.
     data object Nearby : DomainRune() {
         override val name = "nearby"
         override val displayName = "Nearby"
@@ -284,6 +287,7 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
         override val displayName = "Seek"
     }
 
+    // Finds a new entity or location that isn't the current one.
     data object Differ : DomainRune() {
         override val name = "differ"
         override val displayName = "Differ"
@@ -294,6 +298,7 @@ sealed class DomainRune : ArcaneRune(), RayTracerAndDetector {
         override val displayName = "Omni"
     }
 
+    // Swaps cast and target.
     data object Swap : DomainRune() {
         override val name = "swap"
         override val displayName = "Swap"
@@ -339,11 +344,13 @@ sealed class AugmentRune : ArcaneRune() {
         }
     }
 
+    // Re-runs with the original casting context (unlike Origin, the target is restored too).
     data object Repeat : AugmentRune() {
         override val name = "repeat"
         override val displayName = "Repeat"
     }
 
+    // Like a musical coda: jumps back to the start once, ignoring codas.
     data object Coda : AugmentRune() {
         override val name = "coda"
         override val displayName = "coda"
@@ -423,12 +430,14 @@ sealed class ModifierRune : ArcaneRune() {
         override val value = 0.0
     }
 
+    // Potency of the manifestation (damage).
     class Amplify(value: Double?) : ModifierRune() {
         override val name = "amplify"
         override val displayName = "amplify"
         override val value = value ?: 0.0
     }
 
+    // Precision of the manifestation.
     class Convergence(value: Double?) : ModifierRune() {
         override val name = "convergence"
         override val displayName = "Convergence"

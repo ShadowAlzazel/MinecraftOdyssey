@@ -105,6 +105,7 @@ object RangedListeners : Listener, EnchantmentManager {
         "vulnerocity"       to { c -> vulnerocityEnchantmentShoot(c.projectile, c.level) },
     )
 
+    // On hit: (base + flat) * (1 + percent) * postPercent. Entries here are flat.
     private val projectileDamageEnchantmentsMap: Map<String, (ProjectileDamageContext) -> Unit> = mapOf(
         EntityTags.AMBUSH_ARROW           to { c -> c.mods.percent += ambushEnchantmentHit(c.projectile, c.victim) },
         EntityTags.BALLISTICS_ARROW       to { c -> c.mods.percent += ballisticsEnchantmentHit(c.projectile) },

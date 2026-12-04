@@ -10,6 +10,7 @@ import org.bukkit.damage.DamageType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.scheduler.BukkitRunnable
 
+// Aerosion (aero erosion): each hit adds a stack up to the max; every 1.5 s deals stacks x 2.0.
 @Suppress("UnstableApiUsage")
 class AerosionTask(
     private val entity: LivingEntity,

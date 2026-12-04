@@ -33,6 +33,11 @@ interface GiftReceiver {
     fun onGift(giver: Player, item: Item)
 }
 
+/**
+ * Register each boss once in onEnable, then summon by key:
+ *     BossManager.register("ambassador") { plugin, loc -> TheAmbassador(plugin, loc) }
+ *     BossManager.summon(plugin, "ambassador", location)
+ */
 object BossManager {
 
     private val factories = mutableMapOf<String, (JavaPlugin, Location) -> OdysseyBoss>()

@@ -17,6 +17,10 @@ import org.bukkit.plugin.java.JavaPlugin
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 
+/**
+ * The Hog Rider: a mace-swinging Piglin Brute on a baby Hoglin. The Brute's health drives the
+ * bar and its death ends the fight; the Hoglin is a tracked mount cleaned up with it.
+ */
 class HogRider(
     plugin: JavaPlugin,
     private val spawnLocation: Location,

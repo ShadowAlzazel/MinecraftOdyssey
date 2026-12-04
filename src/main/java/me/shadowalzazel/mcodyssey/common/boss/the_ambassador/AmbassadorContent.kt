@@ -46,6 +46,8 @@ enum class AmbassadorLine : DialogueKey {
     override val id: String get() = name
 }
 
+// Speech: every line the Ambassador can say. Names say when a line fires; add variants freely
+// (one is picked at random). Tokens: <player>, <host>.
 object AmbassadorDialogue {
 
     private val PINK = TextColor.color(255, 85, 255)
@@ -134,6 +136,8 @@ object AmbassadorDialogue {
         pack.send(audience, line, vars)
 }
 
+// Gift economy: each entry sets how a gift shifts likeness and patience, the line it triggers,
+// and the reward. Rewards run in a [GiftContext] so they can branch on appeasement or rank.
 class GiftContext(
     val player: Player,
     val boss: TheAmbassador,

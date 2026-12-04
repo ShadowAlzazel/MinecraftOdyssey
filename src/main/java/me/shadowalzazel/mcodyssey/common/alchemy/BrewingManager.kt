@@ -19,6 +19,16 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionType
 
 interface BrewingManager : RegistryTagManager, DataTagManager {
+    // Ingredient reference
+    //   Prismarine Crystals  -> Potion Vial   (own model, name and stack size)
+    //   Diamond              -> Upgraded+     (amplifier +1, shorter duration)
+    //   Honey Bottle         -> Extended+     (longer duration)
+    //   Experience Bottle    -> Aura
+    //   Fire Charge          -> Blast
+    //   Gunpowder            -> Splash        (type change, contents kept)
+    //   Dragon Breath        -> Lingering     (type change, contents kept)
+    //   Redstone / Glowstone -> model change only on a plain potion
+    //   Popped Chorus Fruit  -> Concoction
     fun customBrewingHandler(event: BrewEvent) {
         if (event.contents.ingredient == null) return
         brewedCustomPotion(event)

@@ -14,6 +14,10 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import java.util.*
 
+/**
+ * The Ambassador: an envoy you can appease with gifts or provoke into a fight. Speech and the
+ * gift table live in AmbassadorContent.kt; this file is the trading state machine.
+ */
 class TheAmbassador(
     plugin: JavaPlugin,
     private val spawnLocation: Location,

@@ -12,6 +12,13 @@ import java.util.concurrent.ThreadLocalRandom
 
 private fun chance(percent: Int) = ThreadLocalRandom.current().nextInt(100) < percent
 
+/**
+ * What happens to a spawner mob inside a structure, in order:
+ *   1. every matching archetype runs (they stack: a trial elite can also be a giant)
+ *   2. if none matched, the fallback runs
+ *   3. handler tags are added
+ *   4. the structure-wide baseline buff lands on top
+ */
 class StructureSpawnProfile(
     val key: String,
     private val archetypes: List<MobArchetype> = emptyList(),

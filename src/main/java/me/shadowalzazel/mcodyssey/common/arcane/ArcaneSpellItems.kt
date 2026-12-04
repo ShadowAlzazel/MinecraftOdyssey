@@ -10,6 +10,14 @@ import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
+/**
+ * Entry points for the rune-spell items. Each resolves a source, builds a caster context and
+ * hands off to [ArcaneCasting].
+ *   spell scroll used -> castScroll(entity, scroll)
+ *   arcane pen used   -> openPenWriter(player, pen)   (interact, not consume)
+ *   wand used         -> castWand(entity)
+ *   scepter used      -> castScepter(entity)
+ */
 object ArcaneSpellItems {
     fun castScroll(caster: LivingEntity, scroll: ItemStack): Boolean =
         ArcaneCasting.castFromItem(scroll, ArcaneCasting.basicContext(caster))

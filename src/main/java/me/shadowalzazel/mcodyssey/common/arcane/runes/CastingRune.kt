@@ -23,7 +23,25 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/**
+ * Casting runes are the forms a spell takes. They read defaults and modifiers from a
+ * [CastingBuilder] and manifest the [ArcaneSource] into the world.
+ *
+ * A form reports when it finishes so the spell can chain on. Synchronous forms finish
+ * automatically; a form still working after manifest() (a projectile in flight) sets
+ * [defersCompletion] and calls onComplete itself.
+ *
+ * Adding a casting rune:
+ *   1. `class Foo : CastingRune()` with name and displayName.
+ *   2. build(): set the default builder fields it uses (modifiers add on top).
+ *   3. manifest(): do the effect and set context.targetLocation / context.target to where the
+ *      form ends, so the next rune continues from there.
+ *   4. If it finishes later, set defersCompletion = true and call onComplete() on resolve.
+ *   5. Register its name in ArcaneRune.fromNameID().
+ */
 sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, VectorParticles {
+    // Shared particle traveller for Ball and Bolt. On impact it updates the context and calls
+    // onResolve, so the next rune continues from the impact point.
     class ArcaneProjectile(
         private val source: ArcaneSource,
         private val context: CastingContext,
@@ -127,6 +145,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
     protected fun CastingContext.filteredLivingIgnores(): List<LivingEntity> =
         ignoredTargets.mapNotNull { it.entityTarget as? LivingEntity }
 
+    // POINT: single-target tap at the current target.
     class Point : CastingRune() {
         override val name = "point"
         override val displayName = "Point"
@@ -149,6 +168,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // BEAM: straight ray. Wide -> wider, Range -> longer.
     class Beam : CastingRune() {
         override val name = "beam"
         override val displayName = "Beam"
@@ -201,6 +221,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // DISPERSE: cone. Wide -> angle, Range -> length, Invert -> converging cone (apex at the target).
     class Disperse : CastingRune() {
         override val name = "disperse"
         override val displayName = "Disperse"
@@ -259,6 +280,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // BALL: slow floaty orb, no gravity, big trail.
     class Ball : CastingRune() {
         override val name = "ball"
         override val displayName = "Ball"
@@ -278,6 +300,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // BOLT: fast dart, tight trail. Gravity makes it arc.
     class Bolt : CastingRune() {
         override val name = "bolt"
         override val displayName = "Bolt"
@@ -297,6 +320,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // ZONE: area burst at the target. Wide -> radius.
     class Zone : CastingRune() {
         override val name = "zone"
         override val displayName = "Zone"
@@ -334,6 +358,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // RAIN: falling drops over the target area. Wide -> radius. Drops don't continue the chain.
     class Rain : CastingRune() {
         override val name = "rain"
         override val displayName = "Rain"
@@ -365,6 +390,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // WAVE: expanding ring that damages and knocks back. Range -> max radius, Wide -> band, Speed -> ring speed.
     class Wave : CastingRune() {
         override val name = "wave"
         override val displayName = "Wave"
@@ -457,6 +483,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // WALL: standing plane from caster toward target. Range -> length, Wide -> height. Re-applies while entities stay inside.
     class Wall : CastingRune() {
         override val name = "wall"
         override val displayName = "Wall"
@@ -557,6 +584,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // SLASH: instant line across the look direction, applied once. The flat sibling of Wall.
     class Slash : CastingRune() {
         override val name = "slash"
         override val displayName = "Slash"
@@ -606,6 +634,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // ERUPT: geyser column at the target. Range -> height, Wide -> radius, Amplify -> damage. Launches what it hits.
     class Erupt : CastingRune() {
         override val name = "erupt"
         override val displayName = "Erupt"
@@ -691,6 +720,7 @@ sealed class CastingRune : ArcaneRune(), RayTracerAndDetector, AttackHelper, Vec
         }
     }
 
+    // VORTEX: tornado funnel. Range -> height, Wide -> crown radius, Speed -> spin, Invert -> direction. Drags, lifts and strikes.
     class Vortex : CastingRune() {
         override val name = "vortex"
         override val displayName = "Vortex"

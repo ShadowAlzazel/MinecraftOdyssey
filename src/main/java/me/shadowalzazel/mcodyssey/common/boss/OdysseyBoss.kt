@@ -12,6 +12,11 @@ import org.bukkit.plugin.java.JavaPlugin
 import org.bukkit.scheduler.BukkitTask
 import java.util.UUID
 
+/**
+ * Base class for every boss. A subclass supplies [stats], implements [createEntity], and
+ * overrides the hooks it needs (onSpawn, onActivate, ...). The base owns the entity handle,
+ * state machine, task cleanup, weighted attack loop and dialogue.
+ */
 abstract class OdysseyBoss(
     val plugin: JavaPlugin,
     val key: String,
