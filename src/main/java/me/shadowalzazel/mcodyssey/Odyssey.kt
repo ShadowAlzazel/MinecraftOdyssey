@@ -162,7 +162,8 @@ class Odyssey : JavaPlugin() {
             InventoryListeners,
             WorldEventsListener,
             StructureListeners,
-            RecipeListeners
+            RecipeListeners,
+            WeaponAnimationListeners
         ).forEach {
             registerEventListeners(it)
         }
