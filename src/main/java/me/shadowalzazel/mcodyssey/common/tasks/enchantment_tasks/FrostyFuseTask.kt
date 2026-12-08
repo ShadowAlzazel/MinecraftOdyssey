@@ -5,6 +5,7 @@ import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.entity.LivingEntity
+import org.bukkit.inventory.ItemStack
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.scheduler.BukkitRunnable
@@ -39,7 +40,7 @@ class FrostyFuseTask(
                     spawnParticle(Particle.BLOCK, explosionLocation, 35, 0.75, 0.8, 0.75, freezingBlock)
                     spawnParticle(Particle.FALLING_DUST, explosionLocation, 35, 0.45, 0.35, 0.45, freezingDust)
                     spawnParticle(Particle.FALLING_DRIPSTONE_WATER, explosionLocation, 35, 0.5, 1.0, 0.5)
-                    spawnParticle(Particle.ITEM_SNOWBALL, explosionLocation, 45, 0.5, 1.0, 0.5)
+                    spawnParticle(Particle.ITEM, explosionLocation, 45, 0.5, 1.0, 0.5, ItemStack(Material.SNOWBALL))
                     playSound(victim.location, Sound.ENTITY_DRAGON_FIREBALL_EXPLODE, 4.2F, 0.5F)
                 }
                 victim.location.getNearbyLivingEntities(3.0).forEach {
