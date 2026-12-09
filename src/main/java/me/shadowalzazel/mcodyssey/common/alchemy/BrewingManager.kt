@@ -9,7 +9,7 @@ import io.papermc.paper.datacomponent.item.PotionContents
 import me.shadowalzazel.mcodyssey.util.DataTagManager
 import me.shadowalzazel.mcodyssey.api.RegistryTagManager
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
-import net.kyori.adventure.key.Key
+import org.bukkit.Sound
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
@@ -272,7 +272,7 @@ interface BrewingManager : RegistryTagManager, DataTagManager {
         if (!potion.applyRebuiltEffects(durationScale = 0.4)) return potion
 
         val consumable = Consumable.consumable().consumeSeconds(0.8f)
-        consumable.sound(Key.key("entity.generic.drink"))
+        consumable.sound(Sound.ENTITY_GENERIC_DRINK)
 
         potion.setData(DataComponentTypes.CONSUMABLE, consumable)
         potion.setData(DataComponentTypes.MAX_STACK_SIZE, 64)

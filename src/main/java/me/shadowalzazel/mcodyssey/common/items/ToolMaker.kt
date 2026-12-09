@@ -19,7 +19,7 @@ import me.shadowalzazel.mcodyssey.util.constants.WeaponMaps
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
-import org.bukkit.NamespacedKey
+import org.bukkit.Sound
 import org.bukkit.damage.DamageType
 import org.bukkit.inventory.ItemStack
 
@@ -175,7 +175,7 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                 val blockingAttacks = BlocksAttacks.blocksAttacks()
                     .disableCooldownScale(1F)
                     .damageReductions(listOf(damageReductions))
-                    .blockSound(NamespacedKey.minecraft("block.anvil.place"))
+                    .blockSound(Sound.BLOCK_ANVIL_PLACE)
                     .build()
                 this.setData(DataComponentTypes.BLOCKS_ATTACKS, blockingAttacks)
             }

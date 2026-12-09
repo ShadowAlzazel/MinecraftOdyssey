@@ -52,6 +52,11 @@ class Odyssey : JavaPlugin() {
         server.pluginManager.registerEvents(listener, this@Odyssey)
     }
 
+    // Startup order matters: the datapack must be found before the Edge world is looked up,
+    // and bosses/effects/recipes are registered before listeners that use them.
+    //   config -> main world -> datapack check -> Edge world -> bosses -> spell casters
+    //   -> status effects -> recipes + unlocks -> potion mixes -> listeners -> commands -> server links
+    // New listeners go in the list below; new commands also need an entry in plugin.yml.
     override fun onEnable() {
         val timerStart: Long = System.currentTimeMillis()
 

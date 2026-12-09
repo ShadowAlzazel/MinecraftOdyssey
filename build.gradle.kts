@@ -5,7 +5,7 @@
  */
 
 group = "me.shadowalzazel"
-version = "1.1-ALPHA (26.3)"
+version = "1.1-ALPHA (26.4)"
 description = "A server side expansion pack for a new minecraft adventure!"
 
 plugins {
@@ -32,8 +32,10 @@ repositories {
     mavenCentral()
 }
 
-val paperBuild = "26.3.build.273-stable" // pin an exact build for reproducible releases
-val pluginApiVersion = "26.3"
+// Minecraft version pins. On an upgrade bump these together with `version` above,
+// and the pack formats in OdysseyDataPack + OdysseyResourcePack (see README "Upgrading").
+val paperBuild = "26.4.build.53-alpha" // pin an exact build for reproducible releases
+val pluginApiVersion = "26.4"
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperBuild")
