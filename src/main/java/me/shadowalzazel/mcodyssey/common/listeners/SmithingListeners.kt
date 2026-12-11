@@ -6,6 +6,7 @@ import me.shadowalzazel.mcodyssey.common.smithing.CustomTrimming
 import me.shadowalzazel.mcodyssey.common.smithing.SmithingMaps
 import me.shadowalzazel.mcodyssey.common.smithing.ToolUpgrading
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
+import org.bukkit.Keyed
 import org.bukkit.Material
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -52,6 +53,11 @@ object SmithingListeners : Listener, CustomTrimming, ToolUpgrading, ArmorUpgradi
         val mineral = smithingInventory.inputMineral ?: return
         val equipment = smithingInventory.inputEquipment ?: return
         val player = event.whoClicked
+
+        // The datapack can't reference plugin recipes since 26.4, so this advancement is granted here.
+        if ((smithingInventory.recipe as? Keyed)?.key?.key == "custom_part_upgrading") {
+            rewardAdvancement(event.viewers, "odyssey/smith_with_any_part")
+        }
 
         if (equipment.getItemNameId() == "arcane_pen") {
             val overflow = player.inventory.addItem(equipment.clone())
