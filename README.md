@@ -22,14 +22,16 @@ The plugin will not start without the datapack (it needs the `odyssey:edge` worl
 |---|---|
 | Minecraft / Paper | 26.4 (Paper build pinned in `build.gradle.kts`) |
 | Java | 25 |
-| Gradle | 9.7.1 (no wrapper committed; install it locally) |
+| Gradle | 9.7.1 (use the committed wrapper, `./gradlew`) |
 | paperweight-userdev | 2.0.0-beta.24 |
 
 ## Build
 
 ```
-gradle build
+./gradlew build
 ```
+
+In IntelliJ, set Settings > Build Tools > Gradle > "Distribution" to **Wrapper** and the Gradle JVM to Java 25.
 
 The plugin jar lands in `build/libs/`. Check it contains `plugin.yml` with the expected `api-version`.
 
