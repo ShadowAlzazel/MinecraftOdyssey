@@ -32,7 +32,7 @@ import java.net.URI
 @Suppress("UnstableApiUsage")
 class Odyssey : JavaPlugin() {
     val worldEventManager: WorldEventsManager
-    val structureDetector: StructureDetector
+    lateinit var structureDetector: StructureDetector
 
     lateinit var overworld: World
     lateinit var edge: World
@@ -45,7 +45,6 @@ class Odyssey : JavaPlugin() {
     init {
         instance = this
         worldEventManager = WorldEventsManager(this)
-        structureDetector = StructureDetector(this)
     }
 
     private fun registerEventListeners(listener: Listener) {
@@ -87,7 +86,11 @@ class Odyssey : JavaPlugin() {
             return
         }
 
-        edge = server.getWorld(NamespacedKey(instance, "edge"))!!
+        edge = server.getWorld(NamespacedKey(instance, "edge")) ?: run {
+            logger.severe("Disabling Odyssey Plugin! World odyssey:edge is missing; install OdysseyDataPack in the world's datapacks folder.")
+            server.pluginManager.disablePlugin(this)
+            return
+        }
 
         logger.info("Waking up the big bosses...")
         BossManager.register(TheAmbassador.KEY) { plugin, loc -> TheAmbassador(plugin, loc) }
@@ -163,6 +166,7 @@ class Odyssey : JavaPlugin() {
 
         logger.info("Initializing World Events...")
 
+        structureDetector = StructureDetector(this)
         structureDetector.runTaskTimer(this, 20L, 20 * 10)
 
         val wikiLink = "https://odyssey-wiki.netlify.app/"

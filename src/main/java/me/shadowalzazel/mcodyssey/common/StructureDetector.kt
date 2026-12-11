@@ -13,20 +13,16 @@ import org.bukkit.scheduler.BukkitRunnable
 
 class StructureDetector(val odyssey: Odyssey) : BukkitRunnable(), StructureHelper, RegistryTagManager {
 
-    private val digSite: Structure
-    private val shadowChambers: Structure
-    private val trialKeep: Structure
-    private val obelisk: Structure
+    private val structures = RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE)
+    private val shadowChambers: Structure? = find("shadow_chambers")
 
-    init {
-        val structureRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE)
-        shadowChambers = structureRegistry.get(NamespacedKey(Odyssey.instance, "shadow_chambers"))!!
-        trialKeep = structureRegistry.get(NamespacedKey(Odyssey.instance, "trial_keep"))!!
-        digSite = structureRegistry.get(NamespacedKey(Odyssey.instance, "dig_site"))!!
-        obelisk = structureRegistry.get(NamespacedKey(Odyssey.instance, "obelisk"))!!
-    }
+    private fun find(name: String): Structure? =
+        structures.get(NamespacedKey(odyssey, name)).also {
+            if (it == null) odyssey.logger.warning("Structure odyssey:$name not found; is the datapack installed in the world?")
+        }
 
     override fun run() {
+        val shadowChambers = shadowChambers ?: return
         for (player in odyssey.edge.players) {
             if (entityInsideStructure(player, shadowChambers)) {
                 player.addPotionEffect(PotionEffect(PotionEffectType.DARKNESS, 15 * 20, 0))
