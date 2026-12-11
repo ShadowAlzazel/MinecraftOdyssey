@@ -21,7 +21,7 @@ object LootTableManager : RegistryTagManager {
 
     private fun singleItemFromResource(name: String, namespace: String): ItemStack {
         val lootTableKey: ResourceKey<NmsLootTable> = newLootKey(name, namespace)
-        val lootTable = CraftLootTable.minecraftToBukkit(lootTableKey)
+        val lootTable = requireNotNull(CraftLootTable.minecraftToBukkit(lootTableKey)) { "Missing loot table $namespace:$name" }
         val contextBuilder = LootContext.Builder(Odyssey.instance.overworld.spawnLocation).apply {
             lootedEntity(null)
             luck(0F)

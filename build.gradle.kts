@@ -34,7 +34,7 @@ repositories {
 
 // Minecraft version pins. On an upgrade bump these together with `version` above,
 // and the pack formats in OdysseyDataPack + OdysseyResourcePack (see README "Upgrading").
-val paperBuild = "26.4.build.53-alpha" // pin an exact build for reproducible releases
+val paperBuild = "26.4.build.64-alpha" // pin an exact build for reproducible releases
 val pluginApiVersion = "26.4"
 
 dependencies {
