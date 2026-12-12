@@ -1,5 +1,6 @@
 package me.shadowalzazel.mcodyssey.api
 
+import io.papermc.paper.loot.LootContextKeys
 import me.shadowalzazel.mcodyssey.Odyssey
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
@@ -19,15 +20,16 @@ object LootTableManager : RegistryTagManager {
         return ResourceKey.create(Registries.LOOT_TABLE, CraftNamespacedKey.toMinecraft(nameKey))
     }
 
+    // Paper 26.4 requires an explicit origin for loot generated outside the world.
+    private fun spawnContext(): LootContext {
+        val spawn = Odyssey.instance.overworld.spawnLocation
+        return LootContext.builder(spawn.world).with(LootContextKeys.ORIGIN, spawn).luck(0F).build()
+    }
+
     private fun singleItemFromResource(name: String, namespace: String): ItemStack {
         val lootTableKey: ResourceKey<NmsLootTable> = newLootKey(name, namespace)
         val lootTable = requireNotNull(CraftLootTable.minecraftToBukkit(lootTableKey)) { "Missing loot table $namespace:$name" }
-        val contextBuilder = LootContext.Builder(Odyssey.instance.overworld.spawnLocation).apply {
-            lootedEntity(null)
-            luck(0F)
-            killer(null)
-        }
-        val context = contextBuilder.build()
+        val context = spawnContext()
         val random = Random((0L..100000L).random())
         val items = lootTable.populateLoot(random, context)
         require(items.isNotEmpty())
@@ -45,12 +47,7 @@ object LootTableManager : RegistryTagManager {
     }
 
     fun newItemsFromLootTable(lootTable: LootTable): MutableCollection<ItemStack> {
-        val contextBuilder = LootContext.Builder(Odyssey.instance.overworld.spawnLocation).apply {
-            lootedEntity(null)
-            luck(0F)
-            killer(null)
-        }
-        val context = contextBuilder.build()
+        val context = spawnContext()
         val items = lootTable.populateLoot(Random(0L), context)
         return items
     }
