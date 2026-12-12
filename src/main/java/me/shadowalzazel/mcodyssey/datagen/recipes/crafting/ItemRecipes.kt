@@ -310,7 +310,7 @@ class ItemRecipes : ChoiceManager {
         val recipe = ShapedRecipe(NamespacedKey(Odyssey.instance, "crystal_alloy_ingot"), result).apply {
             shape("DG", "SX")
             setIngredient('G', Material.GOLD_INGOT)
-            setIngredient('S', Item.CRYSTAL_ALLOY_INGOT.toRecipeChoice())
+            setIngredient('S', Item.SILVER_INGOT.toRecipeChoice())
             setIngredient('D', Material.DIAMOND)
             setIngredient('X', Material.AMETHYST_SHARD)
             category = CraftingBookCategory.MISC
