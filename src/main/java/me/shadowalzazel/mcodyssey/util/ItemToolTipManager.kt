@@ -9,12 +9,15 @@ import me.shadowalzazel.mcodyssey.util.constants.WeaponMaps
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.format.TextDecoration
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeModifier
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import kotlin.math.round
+
+private const val MINING_TOOL_LINE = "- Also a tool that can mine blocks"
 
 @Suppress("UnstableApiUsage")
 interface ItemToolTipManager : DataTagManager, EnchantabilityHandler, ToolComponentHelper {
@@ -146,7 +149,7 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler, ToolCompon
             if (this.isMiningTool()) {
                 newToolTip.add(
                     toolTipIndex++,
-                    darkGrayTextComponent("- Also a tool that can mine blocks"))
+                    darkGrayTextComponent(MINING_TOOL_LINE))
             }
 
         }
@@ -244,6 +247,14 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler, ToolCompon
         this.lore(newToolTip)
 
         return true
+    }
+
+    // Weapons made before the mining line was limited to real mining tools still carry it in their saved lore.
+    fun ItemStack.removeFalseMiningLine() {
+        if (getWeaponType() == null || isMiningTool()) return
+        val oldLore = this.lore() ?: return
+        val newLore = oldLore.filterNot { PlainTextComponentSerializer.plainText().serialize(it) == MINING_TOOL_LINE }
+        if (newLore.size != oldLore.size) this.lore(newLore)
     }
 
     private fun ItemStack.getWeaponType(): String? {

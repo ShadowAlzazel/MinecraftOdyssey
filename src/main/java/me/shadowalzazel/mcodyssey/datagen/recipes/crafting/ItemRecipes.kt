@@ -24,7 +24,7 @@ class ItemRecipes : ChoiceManager {
             clayKeyRecipe(), clayRodsRecipe(), scrollRecipe(),
             imperialTrimReplicateRecipe(), voyagerTrimReplicateRecipe(), dangerTrimReplicateRecipe(), leafTrimReplicateRecipe(), ringTrimReplicateRecipe(),
             pommelPartUpgradeTemplateRecipe(), hiltPartUpgradeTemplateRecipe(), bladePartUpgradeTemplateRecipe(), handlePartUpgradeTemplateRecipe(),
-            mastercraftedToolTemplateRecipe(), crystalAlloyIngotRecipe(), crystalAlloyUpgradeTemplateRecipe(),
+            mastercraftedToolTemplateRecipe(), crystalAlloyIngotRecipe(), crystalAlloyUpgradeTemplateRecipe(), spectreglassRecipe(),
             sulfurGunpowderRecipe(), sulfurRecipe(), crystallineCompostRecipe(), prismaticNameTagRecipe(),
             ominousEyeRecipe()
         )
@@ -316,6 +316,15 @@ class ItemRecipes : ChoiceManager {
             category = CraftingBookCategory.MISC
         }
         return recipe
+    }
+
+    private fun spectreglassRecipe(): ShapelessRecipe {
+        val result = Item.SPECTREGLASS.newItemStack(2)
+        return ShapelessRecipe(NamespacedKey(Odyssey.instance, "spectreglass"), result).apply {
+            addIngredient(Item.CRYSTAL_ALLOY_INGOT.toRecipeChoice())
+            repeat(3) { addIngredient(Item.ECTOPLASM.toRecipeChoice()) }
+            category = CraftingBookCategory.MISC
+        }
     }
 
     private fun crystalAlloyUpgradeTemplateRecipe(): ShapedRecipe {
