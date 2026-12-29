@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemStack
 import kotlin.math.round
 
 @Suppress("UnstableApiUsage")
-interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
+interface ItemToolTipManager : DataTagManager, EnchantabilityHandler, ToolComponentHelper {
     fun ItemStack.updateToolTip(toggleDescriptions: Boolean = true, forceUpdate: Boolean = false): Boolean {
         val hasAttributes = this.getData(DataComponentTypes.ATTRIBUTE_MODIFIERS) != null
         val weaponType = getWeaponType()
@@ -143,8 +143,7 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler {
                     toolTipIndex++,
                     darkGrayTextComponent("- Can disable Blocking for ${disableTime} seconds"))
             }
-            val canMineBlocks = this.getData(DataComponentTypes.TOOL) != null
-            if (canMineBlocks) {
+            if (this.isMiningTool()) {
                 newToolTip.add(
                     toolTipIndex++,
                     darkGrayTextComponent("- Also a tool that can mine blocks"))
