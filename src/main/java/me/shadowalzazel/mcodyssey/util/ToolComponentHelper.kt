@@ -2,12 +2,14 @@
 
 package me.shadowalzazel.mcodyssey.util
 
+import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.Tool
 import io.papermc.paper.registry.RegistryKey
 import io.papermc.paper.registry.tag.Tag
 import me.shadowalzazel.mcodyssey.api.RegistryTagManager
 import net.kyori.adventure.util.TriState
 import org.bukkit.block.BlockType
+import org.bukkit.inventory.ItemStack
 
 
 @Suppress("UnstableApiUsage")
@@ -48,5 +50,13 @@ interface ToolComponentHelper : RegistryTagManager {
         else return null
     }
 
+    // Vanilla swords also have a TOOL component (for cobwebs and bamboo), so check for a "mineable" rule.
+    fun ItemStack.isMiningTool(): Boolean {
+        val rules = this.getData(DataComponentTypes.TOOL)?.rules() ?: return false
+        return rules.any { rule ->
+            val blocks = rule.blocks()
+            blocks is Tag<BlockType> && blocks.tagKey().key().value().startsWith("mineable/")
+        }
+    }
 
 }
