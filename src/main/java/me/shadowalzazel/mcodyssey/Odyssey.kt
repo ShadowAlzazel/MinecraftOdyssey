@@ -9,6 +9,7 @@ import me.shadowalzazel.mcodyssey.common.boss.hog_rider.HogRider
 import me.shadowalzazel.mcodyssey.common.boss.slime_king.SlimeKing
 import me.shadowalzazel.mcodyssey.common.boss.the_ambassador.AmbassadorListeners
 import me.shadowalzazel.mcodyssey.common.boss.the_ambassador.TheAmbassador
+import me.shadowalzazel.mcodyssey.common.combat.AttackTracker
 import me.shadowalzazel.mcodyssey.common.effects.StatusEffectManager
 import me.shadowalzazel.mcodyssey.common.listeners.*
 import me.shadowalzazel.mcodyssey.common.listeners.enchantment_listeners.*
@@ -136,6 +137,8 @@ class Odyssey : JavaPlugin() {
             ScoreboardTagListeners,
             LootListeners,
             WeaponListeners,
+            AttackTracker,
+            WeaponDamageListeners,
             SpawningListeners,
             VillagerListeners,
             ItemListeners,

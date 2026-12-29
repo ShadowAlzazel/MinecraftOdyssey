@@ -1,12 +1,15 @@
 package me.shadowalzazel.mcodyssey.common.combat
 
-import me.shadowalzazel.mcodyssey.util.constants.EntityTags
-import me.shadowalzazel.mcodyssey.util.constants.WeaponMaps
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.ai.attributes.AttributeInstance
+import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import org.bukkit.Location
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.SoundCategory
 import org.bukkit.attribute.Attribute
+import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.damage.DamageSource
 import org.bukkit.damage.DamageType
 import org.bukkit.entity.Entity
@@ -26,16 +29,13 @@ interface AttackHelper {
         targets.removeAll { it.passengers.contains(attacker) }
 
         val originDirection = victim.location.subtract(attacker.location).toVector()
-        victim.scoreboardTags.add(EntityTags.HIT_BY_AOE_SWEEP)
         for (entity in targets) {
-            if (entity.scoreboardTags.contains(EntityTags.HIT_BY_AOE_SWEEP)) continue
             if (entity !is LivingEntity) continue
             val entityDirection = entity.location.subtract(attacker.location).toVector()
             val attackAngle = originDirection.angle(entityDirection)
             if (attackAngle > angle) continue
-            entity.addScoreboardTag(EntityTags.HIT_BY_AOE_SWEEP)
             val damageSource = createEntityDamageSource(attacker, null, DamageType.PLAYER_ATTACK)
-            entity.damage(damage, damageSource)
+            AttackTracker.dealDirectHit(entity, damage, damageSource)
             entity.world.spawnParticle(Particle.SWEEP_ATTACK, entity.location, 1, 0.0, 0.0, 0.0)
         }
         attacker.world.spawnParticle(Particle.ENCHANTED_HIT, attacker.location, 12, 0.1, 0.1, 0.1)
@@ -101,8 +101,7 @@ interface AttackHelper {
 
     }
 
-    fun getRayTraceTarget(player: Player, weapon: String): Entity? {
-        val reach = WeaponMaps.REACH_MAP[weapon] ?: return null
+    fun getRayTraceTarget(player: Player, reach: Double): Entity? {
         val result = player.rayTraceEntities(reach.toInt() + 1) ?: return null
         val target = result.hitEntity ?: return null
         val closestDistance = if (target is LivingEntity) {
@@ -115,17 +114,43 @@ interface AttackHelper {
     }
 
     fun dualWieldAttack(player: Player, target: LivingEntity) {
-        with(player.equipment) {
-            val mainHand = itemInMainHand.clone()
-            val offHand = itemInOffHand.clone()
-            setItemInOffHand(mainHand)
-            setItemInMainHand(offHand)
-            player.attack(target)
-            setItemInMainHand(mainHand)
-            setItemInOffHand(offHand)
-        }
+        attackWithOffHand(player, target)
         player.resetCooldown()
         player.swingOffHand()
+    }
+
+    /** Swaps hands for one attack, so the off-hand weapon hits with its own damage, speed, stats and enchantments. */
+    fun attackWithOffHand(player: Player, target: LivingEntity) {
+        swapHands(player)
+        try {
+            AttackTracker.duringOffHandAttack(player) { player.attack(target) }
+        } finally {
+            swapHands(player)
+        }
+    }
+
+    /**
+     * The game moves item attributes over only once per tick, so this does it right away. Not with
+     * detectEquipmentUpdates, because that also resets the attack charge.
+     */
+    private fun swapHands(player: Player) {
+        val handle = (player as CraftPlayer).handle
+        handle.forEachHandModifier { attribute, modifier -> attribute.removeModifier(modifier.id()) }
+        with(player.inventory) {
+            val mainHand = itemInMainHand.clone()
+            val offHand = itemInOffHand.clone()
+            setItemInMainHand(offHand)
+            setItemInOffHand(mainHand)
+        }
+        handle.forEachHandModifier { attribute, modifier -> attribute.addOrUpdateTransientModifier(modifier) }
+    }
+
+    private fun ServerPlayer.forEachHandModifier(action: (AttributeInstance, AttributeModifier) -> Unit) {
+        for (slot in listOf(EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND)) {
+            getItemBySlot(slot).forEachModifier(slot) { attribute, modifier ->
+                attributes.getInstance(attribute)?.let { action(it, modifier) }
+            }
+        }
     }
 
 

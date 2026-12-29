@@ -1,11 +1,13 @@
 package me.shadowalzazel.mcodyssey.util
 
 import io.papermc.paper.datacomponent.DataComponentTypes
+import me.shadowalzazel.mcodyssey.common.combat.CombatStats
+import me.shadowalzazel.mcodyssey.common.combat.DamageClass
+import me.shadowalzazel.mcodyssey.common.combat.WeaponStats
 import me.shadowalzazel.mcodyssey.common.enchantments.EnchantabilityHandler
 import me.shadowalzazel.mcodyssey.util.constants.AttributeTags
 import me.shadowalzazel.mcodyssey.util.constants.CustomColors
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
-import me.shadowalzazel.mcodyssey.util.constants.WeaponMaps
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.format.TextDecoration
@@ -102,46 +104,43 @@ interface ItemToolTipManager : DataTagManager, EnchantabilityHandler, ToolCompon
         if (isCustomWeapon && showDescriptions && weaponType != null) {
             newToolTip.add(toolTipIndex++, smallToolTipSeperator)
             newToolTip.add(toolTipIndex++, createWeaponHeader(weaponType))
-            if (weaponType in WeaponMaps.PIERCING_WEAPONS) {
-                newToolTip.add(toolTipIndex++,
-                    darkGrayTextComponent("- Piercing Damage (Deals damage along a ray)"))
-            } else if (weaponType in WeaponMaps.SLASHING_WEAPONS) {
-                newToolTip.add(toolTipIndex++,
-                    darkGrayTextComponent("- Slashing Damage (Can do AoE damage slashes)"))
-            } else if (weaponType in WeaponMaps.BLUNT_WEAPONS) {
-                newToolTip.add(toolTipIndex++,
-                    darkGrayTextComponent("- Blunt Damage (Can do AoE damage smashes)"))
+            val stats = WeaponStats.of(weaponType)
+            val damageClassLine = when (stats.damageClass) {
+                DamageClass.PIERCING -> "- Piercing Damage (Deals damage along a ray)"
+                DamageClass.SLASHING -> "- Slashing Damage (Can do AoE damage slashes)"
+                DamageClass.BLUNT -> "- Blunt Damage (Can do AoE damage smashes)"
+                null -> null
             }
+            if (damageClassLine != null) newToolTip.add(toolTipIndex++, darkGrayTextComponent(damageClassLine))
 
-            if (weaponType in WeaponMaps.CAN_PARRY) {
+            if (stats.canParry) {
                 newToolTip.add(
                     toolTipIndex++,
-                    darkGrayTextComponent("- Parry (Hold to mitigate 50% incoming melee damage)"))
+                    darkGrayTextComponent("- Parry (Hold to mitigate ${(CombatStats.PARRY_REDUCTION * 100).toInt()}% incoming melee damage)"))
             }
-            if (weaponType in WeaponMaps.DUAL_WIELDABLE) {
+            if (stats.canDualWield) {
                 newToolTip.add(
                     toolTipIndex++,
                     darkGrayTextComponent("- Dual Wieldable (Can attack from Off-Hand)"))
             }
-            if (weaponType in WeaponMaps.THROWABLE) {
+            if (stats.throwing != null) {
                 newToolTip.add(
                     toolTipIndex++,
                     darkGrayTextComponent("- Throwable (Can throw weapon as projectile)"))
             }
-            if (weaponType in WeaponMaps.CAN_KINETIC_CHARGE) {
+            if (stats.canCharge) {
                 newToolTip.add(
                     toolTipIndex++,
                     darkGrayTextComponent("- Chargeable (Hold weapon to do a charge attack)"))
             }
 
-            if (weaponType in WeaponMaps.BONUS_CRIT_DAMAGE) {
-                val critModifier = WeaponMaps.BONUS_CRIT_DAMAGE[weaponType]!! + 0.5F
+            if (stats.critBonus != CombatStats.CRIT_BONUS) {
                 newToolTip.add(
                     toolTipIndex++,
-                    darkGrayTextComponent("- Critical Damage Modifier is ${"%.2f".format(1 + critModifier)}%"))
+                    darkGrayTextComponent("- Critical Damage Modifier is ${"%.2f".format(1 + stats.critBonus)}%"))
             }
-            if (weaponType in WeaponMaps.DISABLE_SHIELDS) {
-                val disableTime = WeaponMaps.DISABLE_SHIELDS[weaponType]!! / 20
+            if (stats.shieldDisableTicks != null) {
+                val disableTime = stats.shieldDisableTicks / 20
                 newToolTip.add(
                     toolTipIndex++,
                     darkGrayTextComponent("- Can disable Blocking for ${disableTime} seconds"))
