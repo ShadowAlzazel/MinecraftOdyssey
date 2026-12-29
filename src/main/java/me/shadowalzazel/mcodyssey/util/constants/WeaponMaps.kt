@@ -26,7 +26,7 @@ object WeaponMaps {
         "glaive",
         "longaxe",
         "double_axe",
-        "battle_saw",
+        "battlesaw",
         "arm_blade",
         "scythe",
         "shuriken"
@@ -134,6 +134,7 @@ object WeaponMaps {
         "claymore" to 4.2,
         "longaxe" to 3.7,
         "longsword" to 3.4,
+        "double_axe" to 3.0,
         "cutlass" to 2.8,
         "dagger" to 2.7,
         "sickle" to 2.7,

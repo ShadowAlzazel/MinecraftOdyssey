@@ -40,7 +40,8 @@ class ArmorRecipeCreator : ChoiceManager {
         "titanium",
         "anodized_titanium",
         "crystal_alloy",
-        "silver"
+        "silver",
+        "spectreglass"
     )
 
     private fun createArmorRecipe(material: String, type: String): Recipe {

@@ -103,6 +103,18 @@ object OdysseyUnlocks {
             grant("soul_steel_upgrade_template")
         }
 
+        rule("spectreglass") {
+            on(DISCOVER, PICKUP, CRAFT)
+            whenIdIs("crystal_alloy_ingot", "ectoplasm")
+            grant("spectreglass")
+        }
+
+        rule("spectreglass_gear") {
+            on(DISCOVER, PICKUP, CRAFT)
+            whenIdIs("spectreglass")
+            grant(*armorSet("spectreglass").toTypedArray())
+        }
+
         rule("weapon_part_patterns_and_upgrades") {
             on(DISCOVER, PICKUP, CRAFT)
             whenIdContains("part_pattern")

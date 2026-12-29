@@ -128,6 +128,9 @@ interface ChoiceManager {
                 'X' to crystalAlloyChoices(),
                 '|' to RecipeChoice.MaterialChoice(Material.STICK)
             ),
+            "spectreglass" to mapOf(
+                'X' to Item.SPECTREGLASS.toRecipeChoice()
+            ),
         )
 
 }

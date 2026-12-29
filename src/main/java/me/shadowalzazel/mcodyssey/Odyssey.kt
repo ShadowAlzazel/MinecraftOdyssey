@@ -145,6 +145,7 @@ class Odyssey : JavaPlugin() {
             EffectListeners,
             PetListener,
             InventoryListeners,
+            SpectreglassListeners,
             WorldEventsListener,
             StructureListeners,
             RecipeListeners,
