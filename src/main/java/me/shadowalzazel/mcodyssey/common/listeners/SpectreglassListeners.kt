@@ -11,8 +11,9 @@ import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.Mob
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.EntityTargetEvent.TargetReason
+import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent
 import org.bukkit.event.player.PlayerItemBreakEvent
 import org.bukkit.potion.PotionEffect
@@ -23,7 +24,7 @@ import java.util.UUID
  * Spectreglass armor hides its wearer in two ways:
  *   Worn     each piece carries a `mob_visibility` component (datapack), so mobs notice the wearer from closer.
  *   Shatter  a piece that breaks turns the wearer invisible for a moment. Mobs in the same tag lose track of them
- *            and can't pick them as a target again until it ends, unless the wearer attacks.
+ *            and can't target them again until it ends. A mob the wearer hits meanwhile finds them again.
  */
 object SpectreglassListeners : Listener, DataTagManager, RegistryTagManager {
 
@@ -33,7 +34,12 @@ object SpectreglassListeners : Listener, DataTagManager, RegistryTagManager {
     private val fooledMobs
         get() = Bukkit.getTag(Tag.REGISTRY_ENTITY_TYPES, createOdysseyKey("fooled_by_spectreglass"), EntityType::class.java)
 
-    private val hiddenUntilTick = mutableMapOf<UUID, Int>()
+    private class Hiding(val untilTick: Int, val provokedMobs: MutableSet<UUID> = mutableSetOf())
+
+    private val hidingPlayers = mutableMapOf<UUID, Hiding>()
+
+    private fun activeHiding(entity: Entity?): Hiding? =
+        hidingPlayers[entity?.uniqueId]?.takeIf { Bukkit.getCurrentTick() < it.untilTick }
 
     private fun Entity.isFooled() = fooledMobs?.isTagged(type) == true
 
@@ -42,8 +48,8 @@ object SpectreglassListeners : Listener, DataTagManager, RegistryTagManager {
         if (!event.brokenItem.getItemNameId().startsWith("spectreglass_")) return
         val player = event.player
 
-        hiddenUntilTick.values.removeIf { it <= Bukkit.getCurrentTick() }
-        hiddenUntilTick[player.uniqueId] = Bukkit.getCurrentTick() + SHATTER_INVISIBILITY_TICKS
+        hidingPlayers.values.removeIf { it.untilTick <= Bukkit.getCurrentTick() }
+        hidingPlayers[player.uniqueId] = Hiding(Bukkit.getCurrentTick() + SHATTER_INVISIBILITY_TICKS)
         player.addPotionEffect(PotionEffect(PotionEffectType.INVISIBILITY, SHATTER_INVISIBILITY_TICKS, 0))
         player.getNearbyEntities(SHATTER_RADIUS, SHATTER_RADIUS, SHATTER_RADIUS)
             .filterIsInstance<Mob>()
@@ -59,10 +65,14 @@ object SpectreglassListeners : Listener, DataTagManager, RegistryTagManager {
 
     @EventHandler
     fun hiddenTargetHandler(event: EntityTargetLivingEntityEvent) {
-        val hiddenUntil = hiddenUntilTick[event.target?.uniqueId ?: return] ?: return
-        if (Bukkit.getCurrentTick() >= hiddenUntil) return
-        if (event.reason == TargetReason.TARGET_ATTACKED_ENTITY) return
+        val hiding = activeHiding(event.target) ?: return
+        if (event.entity.uniqueId in hiding.provokedMobs) return
         if (event.entity.isFooled()) event.isCancelled = true
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun provokeHandler(event: EntityDamageByEntityEvent) {
+        activeHiding(event.damageSource.causingEntity)?.provokedMobs?.add(event.entity.uniqueId)
     }
 
 }
