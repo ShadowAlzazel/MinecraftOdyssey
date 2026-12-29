@@ -126,6 +126,7 @@ class Odyssey : JavaPlugin() {
             SmithingListeners,
             AlchemyListeners,
             EnchantingListeners,
+            DisarmListeners,
             ArmorListeners,
             MeleeListeners,
             ToolListeners,
