@@ -5,7 +5,7 @@
  */
 
 group = "me.shadowalzazel"
-version = "1.1-ALPHA (26.4)"
+version = "1.1-ALPHA (26.4.1)"
 description = "A server side expansion pack for a new minecraft adventure!"
 
 plugins {
@@ -34,7 +34,7 @@ repositories {
 
 // Minecraft version pins. On an upgrade bump these together with `version` above,
 // and the pack formats in OdysseyDataPack + OdysseyResourcePack (see README "Upgrading").
-val paperBuild = "26.4.build.64-alpha" // pin an exact build for reproducible releases
+val paperBuild = "26.4.1.build.93-beta" // pin an exact build for reproducible releases
 val pluginApiVersion = "26.4"
 
 dependencies {
