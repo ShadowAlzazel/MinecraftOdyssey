@@ -89,6 +89,7 @@ object RangedListeners : Listener, EnchantmentManager {
         "double_tap"        to { c -> doubleTapEnchantmentShoot(c.projectile, c.shooter) },
         "entanglement"      to { c -> entanglementEnchantmentShoot(c.projectile, c.level) },
         "fan_fire"          to { c -> fanFireEnchantmentShoot(c.projectile, c.shooter, c.level) },
+        "hydrodynamic"      to { c -> hydrodynamicEnchantmentShoot(c.projectile, c.level) },
         "lucky_draw"        to { c -> luckyDrawEnchantmentShoot(c.event, c.level) },
         "luxpose"           to { c -> luxposeEnchantmentShoot(c.projectile, c.level) },
         "gale"              to { c -> galeEnchantmentShoot(c.shooter, c.projectile, c.level) },
@@ -157,7 +158,7 @@ object RangedListeners : Listener, EnchantmentManager {
         for (tag in tags) map[tag]?.invoke(context)
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     fun mainBowShotHandler(event: EntityShootBowEvent) {
         if (event.bow?.hasItemMeta() == false) return
         val projectile = event.projectile
@@ -266,6 +267,7 @@ object RangedListeners : Listener, EnchantmentManager {
         setGravity(projectile.hasGravity())
         shooter = projectile.shooter
         setHasLeftShooter(false)
+        projectile.getHydrodynamicLevel()?.let { hydrodynamicEnchantmentShoot(this, it) }
     }
 
     private fun alchemyArtilleryShoot(projectile: Entity, level: Int) {
@@ -597,6 +599,19 @@ object RangedListeners : Listener, EnchantmentManager {
         shooter.world.playSound(shooter.location, Sound.ENTITY_WIND_CHARGE_WIND_BURST, 2.5F, 1.5F)
         val task = GaleWindTask(shooter, level)
         task.runTaskLater(Odyssey.instance, 5)
+    }
+
+    // Double Tap and Fan Fire can copy the arrow before Hydrodynamic has marked it, so the bow is checked too
+    private fun Projectile.getHydrodynamicLevel(): Int? {
+        val enchantment = getOdysseyEnchantmentFromString("hydrodynamic") ?: return null
+        return getIntTag(EntityTags.HYDRODYNAMIC_MODIFIER)
+            ?: (this as? AbstractArrow)?.weapon?.getEnchantmentLevel(enchantment)?.takeIf { it > 0 }
+    }
+
+    private fun hydrodynamicEnchantmentShoot(projectile: Entity, level: Int) {
+        if (projectile !is AbstractArrow) return
+        projectile.setIntTag(EntityTags.HYDRODYNAMIC_MODIFIER, level)
+        HydrodynamicTask(projectile, level).runTaskTimer(Odyssey.instance, 1, 1)
     }
 
     private fun luckyDrawEnchantmentShoot(event: EntityShootBowEvent, level: Int) {

@@ -242,6 +242,9 @@ interface DescriptionManager {
             "conflagrate" -> listOf(
                 "- After a 1.5 second delay, the target takes ${level * 20}%=[level x 20] Fire damage",
                 "based on the original damage amount.")
+            "disarm" -> listOf(
+                "- Fully charged attacks put the target's held weapon on cooldown for ${2 + level}=[2 + level] seconds.",
+                "The same target can only be disarmed once every 10 seconds.")
             "douse" -> listOf(
                 "- Deal ${level * 20}%=[level x 20] bonus damage to enemies that are on fire",
                 "or are susceptible/weak to water.")
@@ -364,6 +367,8 @@ interface DescriptionManager {
                 "at the nearest enemies within line of sight. (Velocity reduced by 50%).")
             "gale" -> listOf(
                 "- After a 0.25 second delay, the shooter is blown in the facing direction.")
+            "hydrodynamic" -> listOf(
+                "- Arrows lose ${33 * level}%=[level x 33] less speed in water.")
             "lucky_draw" -> listOf(
                 "- There is a ${7 + (10 * level)}=[7 + (level x 10)]% chance to not consume ammo.")
             "luxpose" -> listOf(

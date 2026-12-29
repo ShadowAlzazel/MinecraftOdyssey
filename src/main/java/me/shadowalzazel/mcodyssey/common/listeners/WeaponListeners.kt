@@ -203,7 +203,7 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         spec.onSpawn?.invoke(projectile, weapon, player)
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     fun mainWeaponDamageHandler(event: EntityDamageByEntityEvent) {
         val player = event.damager as? Player ?: return
         val victim = event.entity as? LivingEntity ?: return
@@ -407,7 +407,7 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     fun bowShootHandler(event: EntityShootBowEvent) {
         val bow = event.bow ?: return
         if (event.consumable != null) {
