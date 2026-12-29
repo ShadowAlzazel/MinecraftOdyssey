@@ -119,6 +119,7 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         "conflagrate"      to { c -> conflagrateEnchantment(c.attacker, c.victim, c.level, c.eventDamage) },
         "decay"            to { c -> decayEnchantment(c.victim, c.level) },
         "dematerialize"    to { c -> dematerializeEnchantment(c.attacker, c.victim, c.eventDamage, c.level) },
+        "disarm"           to { c -> disarmEnchantment(c.victim, c.attackPower, c.level) },
         "echo"             to { c -> echoEnchantment(c.attacker, c.victim, c.level) },
         "execution"        to { c -> executionEnchantment(c.attacker, c.victim, c.level) },
         "chain_lightning"  to { c -> chainLightningEnchantment(c.attacker, c.victim, c.eventDamage, c.level) },
@@ -235,7 +236,7 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
 
     private val SUCCESSFUL_BLOCK_TIMER = mutableMapOf<UUID, Long>()
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     fun mainMeleeDamageHandler(event: EntityDamageByEntityEvent) {
         if (event.entity !is LivingEntity) return
         if (event.cause != EntityDamageEvent.DamageCause.ENTITY_ATTACK &&
@@ -491,6 +492,11 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         }
 
         return chainDamage
+    }
+
+    private fun disarmEnchantment(victim: LivingEntity, attackPower: Double, level: Int) {
+        if (attackPower < 0.9) return
+        DisarmListeners.disarm(victim, 20 * (2 + level))
     }
 
     private val COUNTERATTACK_USERS = mutableMapOf<UUID, Double>()

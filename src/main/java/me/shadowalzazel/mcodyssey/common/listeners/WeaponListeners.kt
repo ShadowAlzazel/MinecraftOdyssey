@@ -224,7 +224,7 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     fun bowShootHandler(event: EntityShootBowEvent) {
         val bow = event.bow ?: return
         if (event.consumable != null) {

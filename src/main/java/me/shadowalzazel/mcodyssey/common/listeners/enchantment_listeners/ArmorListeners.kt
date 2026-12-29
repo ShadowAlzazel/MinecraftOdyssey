@@ -115,7 +115,7 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     fun mainArmorHandler(event: EntityDamageByEntityEvent) {
         if (event.damager !is LivingEntity) return
         if (event.entity !is LivingEntity) return

@@ -99,6 +99,7 @@ object EntityTags {
     const val CHAIN_REACTION_SPAWNED: String = "odyssey.chain_reaction_spawned"
     const val CHAIN_REACTION_LAST_HIT: String = "odyssey.chain_reaction_last_hit"
     const val CLUSTER_SHOT_MODIFIER: String = "odyssey.cluster_shot_modifier"
+    const val HYDRODYNAMIC_MODIFIER: String = "odyssey.hydrodynamic_modifier"
     const val RAIN_OF_ARROWS_MODIFIER: String = "odyssey.rain_of_arrows_modifier"
     const val LUXPOSE_MODIFIER: String = "odyssey.luxpose_modifier"
     const val OVERCHARGE_MODIFIER: String = "odyssey.overcharge_modifier"
