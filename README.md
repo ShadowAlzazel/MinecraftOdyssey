@@ -20,7 +20,7 @@ The plugin will not start without the datapack (it needs the `odyssey:edge` worl
 
 | | Version |
 |---|---|
-| Minecraft / Paper | 26.4 (Paper build pinned in `build.gradle.kts`) |
+| Minecraft / Paper | 26.4.1 (Paper build pinned in `build.gradle.kts`) |
 | Java | 25 |
 | Gradle | 9.7.1 (use the committed wrapper, `./gradlew`) |
 | paperweight-userdev | 2.0.0-beta.24 |
