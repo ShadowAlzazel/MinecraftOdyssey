@@ -57,7 +57,10 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
             this.setStringTag(ItemDataTags.TOOL_TYPE, type.toolName)
             this.setStringTag(ItemDataTags.MATERIAL_TYPE, material.nameId)
 
-            if (maxDurability != null) this.setData(DataComponentTypes.MAX_DAMAGE, maxDurability)
+            // Shurikens are crafted in stacks, and an item cannot be both stackable and damageable.
+            if (maxDurability != null && type != ToolType.SHURIKEN) {
+                this.setData(DataComponentTypes.MAX_DAMAGE, maxDurability)
+            }
             val mineableTags = getMiningTags(type.toolName)
             if (mineableTags != null) {
                 val newToolComponent = newToolComponent(material.nameId, type.toolName)

@@ -4,6 +4,7 @@ import me.shadowalzazel.mcodyssey.common.mobs.base.OdysseyMob
 import net.kyori.adventure.text.Component
 import org.bukkit.Location
 import org.bukkit.World
+import org.bukkit.attribute.Attribute
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.WanderingTrader
 import org.bukkit.potion.PotionEffect
@@ -20,6 +21,7 @@ object DubiousDealer : OdysseyMob(
             addPotionEffects(listOf(
                 PotionEffect(PotionEffectType.SPEED, 99999, 2)
             ))
+            getAttribute(Attribute.MAX_HEALTH)?.baseValue = 40.0
             health = 40.0
             canPickupItems = false
             clearActiveItem()
