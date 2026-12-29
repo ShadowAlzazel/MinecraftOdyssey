@@ -10,12 +10,15 @@ import io.papermc.paper.datacomponent.item.UseEffects
 import io.papermc.paper.datacomponent.item.Weapon
 import io.papermc.paper.datacomponent.item.blocksattacks.DamageReduction
 import io.papermc.paper.registry.RegistryKey
+import me.shadowalzazel.mcodyssey.common.combat.CombatStats
+import me.shadowalzazel.mcodyssey.common.combat.DamageClass
+import me.shadowalzazel.mcodyssey.common.combat.SwingStyle
+import me.shadowalzazel.mcodyssey.common.combat.WeaponStats
 import me.shadowalzazel.mcodyssey.util.AttributeManager
 import me.shadowalzazel.mcodyssey.util.DataTagManager
 import me.shadowalzazel.mcodyssey.util.ToolComponentHelper
 import me.shadowalzazel.mcodyssey.util.constants.AttributeTags
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
-import me.shadowalzazel.mcodyssey.util.constants.WeaponMaps
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
@@ -38,6 +41,7 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
             val itemName = "${material.nameId}_${type.toolName}"
             val upperName = "${material.customName} ${type.fullName}"
             val customName = Component.text(upperName).decoration(TextDecoration.ITALIC, TextDecoration.State.FALSE)
+            val stats = WeaponStats.of(type)
             val damage = material.attackDamage + type.baseDamage
             val maxDurability = material.maxDurability
             var speed = type.baseSpeed
@@ -78,7 +82,7 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                     val weaponData = Weapon.weapon()
                         .itemDamagePerAttack(1)
 
-                    val disableBlockingTime = WeaponMaps.DISABLE_SHIELDS[type.toolName]
+                    val disableBlockingTime = stats.shieldDisableTicks
                     if (disableBlockingTime != null) {
                         weaponData.disableBlockingForSeconds(disableBlockingTime / 20F)
                     }
@@ -86,38 +90,27 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                 }
             }
 
-            val defaultDamageType = DamageType.PLAYER_ATTACK
-            if (type.toolName in WeaponMaps.PIERCING_WEAPONS) {
-                val piercingDamageType = DamageType.SPEAR
-                this.setData(DataComponentTypes.DAMAGE_TYPE, piercingDamageType)
+            val damageType = when (stats.damageClass) {
+                DamageClass.PIERCING -> DamageType.SPEAR
+                DamageClass.BLUNT -> DamageType.MACE_SMASH
+                else -> DamageType.PLAYER_ATTACK
+            }
+            this.setData(DataComponentTypes.DAMAGE_TYPE, damageType)
+            if (stats.damageClass == DamageClass.PIERCING) {
                 val piercingData = PiercingWeapon.piercingWeapon()
                     .dealsKnockback(true)
                     .build()
                 this.setData(DataComponentTypes.PIERCING_WEAPON, piercingData)
             }
-            else if (type.toolName in WeaponMaps.SLASHING_WEAPONS) {
-                val slashingDamageType = DamageType.PLAYER_ATTACK
-                this.setData(DataComponentTypes.DAMAGE_TYPE, slashingDamageType)
-            }
-            else if (type.toolName in WeaponMaps.BLUNT_WEAPONS) {
-                val bluntDamageType = DamageType.MACE_SMASH
-                this.setData(DataComponentTypes.DAMAGE_TYPE, bluntDamageType)
-            } else {
-                this.setData(DataComponentTypes.DAMAGE_TYPE, defaultDamageType)
-            }
 
-            if (type.hasSwingAnimation()) {
-                var animationDuration = 12
-                var animationType = SwingAnimation.Animation.WHACK
-                if (WeaponMaps.STAB_ANIMATION.contains(type.toolName)) {
-                    animationType = SwingAnimation.Animation.STAB
-                    animationDuration = WeaponMaps.STAB_ANIMATION[type.toolName]!!
-                } else if (WeaponMaps.WHACK_ANIMATION.contains(type.toolName)) {
-                    animationDuration = WeaponMaps.WHACK_ANIMATION[type.toolName]!!
+            stats.swing?.let { swing ->
+                val animationType = when (swing.style) {
+                    SwingStyle.STAB -> SwingAnimation.Animation.STAB
+                    SwingStyle.WHACK -> SwingAnimation.Animation.WHACK
                 }
                 val swingAnimation = SwingAnimation.swingAnimation()
                     .type(animationType)
-                    .duration(animationDuration)
+                    .duration(swing.ticks)
                     .build()
                 this.setData(DataComponentTypes.ATTACK_ANIMATION, swingAnimation)
                 this.setData(DataComponentTypes.INTERACT_ANIMATION, swingAnimation)
@@ -125,10 +118,9 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
 
             if (bonusRange != null) {
                 this.addEntityRangeAttribute(bonusRange, AttributeTags.ITEM_BASE_ENTITY_RANGE)
-                val trueRange = (3.0 + bonusRange).toFloat()
-                val hitboxAssist = WeaponMaps.HITBOX_ASSIST[type.toolName] ?: 0.3F
+                val trueRange = (CombatStats.BASE_ATTACK_RANGE + bonusRange).toFloat()
                 val attackRange = AttackRange.attackRange()
-                    .hitboxMargin(hitboxAssist)
+                    .hitboxMargin(stats.hitboxAssist)
                     .minReach(0.0F)
                     .maxReach(trueRange)
                     .mobFactor(0.85F)
@@ -140,7 +132,7 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                 this.unsetData(DataComponentTypes.KINETIC_WEAPON)
             }
 
-            if (type.canKineticCharge()) {
+            if (stats.canCharge) {
                 this.unsetData(DataComponentTypes.KINETIC_WEAPON)
                 val kineticWeapon = KineticWeapon.kineticWeapon()
                     .delayTicks(10)
@@ -165,10 +157,10 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                 this.setData(DataComponentTypes.KINETIC_WEAPON, kineticWeapon.build())
             }
 
-            if (type.canParry()) {
+            if (stats.canParry) {
                 val damageReductions = DamageReduction.damageReduction()
                     .base(0.0F)
-                    .factor(0.5F)
+                    .factor(CombatStats.PARRY_REDUCTION)
                     .type(getTagFromRegistry(
                         RegistryKey.DAMAGE_TYPE,
                         "can_be_parried",
@@ -183,8 +175,7 @@ interface ToolMaker : AttributeManager, DataTagManager, ToolComponentHelper {
                 this.setData(DataComponentTypes.BLOCKS_ATTACKS, blockingAttacks)
             }
 
-            if (WeaponMaps.MINIMUM_CHARGE.containsKey(type.toolName)) {
-                val minCharge = WeaponMaps.MINIMUM_CHARGE[type.toolName]!!
+            stats.minimumCharge?.let { minCharge ->
                 this.setData(DataComponentTypes.MINIMUM_ATTACK_CHARGE, minCharge.toFloat())
             }
 

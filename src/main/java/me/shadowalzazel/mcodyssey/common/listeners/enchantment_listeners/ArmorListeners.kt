@@ -4,6 +4,7 @@ import com.destroystokyo.paper.event.player.PlayerJumpEvent
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.entity.LookAnchor
 import me.shadowalzazel.mcodyssey.Odyssey
+import me.shadowalzazel.mcodyssey.common.combat.DamageMods
 import me.shadowalzazel.mcodyssey.common.effects.EffectsManager
 import me.shadowalzazel.mcodyssey.common.tasks.enchantment_tasks.SpeedySpursTask
 import me.shadowalzazel.mcodyssey.common.enchantments.EnchantmentManager
@@ -46,12 +47,6 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
         val mods: DamageMods,
         val bonusImmunityTime: MutableList<Int>,
     )
-
-    private class DamageMods {
-        var flat: Float = 0.0f
-        var percent: Float = 0.0f
-        var postPercent: Float = 1.0f
-    }
 
     private val armorDefenseEnchantmentsMap: Map<String, (ArmorEnchantContext) -> Unit> = mapOf(
         "antibonk"   to { c -> c.mods.percent -= antibonkEnchantment(c.event.isCritical, c.level) },
@@ -149,9 +144,7 @@ object ArmorListeners : Listener, EnchantmentManager, EffectsManager {
             defender.noDamageTicks = 10 + immunityTicks
         }
 
-        val outgoing = (event.damage + atkMods.flat) * (1 + atkMods.percent) * atkMods.postPercent
-        event.damage = (outgoing + defMods.flat) * (1 + defMods.percent) * defMods.postPercent
-        if (event.damage < 0.0) event.damage = 0.0
+        event.damage = defMods.applyTo(atkMods.applyTo(event.damage))
     }
 
 

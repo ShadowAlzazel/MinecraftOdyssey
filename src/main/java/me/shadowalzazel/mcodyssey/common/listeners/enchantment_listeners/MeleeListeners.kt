@@ -10,6 +10,8 @@ import io.papermc.paper.registry.TypedKey
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.api.RegistryTagManager
 import me.shadowalzazel.mcodyssey.common.combat.AttackHelper
+import me.shadowalzazel.mcodyssey.common.combat.AttackTracker
+import me.shadowalzazel.mcodyssey.common.combat.DamageMods
 import me.shadowalzazel.mcodyssey.common.effects.EffectsManager
 import me.shadowalzazel.mcodyssey.common.effects.StatusEffect
 import me.shadowalzazel.mcodyssey.common.effects.StatusEffectManager.applyOdysseyEffect
@@ -76,17 +78,10 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         val isCritical: Boolean
     )
 
-    private class DamageMods {
-        var base: Double = 0.0         // Actual event damage. Don't touch unless VERY specific
-        var flat: Float = 0.0f         // raw base added before percent
-        var percent: Float = 0.0f      // summed, applied as (1 + percent)
-        var postPercent: Float = 1.0f  // multiplied last (e.g. magic)
-    }
-
     private val meleeDamageEnchantmentsMap: Map<String, (MeleeEnchantContext) -> Unit> = mapOf(
         // base multipliers
-        "counterattack"    to { c -> c.mods.base *= counterattackModifyEnchantment(c.attacker, c.level) },
-        "riposte"          to { c -> c.mods.base *= riposteAttackModifyEnchantment(c.attacker, c.level) },
+        "counterattack"    to { c -> c.mods.multiplier *= counterattackModifyEnchantment(c.attacker, c.level) },
+        "riposte"          to { c -> c.mods.multiplier *= riposteAttackModifyEnchantment(c.attacker, c.level) },
 
         // percent (summed, applied as 1 + percent)
         "backstabber"      to { c -> c.mods.percent += backstabberEnchantment(c.attacker, c.victim, c.level) },
@@ -255,9 +250,8 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
 
         val victim = event.entity as LivingEntity
         val weapon = attacker.equipment?.itemInMainHand
-        val attackPower = if (attacker is Player) attacker.attackCooldown.toDouble() else 1.0
+        val attackPower = AttackTracker.chargeOf(attacker)
         val damageMods = DamageMods()
-        damageMods.base = event.damage
         val blockedAttack = resolveBlockedAttack(event)
 
         if (event.entity is Player) {
@@ -287,9 +281,7 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
             processWeapon(event, attacker, victim, shield, attackPower, meleeDamageEnchantmentsMap, damageMods)
         }
 
-        val damage = (damageMods.base + damageMods.flat) * (1 + damageMods.percent) * damageMods.postPercent
-        event.damage = damage
-        if (event.damage < 0.0) event.damage = 0.0
+        event.damage = damageMods.applyTo(event.damage)
 
         if (weapon != null) {
             processWeapon(event, attacker, victim, weapon, attackPower, meleeEffectEnchantmentsMap, damageMods)
@@ -545,10 +537,7 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
                 if (weaponHand == EquipmentSlot.HAND) {
                     attack(aggressor)
                 } else {
-                    equipment.setItemInMainHand(weapon)
-                    attack(aggressor)
-                    equipment.setItemInMainHand(shield)
-                    equipment.setItemInOffHand(weapon)
+                    attackWithOffHand(this, aggressor)
                 }
                 resetCooldown()
                 setCooldown(weapon, cooldownTicks.toInt())
@@ -1109,11 +1098,7 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
                 if (weaponHand == EquipmentSlot.HAND) {
                     attack(aggressor)
                 } else {
-                    val otherItem = equipment.itemInMainHand
-                    equipment.setItemInMainHand(weapon)
-                    attack(aggressor)
-                    equipment.setItemInMainHand(otherItem)
-                    equipment.setItemInOffHand(weapon)
+                    attackWithOffHand(this, aggressor)
                 }
                 resetCooldown()
                 setCooldown(weapon, cooldownTicks.toInt())

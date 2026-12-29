@@ -5,6 +5,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.PotionContents
 import io.papermc.paper.event.entity.EntityLoadCrossbowEvent
 import me.shadowalzazel.mcodyssey.Odyssey
+import me.shadowalzazel.mcodyssey.common.combat.DamageMods
 import me.shadowalzazel.mcodyssey.common.tasks.enchantment_tasks.*
 import me.shadowalzazel.mcodyssey.common.enchantments.EnchantmentManager
 import me.shadowalzazel.mcodyssey.util.constants.EffectTags
@@ -34,12 +35,6 @@ import kotlin.math.sin
 @Suppress("UnstableApiUsage")
 object RangedListeners : Listener, EnchantmentManager {
     private val currentOverchargeTasks = mutableMapOf<UUID, OverchargeTask>()
-
-    private class DamageMods {
-        var flat: Float = 0.0f
-        var percent: Float = 0.0f
-        var postPercent: Float = 1.0f
-    }
 
     private data class BowShotContext(
         val event: EntityShootBowEvent,
@@ -187,8 +182,7 @@ object RangedListeners : Listener, EnchantmentManager {
             ProjectileDamageContext(event, projectile, shooter, victim, mods),
         )
 
-        event.damage = (event.damage + mods.flat) * (1 + mods.percent) * mods.postPercent
-        if (event.damage < 0.0) event.damage = 0.0
+        event.damage = mods.applyTo(event.damage)
     }
 
     @EventHandler

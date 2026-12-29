@@ -1,6 +1,5 @@
 package me.shadowalzazel.mcodyssey.common.arcane.util
 
-import me.shadowalzazel.mcodyssey.util.constants.WeaponMaps
 import org.bukkit.FluidCollisionMode
 import org.bukkit.Location
 import org.bukkit.entity.Entity
@@ -58,14 +57,6 @@ interface RayTracerAndDetector {
             }
         }
 
-    }
-
-    @Deprecated("Is bad kek")
-    fun oldBlockRayTrace(player: Player, model: String): Location? {
-        val reach = WeaponMaps.ARCANE_RANGES[model] ?: return null
-        val result = player.rayTraceBlocks(reach, FluidCollisionMode.NEVER) ?: return null
-        val location = result.hitPosition.toLocation(player.world)
-        return location
     }
 
 }

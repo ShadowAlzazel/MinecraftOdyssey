@@ -3,24 +3,20 @@ package me.shadowalzazel.mcodyssey.common.listeners
 import io.papermc.paper.event.entity.EntityLoadCrossbowEvent
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.common.tasks.weapon_tasks.*
+import me.shadowalzazel.mcodyssey.common.combat.AttackTracker
+import me.shadowalzazel.mcodyssey.common.combat.ThrowStats
 import me.shadowalzazel.mcodyssey.common.combat.WeaponProjectileHandler
+import me.shadowalzazel.mcodyssey.common.combat.WeaponStats
 import me.shadowalzazel.mcodyssey.common.enchantments.EnchantmentManager
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags.getIntTag
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags.setIntTag
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
-import me.shadowalzazel.mcodyssey.util.constants.WeaponMaps
-import me.shadowalzazel.mcodyssey.util.constants.WeaponMaps.MIN_RANGE_MAP
-import me.shadowalzazel.mcodyssey.util.constants.WeaponMaps.SWEEP_MAP
-import org.bukkit.Material
-import org.bukkit.attribute.Attribute
 import org.bukkit.damage.DamageType
 import org.bukkit.entity.*
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.event.entity.EntityDamageByEntityEvent
-import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityShootBowEvent
 import org.bukkit.event.entity.ProjectileHitEvent
 import org.bukkit.event.player.PlayerInteractEvent
@@ -34,204 +30,26 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
     private val currentGrappleShotTasks = mutableMapOf<UUID, GrapplingHookShot>()
     private val currentGrapplePullTasks = mutableMapOf<UUID, GrapplingHookPull>()
 
-    private const val VANILLA_CRIT_MULTIPLIER = 1.5
-    private const val DEFAULT_CRIT_BONUS = 0.5  // vanilla 50%
-
-    private class WeaponContext(
-        val event: EntityDamageByEntityEvent,
-        val player: Player,
-        val victim: LivingEntity,
-        val mainWeapon: ItemStack,
-        val offHandWeapon: ItemStack,
-        val isTwoHanding: Boolean,
-        val hasShield: Boolean,
-        val isMounted: Boolean,
-        val isSneaking: Boolean,
-        val isCrit: Boolean,
-        val fullAttack: Boolean,
-        val attackPower: Double,
-    ) {
-        var critBonus: Double = DEFAULT_CRIT_BONUS
-    }
-
-    private data class ThrowableSpec(
-        val tag: String,
-        val speed: Double,
-        val cooldownTicks: Int,
-        val gravity: Boolean = true,
-        val dualThrowable: Boolean = false,
-        val consume: (ItemStack, Player) -> Unit,
-        val onSpawn: ((Snowball, ItemStack, Player) -> Unit)? = null,
-    )
-
-    private val THROWABLES: Map<String, ThrowableSpec> = mapOf(
-        "kunai" to ThrowableSpec(
-            tag = EntityTags.THROWN_KUNAI,
-            speed = 1.6,
-            cooldownTicks = (1 * 20) + 10,
-            consume = { weapon, player -> weapon.damage(1, player) },
-        ),
-        "shuriken" to ThrowableSpec(
-            tag = EntityTags.THROWN_SHURIKEN,
-            speed = 2.6,
-            cooldownTicks = 4,
-            consume = { item, _ -> item.subtract(1) },
-        ),
-        "chakram" to ThrowableSpec(
-            tag = EntityTags.THROWN_CHAKRAM,
-            speed = 2.1,
-            gravity = false,
-            dualThrowable = true,
-            cooldownTicks = 3 * 20,
-            consume = { weapon, player -> weapon.damage(1, player) },
-            onSpawn = { projectile, weapon, player ->
-                ChakramReturn(player, projectile, weapon).runTaskLater(Odyssey.instance, 15)
-                ProjectileDelete(projectile).runTaskLater(Odyssey.instance, 20 * 10)
-            },
-        ),
-    )
-
-    private fun WeaponContext.sweep(
-        deg: Double,
-        multiplier: Double = 1.0,
-        radius: Double? = null) {
-        val rads = Math.toRadians(deg)
-        val dmg = event.damage * multiplier
-        if (radius != null) doWeaponAOESweep(player, victim, dmg, rads, radius)
-        else doWeaponAOESweep(player, victim, dmg, rads)
-    }
-
-    private val weaponEffects: Map<String, (WeaponContext) -> Unit> = mapOf(
-        "chakram"       to { it.sweep(deg = 175.0, radius = 1.5) },
-
-        "scythe"        to { it.sweep(deg = 120.0, radius = 3.0) },
-
-        "katana"        to { it.critBonus = 0.6 },
-        "longaxe"       to { it.critBonus = 0.75 },
-    )
-
-    private fun applyWeaponEffects(
-        event: EntityDamageByEntityEvent,
-        player: Player,
-        victim: LivingEntity,
-        mainWeapon: ItemStack,
-        weaponType: String?,
-    ) {
-        val offHand = player.equipment.itemInOffHand
-        val ctx = WeaponContext(
-            event = event,
-            player = player,
-            victim = victim,
-            mainWeapon = mainWeapon,
-            offHandWeapon = offHand,
-            isTwoHanding = offHand.type == Material.AIR,
-            hasShield = offHand.type == Material.SHIELD,
-            isMounted = player.vehicle?.passengers?.contains(player) == true,
-            isSneaking = player.isSneaking,
-            isCrit = event.isCritical,
-            fullAttack = player.attackCooldown > 0.99,
-            attackPower = player.attackCooldown.toDouble()
-        )
-
-        if (weaponType != null) applyDamageAttributes(ctx, weaponType)
-        weaponEffects[weaponType]?.invoke(ctx)
-
-        // Rebase vanilla 1.5x crit onto our desired multiplier (runs AFTER overrides)
-        if (ctx.isCrit) {
-            event.damage *= (1.0 + ctx.critBonus) / VANILLA_CRIT_MULTIPLIER
-        }
-    }
-
-    /**
-     * Damage-type attributes on top of the weapon's base hit, each from its own map keyed on
-     * weapon type (no entry = no effect). All scale with attack charge.
-     *   Piercing    up to `pierce` damage becomes true damage, capped at the target's armor.
-     *   Lacerating  flat bonus reduced by armor: max(lac - armor, 0). Strong vs light targets.
-     *   Bludgeoning flat bonus that grows with armor: min(blunt, armor / 2). Strong vs heavy.
-     * Lacerate and bludgeon feed event damage so crits scale them; piercing goes straight to
-     * health so armor can't soften it.
-     */
-    private fun applyDamageAttributes(ctx: WeaponContext, weaponType: String) {
-        val victim = ctx.victim
-        if (victim.isDead) return
-        val armor = victim.getAttribute(Attribute.ARMOR)?.value ?: 0.0
-        val power = ctx.attackPower
-
-        val pierce = WeaponMaps.PIERCE_TRUE_DAMAGE_MAP[weaponType]?.let { minOf(armor, it) } ?: 0.0
-        val trueDamage = pierce * power
-        if (trueDamage > 0.0) {
-            victim.health = maxOf(0.0, victim.health - trueDamage)
-            ctx.event.damage -= trueDamage
-        }
-
-        val lacerate = WeaponMaps.LACERATE_DAMAGE_MAP[weaponType]?.let { maxOf(it - armor, 0.0) } ?: 0.0
-        val bludgeon = WeaponMaps.BLUNT_DAMAGE_MAP[weaponType]?.let { minOf(it, armor / 2.0) } ?: 0.0
-        ctx.event.damage += power * (lacerate + bludgeon)
-    }
-
-    private fun applyMinRangeFalloff(
-        event: EntityDamageByEntityEvent,
-        player: Player,
-        victim: LivingEntity,
-        weaponType: String?,
-    ) {
-        val minRange = MIN_RANGE_MAP[weaponType] ?: return
-        val closest = minOf(
-            player.eyeLocation.distance(victim.location),
-            player.eyeLocation.distance(victim.eyeLocation),
-        )
-        if (closest < minRange) {
-            event.damage *= closest / minRange
-        }
-    }
-
-    private fun throwWeapon(player: Player, weapon: ItemStack, spec: ThrowableSpec) {
+    private fun throwWeapon(player: Player, weapon: ItemStack, stats: ThrowStats) {
         if (player.getCooldown(weapon.type) > 0) return
 
         val projectile = (player.world.spawnEntity(player.eyeLocation, EntityType.SNOWBALL) as Snowball).also {
             it.item = weapon
             it.setIntTag(EntityTags.THROWABLE_DAMAGE, getWeaponAttack(weapon).toInt())
-            it.addScoreboardTag(spec.tag)
-            it.velocity = player.eyeLocation.direction.clone().normalize().multiply(spec.speed)
-            it.setGravity(spec.gravity)
+            it.addScoreboardTag(stats.tag)
+            it.velocity = player.eyeLocation.direction.clone().normalize().multiply(stats.speed)
+            it.setGravity(stats.hasGravity)
             it.shooter = player
             it.setHasLeftShooter(false)
         }
 
-        player.setCooldown(weapon.type, spec.cooldownTicks)
-        spec.consume(weapon, player)
-        spec.onSpawn?.invoke(projectile, weapon, player)
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    fun mainWeaponDamageHandler(event: EntityDamageByEntityEvent) {
-        val player = event.damager as? Player ?: return
-        val victim = event.entity as? LivingEntity ?: return
-        if (event.cause != EntityDamageEvent.DamageCause.ENTITY_ATTACK &&
-            event.cause != EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK) return
-        if (event.damage <= 0.0) return
-
-        val mainWeapon = player.equipment.itemInMainHand
-        val weaponType = mainWeapon.getStringTag(ItemDataTags.TOOL_TYPE)
-
-        if (weaponType != null) {
-            event.damage = maxOf(0.0, event.damage - 1.0)  // attribute +1 base bug
+        player.setCooldown(weapon.type, stats.cooldownTicks)
+        if (stats.usesUpItem) weapon.subtract(1) else weapon.damage(1, player)
+        if (stats.returns) {
+            ChakramReturn(player, projectile, weapon).runTaskLater(Odyssey.instance, 15)
+            ProjectileDelete(projectile).runTaskLater(Odyssey.instance, 20 * 10)
         }
-        if (event.cause == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK) {
-            event.damage += SWEEP_MAP[weaponType] ?: 0.0
-        }
-
-        val wasThrowable = victim.removeScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
-
-        if (victim.removeScoreboardTag(EntityTags.HIT_BY_AOE_SWEEP)) return
-
-        applyWeaponEffects(event, player, victim, mainWeapon, weaponType)
-
-        if (!wasThrowable) applyMinRangeFalloff(event, player, victim, weaponType)
-
-        event.damage = maxOf(0.0, event.damage)
     }
-
 
     @EventHandler(priority = EventPriority.HIGHEST)
     fun mainWeaponInteractionHandler(event: PlayerInteractEvent) {
@@ -249,16 +67,16 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         val offHand = player.equipment.itemInOffHand
 
         val offHandType = offHand.getStringTag(ItemDataTags.TOOL_TYPE)
-        if (offHandType in WeaponMaps.DUAL_WIELDABLE) {
-            val target = getRayTraceTarget(player, offHandType!!)
+        WeaponStats.of(offHandType).offHandReach?.let { reach ->
+            val target = getRayTraceTarget(player, reach)
             if (target is LivingEntity) dualWieldAttack(player, target) else player.swingOffHand()
         }
 
         val mainType = mainWeapon.getStringTag(ItemDataTags.TOOL_TYPE)
-        THROWABLES[mainType]?.let { spec ->
-            throwWeapon(player, mainWeapon, spec)
-            if (spec.dualThrowable && offHandType == mainType) {
-                throwWeapon(player, offHand, spec)
+        WeaponStats.of(mainType).throwing?.let { stats ->
+            throwWeapon(player, mainWeapon, stats)
+            if (stats.throwsBothHands && offHandType == mainType) {
+                throwWeapon(player, offHand, stats)
             }
         }
     }
@@ -316,21 +134,24 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         val damage = projectile.getIntTag(EntityTags.THROWABLE_DAMAGE) ?: return
         val victim = event.hitEntity ?: return
         if (victim !is LivingEntity) return
-        victim.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
         if (projectile.shooter != null) {
             val thrower = projectile.shooter ?: return
-            victim.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
             if (thrower is HumanEntity && thrower.equipment.itemInMainHand.getItemNameId() == projectile.item.getItemNameId()) {
                 thrower.attack(victim)
                 victim.damage(damage * 1.0, createEntityDamageSource(thrower, projectile, DamageType.PLAYER_ATTACK))
 
             } else {
-                victim.damage(damage * 1.0, thrower as LivingEntity)
+                AttackTracker.dealDirectHit(victim, damage * 1.0, thrownDamageSource(thrower as LivingEntity))
             }
         } else {
             victim.damage(damage * 1.0)
         }
     }
+
+    private fun thrownDamageSource(thrower: LivingEntity) = createEntityDamageSource(
+        thrower,
+        type = if (thrower is Player) DamageType.PLAYER_ATTACK else DamageType.MOB_ATTACK,
+    )
 
     private fun chakramHitEntityHandler(event: ProjectileHitEvent) {
         val projectile: Projectile = event.entity
@@ -343,7 +164,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         if (projectile.shooter != null && !targetIsThrower) {
             val thrower = projectile.shooter ?: return
             if (thrower !is LivingEntity) return
-            target.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
             thrower.attack(target)
             target.damage(damage * 1.0, createEntityDamageSource(thrower, projectile, DamageType.PLAYER_ATTACK))
             returnChakram = true
@@ -357,7 +177,6 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
             return
         }
         else {
-            target.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
             target.damage(damage * 1.0)
         }
         if (returnChakram) {
@@ -371,11 +190,9 @@ object WeaponListeners : Listener, WeaponProjectileHandler, EnchantmentManager {
         val damage = projectile.getIntTag(EntityTags.THROWABLE_DAMAGE) ?: return
         val victim = event.hitEntity ?: return
         if (victim !is LivingEntity) return
-        victim.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
         if (projectile.shooter != null) {
             val thrower = projectile.shooter ?: return
-            victim.addScoreboardTag(EntityTags.THROWABLE_ATTACK_HIT)
-            victim.damage(damage * 1.0, thrower as LivingEntity)
+            AttackTracker.dealDirectHit(victim, damage * 1.0, thrownDamageSource(thrower as LivingEntity))
         } else {
             victim.damage(damage * 1.0)
         }
