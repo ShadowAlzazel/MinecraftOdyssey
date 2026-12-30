@@ -3,6 +3,7 @@ package me.shadowalzazel.mcodyssey.common.mobs
 import me.shadowalzazel.mcodyssey.api.LootTableManager
 import me.shadowalzazel.mcodyssey.util.constants.AttributeTags
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
+import org.bukkit.entity.EntityType
 import org.bukkit.entity.Illager
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.PiglinBrute
@@ -19,38 +20,48 @@ private fun chance(percent: Int) = ThreadLocalRandom.current().nextInt(100) < pe
  *   3. handler tags are added
  *   4. the structure-wide baseline buff lands on top
  */
-class StructureSpawnProfile(
+internal class StructureSpawnProfile(
     val key: String,
     private val archetypes: List<MobArchetype> = emptyList(),
     private val fallback: MobArchetype? = null,
     private val baseline: StatProfile = StatProfile.EMPTY,
     private val tags: List<String> = listOf(EntityTags.SPAWN_HANDLED),
 ) {
-    fun applyTo(mob: LivingEntity, factory: MobFactory) {
-        val matched = archetypes.filter { it.matches(mob) }
-        val applied = matched.ifEmpty { listOfNotNull(fallback?.takeIf { it.matches(mob) }) }
-        applied.forEach { it.applyTo(mob, factory) }
+    fun select(type: EntityType, tags: Set<String>): List<MobArchetype> {
+        val matched = archetypes.filter { it.matches(type, tags) }
+        return matched.ifEmpty { listOfNotNull(fallback?.takeIf { it.matches(type, tags) }) }
+    }
 
-        tags.forEach(mob::addScoreboardTag)
-        baseline.applyTo(mob)
+    fun resolve(type: EntityType, tags: Set<String>): MobVector {
+        val structure = MobDefinition(EntityNode(
+            type = type,
+            prepare = { mob -> this.tags.filterNot { it == EntityTags.SPAWN_HANDLED }.forEach(mob::addScoreboardTag) },
+            stats = baseline,
+        )).resolve()
+        return (select(type, tags).map { it.definition.resolve() } + structure).reduce(MobVector::then)
+    }
+
+    fun applyTo(mob: LivingEntity) {
+        val tags = mob.scoreboardTags
+        if (EntityTags.SPAWN_HANDLED in tags) return
+        val vector = resolve(mob.type, tags)
+        if (EntityTags.SPAWN_HANDLED in this.tags) mob.addScoreboardTag(EntityTags.SPAWN_HANDLED)
+        vector.applyTo(mob)
     }
 }
 
-class NaturalSpawnProfile(
+internal class NaturalSpawnProfile(
     val key: String,
-    private val tag: String,
-    private val lootTablePath: String,
-    private val lootTableChance: Int = 75,
+    tag: String,
+    lootTablePath: String,
+    lootTableChance: Int = 75,
 ) {
-    fun applyTo(mob: LivingEntity) {
+    val vector = MobDefinition(EntityNode(prepare = { mob ->
         mob.addScoreboardTag(tag)
         if (mob is Lootable && chance(lootTableChance)) {
-            val lootTable = LootTableManager.getResourceLootTable(lootTablePath)
-            if (lootTable != null) {
-                mob.lootTable = lootTable
-            }
+            LootTableManager.getResourceLootTable(lootTablePath)?.let { mob.lootTable = it }
         }
-    }
+    })).resolve()
 }
 
 class ChunkPopulateProfile<T : LivingEntity>(
@@ -58,19 +69,19 @@ class ChunkPopulateProfile<T : LivingEntity>(
     private val type: Class<T>,
     private val bonusChance: Int,
     private val bonusFilter: (T) -> Boolean,
-    private val clone: MobFactory.(T) -> Unit,
+    private val clone: (T) -> Unit,
 ) {
-    fun populate(candidates: List<LivingEntity>, factory: MobFactory) {
+    fun populate(candidates: List<LivingEntity>) {
         candidates.filterIsInstance(type)
             .filterNot { it.scoreboardTags.contains(EntityTags.CLONED) }
             .forEach { mob ->
-                factory.clone(mob)
-                if (bonusFilter(mob) && chance(bonusChance)) factory.clone(mob)
+                clone(mob)
+                if (bonusFilter(mob) && chance(bonusChance)) clone(mob)
             }
     }
 }
 
-object SpawnProfiles {
+internal object SpawnProfiles {
     val SHADOW_CHAMBERS = StructureSpawnProfile(
         key = "shadow_chambers",
         archetypes = listOf(
@@ -157,13 +168,13 @@ object SpawnProfiles {
         clone = { cloneIllagerSanctum(it) },
     )
 
-    val EDGE = statProfile {
+    val EDGE = MobDefinition(EntityNode(stats = statProfile {
         attack(3.0, AttributeTags.MOB_EDGE_ATTACK_BONUS)
         health(15.0, AttributeTags.MOB_EDGE_HEALTH_BONUS)
-    }
+    })).resolve()
 }
 
-object SpawnRegistry {
+internal object SpawnRegistry {
     private val spawner = listOf(
         SpawnProfiles.SHADOW_CHAMBERS,
         SpawnProfiles.TERMINAL_GRID,

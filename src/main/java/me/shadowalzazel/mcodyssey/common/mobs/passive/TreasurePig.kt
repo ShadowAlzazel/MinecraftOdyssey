@@ -13,7 +13,7 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.scheduler.BukkitRunnable
 
-object TreasurePig : OdysseyMob(
+internal object TreasurePig : OdysseyMob(
     displayName = "Treasure Pig",
     tagName = "treasure_pig",
     type = EntityType.PIG,
@@ -30,16 +30,15 @@ object TreasurePig : OdysseyMob(
             block.ticksLived = 1
         }
 
-        val pig = (spawnBase(world, location) as Pig).apply {
-            addPotionEffect(PotionEffect(PotionEffectType.SPEED, 20 * 60 * 60, 3))
-            addPotionEffect(PotionEffect(PotionEffectType.JUMP_BOOST, 20 * 60 * 60, 2))
-            canPickupItems = true
-            val treasureLootTable = LootTableManager.getResourceLootTable(
-                "entities/treasure_pig", "odyssey")
-            lootTable = treasureLootTable
-            clearActiveItem()
-            addPassenger(fallingBlock)
-        }
+        val pig = spawnBase(world, location) { entity ->
+            val pig = entity as Pig
+            pig.addPotionEffect(PotionEffect(PotionEffectType.SPEED, 20 * 60 * 60, 3))
+            pig.addPotionEffect(PotionEffect(PotionEffectType.JUMP_BOOST, 20 * 60 * 60, 2))
+            pig.canPickupItems = true
+            pig.lootTable = LootTableManager.getResourceLootTable("entities/treasure_pig", "odyssey")
+            pig.clearActiveItem()
+            pig.addPassenger(fallingBlock)
+        } as Pig
 
         FallingBlockTimer(fallingBlock).runTaskTimer(Odyssey.instance, 20 * 5, 20 * 10)
         DroppingLootTask(pig).runTaskTimer(Odyssey.instance, 10, 10)

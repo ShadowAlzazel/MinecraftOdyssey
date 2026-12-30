@@ -2,7 +2,7 @@ package me.shadowalzazel.mcodyssey.common.recipes
 
 import me.shadowalzazel.mcodyssey.common.items.ToolMaterial
 import me.shadowalzazel.mcodyssey.common.items.ToolType
-import me.shadowalzazel.mcodyssey.common.mobs.passive.TreasurePig.getItemNameId
+import me.shadowalzazel.mcodyssey.util.DataTagManager
 import org.bukkit.Bukkit
 import org.bukkit.Keyed
 import org.bukkit.Material
@@ -288,4 +288,6 @@ object RecipeUnlocks {
 internal fun String.normaliseId(): String =
     substringAfter(':').lowercase().replace(' ', '_')
 
-fun ItemStack.unlockId(): String = getItemNameId().normaliseId()
+private object RecipeItemTags : DataTagManager
+
+fun ItemStack.unlockId(): String = with(RecipeItemTags) { getItemNameId().normaliseId() }

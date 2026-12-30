@@ -3,7 +3,7 @@ package me.shadowalzazel.mcodyssey.common.listeners
 import io.papermc.paper.registry.RegistryKey
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.api.RegistryTagManager
-import me.shadowalzazel.mcodyssey.common.mobs.MobFactory
+import me.shadowalzazel.mcodyssey.common.mobs.NaturalElites
 import me.shadowalzazel.mcodyssey.common.mobs.SpawnProfiles
 import me.shadowalzazel.mcodyssey.common.mobs.SpawnRegistry
 import me.shadowalzazel.mcodyssey.util.StructureHelper
@@ -19,14 +19,14 @@ import org.bukkit.event.Listener
 import org.bukkit.event.entity.CreatureSpawnEvent
 import org.bukkit.event.world.ChunkPopulateEvent
 
-object SpawningListeners : Listener, MobFactory, StructureHelper, RegistryTagManager {
+object SpawningListeners : Listener, StructureHelper, RegistryTagManager {
     @EventHandler(priority = EventPriority.LOWEST)
     fun onStructureSpawn(event: CreatureSpawnEvent) {
         val mob = event.entity
         if (mob.isSpawnHandled) return
 
         val profile = mob.structureKeys().firstNotNullOfOrNull(SpawnRegistry::spawner) ?: return
-        profile.applyTo(mob, this)
+        profile.applyTo(mob)
     }
 
     @EventHandler(priority = EventPriority.LOW)
@@ -37,9 +37,9 @@ object SpawningListeners : Listener, MobFactory, StructureHelper, RegistryTagMan
         if (!mob.isNaturalSpawnCandidate) return
         if (mob.isSpawnHandled) return
 
-        mob.structureKeys().mapNotNull(SpawnRegistry::natural).forEach { it.applyTo(mob) }
+        mob.structureKeys().mapNotNull(SpawnRegistry::natural).forEach { it.vector.applyTo(mob) }
 
-        mobEliteHandler(event)
+        NaturalElites.applyTo(mob)
 
         if (mob.location.world == Odyssey.instance.edge) SpawnProfiles.EDGE.applyTo(mob)
     }
@@ -54,7 +54,7 @@ object SpawningListeners : Listener, MobFactory, StructureHelper, RegistryTagMan
         for (placed in structures) {
             val key = registry.getKey(placed.structure)?.key ?: continue
             val profile = SpawnRegistry.populate(key) ?: continue
-            profile.populate(mobs.filter { entityInsideStructure(it, placed.structure) }, this)
+            profile.populate(mobs.filter { entityInsideStructure(it, placed.structure) })
         }
     }
 

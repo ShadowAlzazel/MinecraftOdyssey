@@ -1,6 +1,8 @@
 package me.shadowalzazel.mcodyssey.common.mobs.base
 
-import me.shadowalzazel.mcodyssey.common.mobs.MobEliteMaker
+import me.shadowalzazel.mcodyssey.common.mobs.EntityNode
+import me.shadowalzazel.mcodyssey.common.mobs.GearNode
+import me.shadowalzazel.mcodyssey.common.mobs.MobDefinition
 import me.shadowalzazel.mcodyssey.common.mobs.StatProfile
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import net.kyori.adventure.text.Component
@@ -11,23 +13,25 @@ import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.LivingEntity
 
-abstract class OdysseyMob(
+internal abstract class OdysseyMob(
     protected val displayName: String,
-    protected val tagName: String,
-    protected val type: EntityType,
-    protected val stats: StatProfile = StatProfile.EMPTY,
-) : MobEliteMaker {
-    protected fun spawnBase(world: World, location: Location): Entity {
-        return world.spawnEntity(location, type).apply {
-            addScoreboardTag(EntityTags.ODYSSEY_MOB)
-            addScoreboardTag("odyssey.$tagName")
-            if (this is LivingEntity) {
-                customName(Component.text(displayName, TextColor.color(255, 170, 75)))
-                isCustomNameVisible = true
-                stats.applyTo(this)
-            }
-        }
-    }
+    tagName: String,
+    type: EntityType,
+    stats: StatProfile = StatProfile.EMPTY,
+) {
+    private val entity = EntityNode(type = type, prepare = { mob ->
+        mob.addScoreboardTag(EntityTags.ODYSSEY_MOB)
+        mob.addScoreboardTag("odyssey.$tagName")
+        mob.customName(Component.text(displayName, TextColor.color(255, 170, 75)))
+        mob.isCustomNameVisible = true
+    }, stats = stats)
+
+    protected fun spawnBase(
+        world: World,
+        location: Location,
+        gear: GearNode? = null,
+        finish: (LivingEntity) -> Unit = {},
+    ): LivingEntity = MobDefinition(entity.copy(finish = finish), gear).resolve().spawn(world, location)
 
     abstract fun spawn(world: World, location: Location): Entity
 }

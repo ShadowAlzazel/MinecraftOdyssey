@@ -2,71 +2,47 @@ package me.shadowalzazel.mcodyssey.common.mobs
 
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import org.bukkit.entity.Illager
+import org.bukkit.entity.LivingEntity
+import org.bukkit.entity.Mob
 import org.bukkit.entity.PiglinBrute
-import org.bukkit.event.entity.CreatureSpawnEvent
 import org.bukkit.inventory.meta.trim.ArmorTrim
 import org.bukkit.inventory.meta.trim.TrimMaterial
 import org.bukkit.inventory.meta.trim.TrimPattern
 
-internal fun cloneIllagerSanctum(illager: Illager) : Illager {
-    return (illager.world.spawnEntity(
-        illager.location,
-        illager.type,
-        CreatureSpawnEvent.SpawnReason.CUSTOM) as Illager).apply {
-        isPersistent = true
-        removeWhenFarAway = false
-        scoreboardTags.addAll(illager.scoreboardTags)
-        scoreboardTags.add(EntityTags.CLONED)
-        MobFactory.factory.copyAndSetEquipment(this, illager)
-    }
+private fun cloneEntity(source: LivingEntity, finish: (LivingEntity) -> Unit = {}) =
+    EntityNode(type = source.type, prepare = { clone ->
+        clone.isPersistent = true
+        clone.removeWhenFarAway = false
+        clone.scoreboardTags.addAll(source.scoreboardTags)
+        clone.addScoreboardTag(EntityTags.CLONED)
+    }, finish = finish)
+
+internal fun cloneIllagerSanctum(illager: Illager): Illager {
+    val gear = gearNode { clone, _ -> MobEquipment.copyAndSetEquipment(clone, illager) }
+    return MobDefinition(cloneEntity(illager), gear).resolve().spawn(illager.world, illager.location) as Illager
 }
 
-internal fun clonePiglinBrute(brute: PiglinBrute) : PiglinBrute {
-    return (brute.world.spawnEntity(
-        brute.location,
-        brute.type,
-        CreatureSpawnEvent.SpawnReason.CUSTOM) as PiglinBrute).apply {
-        isPersistent = true
-        removeWhenFarAway = false
-        scoreboardTags.addAll(brute.scoreboardTags)
-        scoreboardTags.add(EntityTags.CLONED)
-        server.scoreboardManager.mainScoreboard.getEntityTeam(brute)?.addEntity(this)
-        customName(brute.customName())
-
-        MobFactory.factory.copyAndSetEquipment(this, brute)
-
-        var promoted = true
-        var rank = 0
-        var trimMaterial: TrimMaterial? = null
-        when((0..110).random()) {
-            in 0..9 -> {
-                trimMaterial = TrimMaterial.NETHERITE
-                rank = 4
-            }
-            in 10..29 -> {
-                trimMaterial = TrimMaterial.DIAMOND
-                rank = 3
-            }
-            in 30..59 -> {
-                trimMaterial = TrimMaterial.GOLD
-                rank = 2
-            }
-            in 60..100 -> {
-                trimMaterial = TrimMaterial.COPPER
-                rank = 1
-            }
-            else -> promoted = false
-        }
-        if (promoted) {
-            val newTrim = ArmorTrim(trimMaterial!!, TrimPattern.SNOUT)
-            MobFactory.factory.trimMobArmor(this, newTrim)
-            val bonusHealth = (rank * 4.0)
-            val bonusDamage = (rank * 1.0)
-            MobFactory.factory.setHealthAttribute(this, bonusHealth)
-            MobFactory.factory.addAttackAttribute(this, bonusDamage)
-        }
-        val eMax = maxOf((rank * 5), 1)
-        MobFactory.factory.enchantMobWornArmorRandomly(this, 1..eMax)
-
+internal fun clonePiglinBrute(brute: PiglinBrute): PiglinBrute {
+    val promotion = when ((0..110).random()) {
+        in 0..9 -> 4 to TrimMaterial.NETHERITE
+        in 10..29 -> 3 to TrimMaterial.DIAMOND
+        in 30..59 -> 2 to TrimMaterial.GOLD
+        in 60..100 -> 1 to TrimMaterial.COPPER
+        else -> null
     }
+    val entity = cloneEntity(brute) { clone ->
+        promotion?.let { (rank, _) ->
+            MobEquipment.setHealthAttribute(clone, rank * 4.0)
+            MobEquipment.addAttackAttribute(clone, rank.toDouble())
+        }
+        clone.server.scoreboardManager.mainScoreboard.getEntityTeam(brute)?.addEntity(clone)
+        clone.customName(brute.customName())
+    }
+    val gear = gearNode { clone, _ ->
+        MobEquipment.copyAndSetEquipment(clone, brute)
+        promotion?.let { (_, material) -> MobEquipment.trimMobArmor(clone, ArmorTrim(material, TrimPattern.SNOUT)) }
+        val maxLevel = promotion?.let { (rank, _) -> rank * 5 } ?: 1
+        MobEquipment.enchantMobWornArmorRandomly(clone, 1..maxLevel)
+    }
+    return MobDefinition(entity, gear).resolve().spawn(brute.world, brute.location) as PiglinBrute
 }

@@ -8,19 +8,11 @@ import org.bukkit.entity.EntityType
 import org.bukkit.entity.HumanEntity
 
 
-object Doppelganger : OdysseyMob(
+internal object Doppelganger : OdysseyMob(
     "Doppelganger",
     "doppelganger",
     EntityType.PLAYER
 ) {
 
-    override fun spawn(world: World, location: Location): Entity {
-        val doppelganger = (spawnBase(world, location) as HumanEntity).apply {
-
-        }
-        return doppelganger
-    }
-
-
-
+    override fun spawn(world: World, location: Location): Entity = spawnBase(world, location) as HumanEntity
 }
