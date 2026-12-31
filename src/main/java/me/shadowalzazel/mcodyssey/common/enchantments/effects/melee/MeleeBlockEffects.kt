@@ -18,14 +18,20 @@ import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 
 internal object MeleeBlockEffects : AttackHelper, AttributeManager {
-    private val successfulBlockTimer = mutableMapOf<UUID, Long>()
+    private data class BlockCharge(val timeMillis: Long, val shield: Boolean)
+
+    private val successfulBlocks = mutableMapOf<UUID, BlockCharge>()
+
+    fun recordBlock(blocker: LivingEntity, item: ItemStack) {
+        successfulBlocks[blocker.uniqueId] = BlockCharge(System.currentTimeMillis(), item.type == Material.SHIELD)
+    }
 
     fun onBlock(blocker: LivingEntity, aggressor: LivingEntity, item: ItemStack) {
-        successfulBlockTimer[blocker.uniqueId] = System.currentTimeMillis()
+        recordBlock(blocker, item)
         for ((enchantment, level) in item.enchantments) {
             when (enchantment.key.key) {
                 "counterattack" -> counterattackOnBlockEnchantment(blocker, aggressor, item, level)
-                "blowback" -> blowbackEnchantment(blocker, aggressor, level)
+                "blowback" -> blowbackEnchantment(blocker, aggressor, item, level)
                 "frostbite" -> frostbiteEnchantment(blocker, aggressor, level)
                 "riposte" -> riposteOnBlockEnchantment(blocker, aggressor, item, level)
             }
@@ -33,7 +39,7 @@ internal object MeleeBlockEffects : AttackHelper, AttributeManager {
     }
 
     fun finishAttack(attacker: LivingEntity) {
-        if (attacker is Player) successfulBlockTimer.remove(attacker.uniqueId)
+        if (attacker is Player) successfulBlocks.remove(attacker.uniqueId)
     }
 
     private val COUNTERATTACK_USERS = mutableMapOf<UUID, Double>()
@@ -110,8 +116,8 @@ internal object MeleeBlockEffects : AttackHelper, AttributeManager {
     private fun riposteOnBlockEnchantment(blocker: LivingEntity, aggressor: LivingEntity, weapon: ItemStack, level: Int) {
         val ready = if (blocker is Player) blocker.attackCooldown >= 1.0 else true
         if (!ready) return
-        val weaponHand = if (weapon == blocker.equipment!!.itemInMainHand) EquipmentSlot.HAND else EquipmentSlot.OFF_HAND
-        if (blocker.equipment == null) return
+        val equipment = blocker.equipment ?: return
+        val weaponHand = if (weapon == equipment.itemInMainHand) EquipmentSlot.HAND else EquipmentSlot.OFF_HAND
         if (blocker is Player && blocker.getCooldown(weapon) > 0) return
 
         val attackRange = blocker.getAttribute(Attribute.ENTITY_INTERACTION_RANGE)?.value ?: 3.0
@@ -169,16 +175,16 @@ internal object MeleeBlockEffects : AttackHelper, AttributeManager {
     }
 
     fun guardingStrikeEnchantment(attacker: LivingEntity, level: Int): Float {
-        var until = successfulBlockTimer[attacker.uniqueId] ?: return 0.0f
-        until += GUARDING_STRIKE_READY_WINDOW
-        val blockedAndReady = System.currentTimeMillis() <= until
-        return if (blockedAndReady) level * 0.10f else 0.0f
+        val charge = successfulBlocks[attacker.uniqueId] ?: return 0.0f
+        return if (System.currentTimeMillis() - charge.timeMillis <= GUARDING_STRIKE_READY_WINDOW) {
+            level * if (charge.shield) 0.20f else 0.10f
+        } else 0.0f
     }
 
-    private fun blowbackEnchantment(blocker: LivingEntity, aggressor: LivingEntity, level: Int) {
+    private fun blowbackEnchantment(blocker: LivingEntity, aggressor: LivingEntity, item: ItemStack, level: Int) {
         val dir = aggressor.location.toVector().subtract(blocker.location.toVector())
         if (dir.lengthSquared() < 1e-6) return
-        val hasShield = blocker.getShield() != null
+        val hasShield = item.type == Material.SHIELD
         val force = if (hasShield) level * 1.0 else level * 0.5
 
         dir.setY(0.0).normalize().multiply(0.8).setY(0.35).multiply(force)

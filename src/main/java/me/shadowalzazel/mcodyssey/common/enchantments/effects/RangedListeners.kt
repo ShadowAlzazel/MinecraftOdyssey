@@ -6,6 +6,7 @@ import io.papermc.paper.datacomponent.item.PotionContents
 import io.papermc.paper.event.entity.EntityLoadCrossbowEvent
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.common.combat.DamageMods
+import me.shadowalzazel.mcodyssey.common.enchantments.effects.ranged.ClusterShot
 import me.shadowalzazel.mcodyssey.common.enchantments.effects.tasks.*
 import me.shadowalzazel.mcodyssey.common.enchantments.registry.EnchantmentManager
 import me.shadowalzazel.mcodyssey.util.constants.EffectTags
@@ -21,6 +22,7 @@ import org.bukkit.damage.DamageSource
 import org.bukkit.damage.DamageType
 import org.bukkit.entity.*
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.*
 import org.bukkit.inventory.ItemStack
@@ -77,7 +79,7 @@ object RangedListeners : Listener, EnchantmentManager {
         "bola_shot"         to { c -> bolaShotEnchantmentShoot(c.projectile, c.level) },
         "burst_barrage"     to { c -> burstBarrageEnchantmentShoot(c.projectile, c.shooter, c.level) },
         "chain_reaction"    to { c -> chainReactionEnchantmentShoot(c.projectile, c.level) },
-        "cluster_shot"      to { c -> clusterShotEnchantmentShoot(c.projectile, c.level) },
+        "cluster_shot"      to { c -> ClusterShot.arm(c.projectile, c.level) },
         "deadeye"           to { c -> deadeyeEnchantmentShoot(c.projectile, c.level) },
         "death_from_above"  to { c -> deathFromAboveEnchantmentShoot(c.projectile, c.level) },
         "dynamo"            to { c -> dynamoEnchantmentShoot(c.projectile, c.level) },
@@ -120,7 +122,6 @@ object RangedListeners : Listener, EnchantmentManager {
     private val projectileHitEnchantmentsMap: Map<String, (ProjectileHitContext) -> Unit> = mapOf(
         EntityTags.BOLA_SHOT_ARROW        to { c -> bolaShotEnchantmentHit(c.projectile, c.victim) },
         EntityTags.CHAIN_REACTION_ARROW   to { c -> chainReactionEnchantmentHit(c.projectile, c.victim) },
-        EntityTags.CLUSTER_SHOT_ARROW     to { c -> clusterShotEnchantmentHit(c.projectile, c.victim) },
         EntityTags.ENTANGLEMENT_ARROW     to { c -> entanglementEnchantmentHit(c.projectile, c.victim) },
         EntityTags.VULNEROCITY_ARROW      to { c -> vulnerocityEnchantmentHit(c.projectile, c.victim) },
         EntityTags.RAIN_OF_ARROWS_ARROW   to { c -> rainOfArrowsEnchantmentHit(c.projectile, c.victim) },
@@ -172,8 +173,7 @@ object RangedListeners : Listener, EnchantmentManager {
         if (event.damager !is Projectile) return
         if (event.entity !is LivingEntity) return
         val projectile = event.damager as Projectile
-        if (projectile.shooter == null) return
-        val shooter = projectile.shooter as LivingEntity
+        val shooter = projectile.shooter as? LivingEntity ?: return
         val victim = event.entity as LivingEntity
 
         val mods = DamageMods()
@@ -202,6 +202,13 @@ object RangedListeners : Listener, EnchantmentManager {
                 ricochetEnchantmentBlockHit(projectile, event.hitBlockFace!!.direction)
             }
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun clusterImpact(event: ProjectileHitEvent) {
+        val projectile = event.entity as? AbstractArrow ?: return
+        val victim = event.hitEntity as? LivingEntity ?: return
+        ClusterShot.burst(projectile, victim)
     }
 
     @EventHandler
@@ -454,42 +461,6 @@ object RangedListeners : Listener, EnchantmentManager {
             it.setIntTag(EntityTags.CHAIN_REACTION_LAST_HIT, victim.entityId)
             it.setIntTag(EntityTags.CHAIN_REACTION_MODIFIER, modifier - 1)
             it.cloneAndTag(projectile, listOf(EntityTags.ORIGINAL_ARROW))
-        }
-    }
-
-    private fun clusterShotEnchantmentShoot(projectile: Entity, level: Int) {
-        projectile.run {
-            addScoreboardTag(EntityTags.CLUSTER_SHOT_ARROW)
-            addScoreboardTag(EntityTags.ORIGINAL_ARROW)
-            setIntTag(EntityTags.CLUSTER_SHOT_MODIFIER, level)
-            if (this is Arrow) {
-                pickupStatus = AbstractArrow.PickupStatus.DISALLOWED
-            }
-            if (this is SpectralArrow) {
-                pickupStatus = AbstractArrow.PickupStatus.DISALLOWED
-            }
-            if (this is AbstractArrow) {
-                pickupStatus = AbstractArrow.PickupStatus.DISALLOWED
-            }
-        }
-    }
-
-    private fun clusterShotEnchantmentHit(projectile: Projectile, victim: LivingEntity) {
-        if (!projectile.scoreboardTags.contains(EntityTags.ORIGINAL_ARROW)) return
-        val modifier = projectile.getIntTag(EntityTags.CLUSTER_SHOT_MODIFIER) ?: return
-        val radiusAmount = (modifier * 4)
-        for (x in 1..radiusAmount) {
-            val angle = Math.PI * 2 * (x / (radiusAmount * 1.0))
-            val angularCoordinates: Pair<Double, Double> = Pair(5 * cos(angle), 5 * sin(angle))
-            val origin = victim.eyeLocation.clone()
-            val destination = origin.clone().add(angularCoordinates.first, 0.1, angularCoordinates.second)
-            val newVelocity = destination.subtract(origin).toVector().normalize().multiply(1.77)
-            val spawnLocation = origin.clone().add(0.0, 0.5, 0.0)
-            (projectile.world.spawnEntity(spawnLocation, projectile.type) as Projectile).also {
-                it.velocity = newVelocity
-                it.shooter = projectile.shooter
-                it.cloneAndTag(projectile, listOf(EntityTags.CLUSTER_SHOT_ARROW))
-            }
         }
     }
 

@@ -146,6 +146,7 @@ class Odyssey : JavaPlugin() {
             MeleeListeners,
             ToolListeners,
             OtherListeners,
+            FishingEnchantments,
             RangedListeners,
             MiscListeners,
             ScoreboardTagListeners,

@@ -10,6 +10,7 @@ import io.papermc.paper.registry.TypedKey
 import me.shadowalzazel.mcodyssey.common.combat.AttackTracker
 import me.shadowalzazel.mcodyssey.common.combat.DamageMods
 import me.shadowalzazel.mcodyssey.common.enchantments.registry.EnchantmentManager
+import org.bukkit.Material
 import org.bukkit.damage.DamageType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
@@ -39,6 +40,7 @@ object MeleeListeners : Listener, EnchantmentManager {
     }
 
 
+    @Suppress("DEPRECATION")
     private fun blockingItem(event: EntityDamageByEntityEvent): ItemStack? {
         val victim = event.entity as? Player ?: return null
         if (!victim.isBlocking) return null
@@ -48,6 +50,10 @@ object MeleeListeners : Listener, EnchantmentManager {
 
         // this damage type slips past the block entirely -> not a parry
         if (bypassesBlock(comp, event.damageSource.damageType)) return null
+        if (item.type == Material.SHIELD &&
+            (!event.isApplicable(EntityDamageEvent.DamageModifier.BLOCKING) ||
+                event.getDamage(EntityDamageEvent.DamageModifier.BLOCKING) >= 0.0)
+        ) return null
 
         return item
     }
@@ -115,6 +121,13 @@ object MeleeListeners : Listener, EnchantmentManager {
         }
 
         MeleeBlockEffects.finishAttack(attacker)
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun projectileBlock(event: EntityDamageByEntityEvent) {
+        if (event.cause == EntityDamageEvent.DamageCause.PROJECTILE) {
+            ProjectileBlockEffects.onHit(event)
+        }
     }
 
     @EventHandler

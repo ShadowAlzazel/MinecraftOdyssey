@@ -36,3 +36,13 @@ Add an enchantment to the table for the event and phase that should own it. Use 
 - Block with Counterattack or Riposte, then strike. Confirm that the stored multiplier is consumed on the attack.
 - Take a melee hit wearing two relevant armor pieces. Then try one movement enchantment and one food- or potion-triggered enchantment.
 - Check a vanilla enchantment tooltip, an Odyssey armor tooltip, and an enchanted book.
+
+
+## Ranged, shield, and fishing polish
+
+- **Cluster Shot.** A bow or crossbow arrow bursts once on its first uncancelled living-target impact. The burst emits four fragments per level. Fragments keep the arrow type, tipped or spectral payload, and shooter. They cannot start another burst or be picked up.
+- **Mirror Force.** On a confirmed block, a surviving regular, tipped, or spectral arrow reverses at 40% of its incoming speed per level. The shield user becomes the shooter. The handler waits for Minecraft's own block response before adjusting the velocity.
+- **Shield reactions.** A raised shield must absorb damage to trigger melee block reactions. A confirmed projectile block can prime Guarding Strike. Guarding Strike and Blowback use the shield bonus only when the shield was the item doing the blocking. Fortification and Carapace tooltips describe their existing datapack modifiers.
+- **Fishing.** Paper's cast or reel hand selects the rod. Yank adds its bonus to the native pull. Lengthy Line increases cast velocity, and Scourer checks for junk before creating its reward.
+
+For the live check, use a piercing crossbow with Cluster Shot on two lined-up targets, and try a tipped arrow and a spectral arrow. Block an arrow with Mirror Force and compare to a shield without it. Try Guarding Strike after a blocked arrow and Blowback with a shield versus a parrying weapon. Fish with an enchanted rod in each hand, try Yank on a hooked mob, and compare Scourer on junk and on treasure.

@@ -237,11 +237,11 @@ internal object OdysseyDescriptions {
             "Re-hitting the same target refreshes the 10s window and folds leftover damage.")
 
         "mirror_force" -> listOf(
-            "- Reflect enemy projectiles at ${40 * level}%=[level x 40] the original speed.")
+            "- Reflect blocked arrows at ${40 * level}%=[level x 40] the original speed.")
         "fortification" -> listOf(
-            "- Increase armor by ${1 * level}=[level x 1] when holding the shield.")
+            "- Increase base armor by ${3 * level}%=[level x 3] when holding the shield.")
         "carapace" -> listOf(
-            "- Increase health by ${10 * level}=[level x 10]% hearts when holding the shield.")
+            "- Increase maximum health by ${level * 0.5}=[level x 0.5] hearts when holding the shield.")
 
         "guarding_strike" -> listOf(
             "- After a Parry/Block, your next attack deals ${10 * level}%=[level x 10] more damage.",
