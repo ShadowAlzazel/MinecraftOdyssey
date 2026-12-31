@@ -33,4 +33,21 @@ class WeaponPartChangeTest {
         val result = WeaponModelParts.replaceSlot(listOf("longsword", "danger_blade"), "longsword", 4, "voyager_pommel")
         assertEquals(listOf("longsword", "danger_blade", "handle", "hilt", "voyager_pommel", "no_trim"), result)
     }
+
+    @Test
+    fun workbenchExposesOnlyPartSlotsWithResourcePackVariants() {
+        assertEquals(listOf("blade", "hilt", "pommel"), WeaponPartCatalog.partsFor("longsword"))
+        assertEquals(listOf("blade", "hilt"), WeaponPartCatalog.partsFor("glaive"))
+        assertEquals(listOf("hilt"), WeaponPartCatalog.partsFor("broadsword"))
+        assertEquals(emptyList<String>(), WeaponPartCatalog.partsFor("halberd"))
+        assertEquals(emptyList<String>(), WeaponPartCatalog.partsFor(null))
+    }
+
+    @Test
+    fun workbenchAndRecipeResolveTheSameChange() {
+        val recipeChange = WeaponPartChange.fromIds("voyager_part_pattern", "hilt_part_upgrade_template")
+        assertNotNull(recipeChange)
+        assertEquals(recipeChange, WeaponPartChange.fromPart("hilt", "voyager_part_pattern"))
+        assertNull(WeaponPartChange.fromPart("hilt", "empty_part_pattern"))
+    }
 }

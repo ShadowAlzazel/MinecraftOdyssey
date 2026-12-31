@@ -12,11 +12,7 @@ import org.bukkit.inventory.SmithingInventory
 internal data class WeaponPartChange(val part: String, val pattern: String, val index: Int) {
     val model: String get() = pattern + "_" + part
 
-    fun currentPart(strings: List<String>): String {
-        val value = strings.getOrNull(index) ?: part
-        return if (value == part || value.isBlank()) "Standard"
-        else value.removeSuffix("_" + part).replace('_', ' ').replaceFirstChar { it.uppercase() }
-    }
+    fun currentPart(strings: List<String>): String = currentPart(part, strings)
 
     fun preview(input: ItemStack): ItemStack = input.clone().also { WeaponModelParts.replace(it, index, model) }
 
@@ -49,11 +45,23 @@ internal data class WeaponPartChange(val part: String, val pattern: String, val 
             "humble_part_pattern" to "humble"
         )
 
-        fun fromIds(patternId: String, templateId: String): WeaponPartChange? {
-            val pattern = patternFromItem[patternId] ?: return null
-            val part = partFromItem[templateId] ?: return null
+        fun currentPart(part: String, strings: List<String>): String {
+            val value = modelIndex[part]?.let(strings::getOrNull) ?: part
+            return if (value == part || value.isBlank()) "Standard"
+            else value.removeSuffix("_" + part).replace('_', ' ').replaceFirstChar { it.uppercase() }
+        }
+
+        fun patternName(patternId: String): String? = patternFromItem[patternId]
+
+        fun fromPart(part: String, patternId: String): WeaponPartChange? {
+            val pattern = patternName(patternId) ?: return null
             val index = modelIndex[part] ?: return null
             return WeaponPartChange(part, pattern, index)
+        }
+
+        fun fromIds(patternId: String, templateId: String): WeaponPartChange? {
+            val part = partFromItem[templateId] ?: return null
+            return fromPart(part, patternId)
         }
 
         fun fromInventory(inventory: SmithingInventory): WeaponPartChange? {
@@ -73,7 +81,25 @@ internal object WeaponModelParts : DataTagManager {
     fun replace(item: ItemStack, index: Int, value: String) {
         val old = item.getData(DataComponentTypes.CUSTOM_MODEL_DATA)
         val toolType = item.getStringTag(ItemDataTags.TOOL_TYPE) ?: "generic"
-        val model = CustomModelData.customModelData().addStrings(replaceSlot(old?.strings().orEmpty(), toolType, index, value))
+        write(item, old, replaceSlot(old?.strings().orEmpty(), toolType, index, value))
+    }
+
+    fun largePreview(item: ItemStack): ItemStack = item.asOne().apply {
+        val itemModel = getData(DataComponentTypes.ITEM_MODEL) ?: return@apply
+        // Legacy broadswords have their own models outside the generated composite catalog.
+        if (itemModel.namespace() != "odyssey" || itemModel.value().endsWith("_broadsword")) return@apply
+        val old = getData(DataComponentTypes.CUSTOM_MODEL_DATA)
+        val values = old?.strings().orEmpty().toMutableList()
+        // The six weapon model slots stay intact on this display-only copy.
+        val previewModelSlot = 6
+        while (values.size <= previewModelSlot) values.add("")
+        values[previewModelSlot] = itemModel.asString()
+        write(this, old, values)
+        setData(DataComponentTypes.ITEM_MODEL, NamespacedKey("odyssey", "ui/weapon_part_review"))
+    }
+
+    private fun write(item: ItemStack, old: CustomModelData?, values: List<String>) {
+        val model = CustomModelData.customModelData().addStrings(values)
         if (old != null) {
             model.addFlags(old.flags())
             model.addFloats(old.floats())
