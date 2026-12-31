@@ -32,6 +32,14 @@ The picker resolves a *TomeOffer* once. The menu and purchase handler read the s
 
 The definitions are in [TomeKind.kt](../src/main/java/me/shadowalzazel/mcodyssey/common/enchantments/TomeKind.kt). [TomeMenu.kt](../src/main/java/me/shadowalzazel/mcodyssey/common/enchantments/TomeMenu.kt), [TomeTable.kt](../src/main/java/me/shadowalzazel/mcodyssey/common/enchantments/TomeTable.kt), and [TomeSmithing.kt](../src/main/java/me/shadowalzazel/mcodyssey/common/enchantments/TomeSmithing.kt) contain the Paper integrations.
 
+### Tome UI layout
+
+The enchanting table keeps an inventory open for the two real input slots. Clicking a tome opens a Paper confirmation dialog with its description, artwork, and the current costs. Confirming checks the same inventory is still open and runs the shared purchase. Back or Escape returns to the inventory. The plugin checks the live inputs and XP again before consuming anything. [Paper Dialog API](https://docs.papermc.io/paper/dev/dialogs/)
+
+Dialogs supply a title, body, and controls with a layout chosen by the client. Item bodies show the normal item at slot size. Odyssey uses bitmap-font art for the large preview and the desk frame. The frame is a 176 ? 90 image aligned to the title of the four-row inventory. Real slots remain the interactive elements. [Mojang dialog format](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-6) ? [Inventory bitmap layout](https://resourcepack.studio/guides/reference/custom-gui-textures-in-chest-menus)
+
+The assets live under the Odyssey resource pack's namespace. Translation fallbacks keep the plain title and compact book preview available when the local art is absent. For a local playtest, enable the updated Odyssey Resource Pack in the client and reload resources. Check title alignment at two GUI scales, cancel from the dialog, then confirm one offer with enough resources and one without.
+
 ## Verification
 
 Run *./gradlew check shadowJar* or *gradlew.bat check shadowJar* on Windows. The checks cover structure selection, vector order, summon argument parsing, tome availability, and picker pricing. Use a local Paper world with the Odyssey datapack to check actual spawns, menu slots, and smithing interactions.

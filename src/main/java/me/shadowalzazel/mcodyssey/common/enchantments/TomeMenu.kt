@@ -24,20 +24,14 @@ internal enum class TomeInput(val slot: Int, private val material: Material) : D
 
 internal class TomeMenu(val block: Block) : InventoryHolder {
     private val menu = Odyssey.instance.server.createInventory(
-        this, 36, label("Tome Enchanting", NamedTextColor.DARK_PURPLE),
+        this, 36, Component.empty()
+            .append(TomeArtwork.glyph("odyssey.ui.tome.desk"))
+            .append(Component.translatable("odyssey.ui.tome.title", "").color(TomeArtwork.gold))
+            .append(Component.translatable("odyssey.ui.tome.unskinned_title", "Tome Enchanting").color(NamedTextColor.DARK_PURPLE)),
     )
     private val offers = mutableMapOf<Int, TomeOffer>()
 
     init {
-        val border = ItemStack(Material.PURPLE_STAINED_GLASS_PANE).apply {
-            editMeta {
-                it.displayName(Component.space())
-                it.isHideTooltip = true
-            }
-        }
-        for (slot in listOf(0, 8, 9, 17, 18, 26, 27, 29, 30, 31, 32, 33, 34, 35)) {
-            menu.setItem(slot, border)
-        }
         menu.setItem(1, icon(Material.BOOK, "Blank Tome", NamedTextColor.LIGHT_PURPLE, "Put a Blank Tome in the slot below."))
         menu.setItem(28, icon(Material.LAPIS_LAZULI, "Lapis Lazuli", NamedTextColor.BLUE, "Put lapis in the slot above."))
 
@@ -73,6 +67,7 @@ internal class TomeMenu(val block: Block) : InventoryHolder {
         editMeta {
             it.lore(listOf(
                 label(offer.tome.description, NamedTextColor.GRAY),
+                label("Click to preview", NamedTextColor.LIGHT_PURPLE),
                 label("${offer.cost} lapis and ${offer.cost} XP levels", NamedTextColor.AQUA),
             ))
         }

@@ -98,8 +98,18 @@ internal object TomeTable : Listener {
         if (event.click != ClickType.LEFT || !cursor.isEmpty) return
         val offer = menu.offerAt(slot) ?: return
         val player = event.whoClicked as? Player ?: return
-        purchase(player, menu, offer)
+        player.scheduler.run(Odyssey.instance, {
+            if (!menuIsOpen(player, menu) || !canUse(player, menu.block)) return@run
+            val blanks = menu[TomeInput.BLANK]?.amount ?: 0
+            val lapis = menu[TomeInput.LAPIS]?.amount ?: 0
+            TomeDialog.show(player, offer, blanks, lapis) { buyer ->
+                if (menuIsOpen(buyer, menu) && buyer.itemOnCursor.isEmpty) purchase(buyer, menu, offer)
+            }
+        }, null)
     }
+
+    private fun menuIsOpen(player: Player, menu: TomeMenu): Boolean =
+        player.openInventory.topInventory.getHolder(false) === menu
 
     private fun transfer(event: InventoryClickEvent, menu: TomeMenu) {
         val item = event.currentItem?.takeUnless { it.isEmpty } ?: return
