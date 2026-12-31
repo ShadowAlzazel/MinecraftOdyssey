@@ -34,7 +34,7 @@ The definitions are in [TomeKind.kt](../src/main/java/me/shadowalzazel/mcodyssey
 
 ### Tome UI layout
 
-[Tome UI design notes](TOME-UI-DESIGN.md) covers the desk skin, confirmation dialog, resource-pack coordinates, and client playtest.
+[Tome UI design notes](TOME-UI-DESIGN.md) covers the desk skin, confirmation dialog, resource-pack coordinates, and client playtest. When adding a confirmation to an Odyssey menu, carry the originating screen's palette, focal artwork, and action styling into the dialog.
 
 ## Verification
 

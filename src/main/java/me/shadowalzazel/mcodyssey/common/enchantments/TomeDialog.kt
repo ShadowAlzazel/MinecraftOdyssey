@@ -32,16 +32,13 @@ internal object TomeDialog {
     private val rose = TextColor.color(0xF09CA6)
 
     fun show(player: Player, offer: TomeOffer, blanks: Int, lapis: Int, confirm: (Player) -> Unit) {
-        val id = offer.tome.id.removePrefix("tome_of_")
-        val title = Component.text("Tome of " + id.replaceFirstChar { it.uppercase() }, TomeArtwork.gold)
         val costs = listOf(
             Cost("Blank Tome", 1, blanks),
             Cost("Lapis", offer.cost, lapis),
             Cost("XP levels", offer.cost, player.level),
         )
         val body = buildList {
-            add(DialogBody.plainMessage(TomeArtwork.glyph("odyssey.ui.tome.preview." + id), BODY_WIDTH))
-            add(DialogBody.plainMessage(Component.text(offer.tome.description, parchment), BODY_WIDTH))
+            addAll(tomePreview(offer.tome))
             add(DialogBody.plainMessage(priceLine(costs), BODY_WIDTH))
             val shortages = costs.filter { it.shortfall > 0 }
             if (shortages.isNotEmpty()) {
@@ -49,24 +46,33 @@ internal object TomeDialog {
                 add(DialogBody.plainMessage(Component.text("Still needed: " + summary, rose), BODY_WIDTH))
             }
         }
-        confirmDialog(player, title, body, "Enchant Tome", confirm)
+        confirmDialog(player, tomeTitle(offer.tome), body, "Enchant Tome", confirm)
     }
 
     fun showSmithing(
         player: Player, tome: TomeKind, target: ItemStack, result: ItemStack, confirm: (Player) -> Unit,
     ) {
-        val title = Component.text("Apply " + tome.id.removePrefix("tome_of_").replaceFirstChar { it.uppercase() }, TomeArtwork.gold)
-        val body = listOf(
-            DialogBody.plainMessage(Component.text(tome.description, parchment), BODY_WIDTH),
-            comparisonItem(target, "Before"),
-            comparisonItem(result, "After"),
-            DialogBody.plainMessage(Component.text("1 finished tome and 1 lapis", TomeArtwork.gold), BODY_WIDTH),
+        val costs = listOf(Cost("Tome", 1, 1), Cost("Lapis", 1, 1))
+        val body = tomePreview(tome) + listOf(
+            comparisonItem(target, "Before", muted),
+            comparisonItem(result, "After", TomeArtwork.gold),
+            DialogBody.plainMessage(priceLine(costs), BODY_WIDTH),
         )
-        confirmDialog(player, title, body, "Apply Tome", confirm)
+        confirmDialog(player, tomeTitle(tome), body, "Apply Tome", confirm)
     }
 
-    private fun comparisonItem(item: ItemStack, label: String): DialogBody = DialogBody.item(
-        item.clone(), DialogBody.plainMessage(Component.text(label, parchment), BODY_WIDTH - 20),
+    private fun tomeTitle(tome: TomeKind): Component =
+        Component.text("Tome of " + tomeName(tome).replaceFirstChar { it.uppercase() }, TomeArtwork.gold)
+
+    private fun tomePreview(tome: TomeKind): List<DialogBody> = listOf(
+        DialogBody.plainMessage(TomeArtwork.glyph("odyssey.ui.tome.preview." + tomeName(tome)), BODY_WIDTH),
+        DialogBody.plainMessage(Component.text(tome.description, parchment), BODY_WIDTH),
+    )
+
+    private fun tomeName(tome: TomeKind): String = tome.id.removePrefix("tome_of_")
+
+    private fun comparisonItem(item: ItemStack, label: String, color: TextColor): DialogBody = DialogBody.item(
+        item.clone(), DialogBody.plainMessage(Component.text(label, color), BODY_WIDTH - 20),
         false, true, 16, 16,
     )
 

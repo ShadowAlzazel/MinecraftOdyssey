@@ -4,7 +4,7 @@
 
 The reference potion screen uses dark framed panels, a large pixel-art item, and one clear action. Odyssey uses the same hierarchy with its own plum desk, brass trim, and book sprites. The three columns use lavender, slate blue, and amber for tiers I, II, and III. [Potion UI reference](https://cdn.modrinth.com/data/oYe4cXFm/images/45290b26a29b693605f27f0a56d42e50350cc0cb.png)
 
-The five-row design gives the two book choices in each column a row of breathing room. The painted top labels identify the tiers and ingredient slots. Decorative items were removed from those headers after the first playtest because they looked like extra choices. The confirmation repeats the tier color and frame around the selected book, followed by its effect, price, and actions. The dialog reports shortages alongside the price if ingredients or levels are missing.
+The five-row design gives the two book choices in each column a row of breathing room. The painted top labels identify the tiers and ingredient slots. Decorative items were removed from those headers after the first playtest because they looked like extra choices. Each confirmation repeats the originating menu's palette, focal artwork, and action styling. For tomes it repeats the tier color and frame around the selected book, followed by its effect, price, and actions. The dialog reports shortages alongside the price if ingredients or levels are missing.
 
 ## Client layout
 
@@ -16,15 +16,15 @@ The desk is a real Paper inventory. A resource-pack bitmap rendered in its title
 | Title placement | The font advances 8 pixels left before drawing the frame at ascent 13, then restores the original title position |
 | Ingredient slots | Zero-based inventory slots 10 for the Blank Tome and 28 for lapis |
 | Tier I, II, III choices | Slot pairs 12/30, 14/32, and 16/34 |
-| Confirmation artwork | Six 176 by 64 pixel cards stacked in assets/odyssey/textures/gui/tome/confirmation_cards.png |
+| Confirmation artwork | Eight 176 by 64 pixel cards stacked in assets/odyssey/textures/gui/tome/confirmation_cards.png |
 | Asset lookup | assets/odyssey/font/tome_ui.json maps the desk and card glyphs. Odyssey's en_us.json connects those glyphs to the title and preview keys |
 | Missing client art | The translation fallbacks leave a plain inventory title and a readable dialog with the selected tome, effect, and cost |
 
-If you move a slot in Kotlin, move its recess in the desk texture as part of the same change. If you add a picker tome, check both its tier's slot capacity and the matching preview glyph and translation. Keep the six card cells in the same order as their font glyphs.
+If you move a slot in Kotlin, move its recess in the desk texture as part of the same change. If you add a picker tome, check both its tier's slot capacity and the matching preview glyph and translation. Keep the eight card cells in the same order as their font glyphs.
 
 ## Tome Smithing desk
 
-Right-click a smithing table while holding a finished tome in your main hand to open the styled desk. One held tome moves into the Tome slot when the menu opens successfully. Add a supported target and one lapis. Click the result to compare the original and the previewed result in the native dialog. The displayed result is the one you receive when you confirm. Use the smithing table with an empty hand to reach the conventional smithing inventory.
+Right-click a smithing table while holding a finished tome in your main hand to open the styled desk. One held tome moves into the Tome slot when the menu opens successfully. Add a supported target and one lapis. Click the result to compare the original and the previewed result in the native dialog. The confirmation uses the same tome card, title, and pricing treatment as enchanting, with before and after items in the middle. Extraction and Replication use a shared rare-tome accent. The displayed result is the one you receive when you confirm. Use the smithing table with an empty hand to reach the conventional smithing inventory.
 
 The four-row smithing skin is *assets/odyssey/textures/gui/tome/smithing_desk.png* at 176 by 90 pixels. The Tome, Target, Lapis, and Result slots are 10, 12, 14, and 16. The menu's translation has the same fallback pattern as the enchanting desk.
 
