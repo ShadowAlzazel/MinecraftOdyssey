@@ -36,6 +36,10 @@ The definitions are in [TomeKind.kt](../src/main/java/me/shadowalzazel/mcodyssey
 
 [Tome UI design notes](TOME-UI-DESIGN.md) covers the desk skin, confirmation dialog, resource-pack coordinates, and client playtest. When adding a confirmation to an Odyssey menu, carry the originating screen's palette, focal artwork, and action styling into the dialog.
 
+## Weapon part smithing
+
+[Weapon part smithing preview](WEAPON-PART-PREVIEW.md) describes the parchment comparison prototype, the shared component-slot mapping, and the live test.
+
 ## Verification
 
 Run *./gradlew check shadowJar* or *gradlew.bat check shadowJar* on Windows. The checks cover structure selection, vector order, summon argument parsing, tome availability, and picker pricing. Use a local Paper world with the Odyssey datapack to check actual spawns, menu slots, and smithing interactions.

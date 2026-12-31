@@ -3,7 +3,6 @@
 package me.shadowalzazel.mcodyssey.common.smithing
 
 import io.papermc.paper.datacomponent.DataComponentTypes
-import io.papermc.paper.datacomponent.item.CustomModelData
 import io.papermc.paper.datacomponent.item.ItemArmorTrim
 import io.papermc.paper.datacomponent.item.ItemLore
 import io.papermc.paper.registry.RegistryKey
@@ -42,42 +41,20 @@ internal interface CustomTrimming : DataTagManager, RegistryTagManager {
         if (isWeapon) {
             val trimKey = getPaperRegistry(RegistryKey.TRIM_PATTERN).getKey(finalPattern)!!
             val trimName = "${trimKey.key}_trim"
-            item.modifyToolCustomModel(5, trimName)
+            WeaponModelParts.replace(item, 5, trimName)
         }
         event.result = item
         event.inventory.result = item
     }
 
     fun customPartUpgrading(event: PrepareSmithingEvent) {
-        val partItem = event.inventory.inputMineral ?: return
-        val patternItem = event.inventory.inputTemplate ?: return
-        val partId = partItem.getItemNameId()
-        val patternId = patternItem.getItemNameId()
+        val change = WeaponPartChange.fromInventory(event.inventory) ?: return
         val equipment = event.inventory.inputEquipment ?: return
-        val item = equipment.clone()
-        val finalPattern = SmithingMaps.PATTERN_FROM_ITEM[patternId] ?: return
-        val finalPart = SmithingMaps.PART_FROM_ITEM[partId] ?: return
-        val customPart = "${finalPattern}_${finalPart}"
-        val index = SmithingMaps.MODEL_DATA_MAP[finalPart] ?: return
-        item.modifyToolCustomModel(index, customPart)
+        val item = change.preview(equipment)
         event.result = item
         event.inventory.result = item
+        event.viewers.forEach { it.sendBarMessage("Right-click the result to compare weapon parts.", CustomColors.GRAY.color) }
     }
-
-    private fun ItemStack.modifyToolCustomModel(index: Int, text: String) {
-        val toolType = this.getStringTag(ItemDataTags.TOOL_TYPE) ?: "generic"
-        val oldModelData = this.getData(DataComponentTypes.CUSTOM_MODEL_DATA)
-        val weaponParts = oldModelData?.strings()?.toMutableList() ?: mutableListOf(toolType, "blade", "handle", "hilt", "pommel", "no_trim")
-        weaponParts[index] = text
-        val customData = CustomModelData.customModelData().addStrings(weaponParts)
-        if (oldModelData != null) {
-            customData.addFlags(oldModelData.flags())
-            customData.addFloats(oldModelData.floats())
-            customData.addColors(oldModelData.colors())
-        }
-        this.setData(DataComponentTypes.CUSTOM_MODEL_DATA, customData)
-    }
-
 
     fun customEngraving(event: PrepareSmithingEvent) {
         val equipment = event.inventory.inputEquipment ?: return

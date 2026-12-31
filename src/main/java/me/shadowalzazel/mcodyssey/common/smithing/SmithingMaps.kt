@@ -43,34 +43,6 @@ object SmithingMaps {
         "crystal_alloy_ingot" to "crystal_alloy_upgrade_template"
     )
 
-    val MODEL_DATA_MAP = mapOf(
-        "tool_type" to 0,
-        "blade" to 1,
-        "handle" to 2,
-        "hilt" to 3,
-        "pommel" to 4,
-        "trim_pattern" to 5
-    )
-
-    val PART_FROM_ITEM = mapOf(
-        "blade_part_upgrade_template" to "blade",
-        "handle_part_upgrade_template" to "handle",
-        "hilt_part_upgrade_template" to "hilt",
-        "pommel_part_upgrade_template" to "pommel",
-    )
-
-    val PATTERN_FROM_ITEM = mapOf(
-        "voyager_part_pattern" to "voyager",
-        "danger_part_pattern" to "danger",
-        "seraph_part_pattern" to "seraph",
-        "marauder_part_pattern" to "marauder",
-        "crusader_part_pattern" to "crusader",
-        "vandal_part_pattern" to "vandal",
-        "imperial_part_pattern" to "imperial",
-        "fancy_part_pattern" to "fancy",
-        "humble_part_pattern" to "humble"
-    )
-
     val TRIM_MATERIAL_FROM_ITEM_MAP = mapOf(
         "alexandrite" to TrimMaterials.ALEXANDRITE,
         "kunzite" to TrimMaterials.KUNZITE,

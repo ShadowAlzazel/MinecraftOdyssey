@@ -6,6 +6,7 @@ import me.shadowalzazel.mcodyssey.common.smithing.ArmorUpgrading
 import me.shadowalzazel.mcodyssey.common.smithing.CustomTrimming
 import me.shadowalzazel.mcodyssey.common.smithing.SmithingMaps
 import me.shadowalzazel.mcodyssey.common.smithing.ToolUpgrading
+import me.shadowalzazel.mcodyssey.common.smithing.WeaponPartPreview
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
 import org.bukkit.Keyed
 import org.bukkit.Material
@@ -46,8 +47,9 @@ object SmithingListeners : Listener, CustomTrimming, ToolUpgrading, ArmorUpgradi
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     fun smithingDoneHandler(event: SmithItemEvent) {
+        if (WeaponPartPreview.openIfRequested(event)) return
         val smithingInventory = event.inventory
         if (TomeSmithing.findTome(smithingInventory) != null) return
         val result = smithingInventory.result ?: return
