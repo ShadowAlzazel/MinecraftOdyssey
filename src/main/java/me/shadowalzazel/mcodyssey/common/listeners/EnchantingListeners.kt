@@ -2,32 +2,26 @@ package me.shadowalzazel.mcodyssey.common.listeners
 
 import com.destroystokyo.paper.event.inventory.PrepareResultEvent
 import io.papermc.paper.datacomponent.DataComponentTypes
-import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.api.RegistryTagManager
-import me.shadowalzazel.mcodyssey.common.enchantments.TomeEnchanting
-import me.shadowalzazel.mcodyssey.common.enchantments.TomeKind
+import me.shadowalzazel.mcodyssey.common.enchantments.EnchantabilityHandler
+import me.shadowalzazel.mcodyssey.util.ItemToolTipManager
 import me.shadowalzazel.mcodyssey.util.constants.CustomColors
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.LivingEntity
-import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.enchantment.EnchantItemEvent
-import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.event.inventory.PrepareAnvilEvent
-import org.bukkit.event.inventory.PrepareSmithingEvent
-import org.bukkit.event.inventory.SmithItemEvent
 import org.bukkit.inventory.GrindstoneInventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.EnchantmentStorageMeta
 import java.util.*
 
 @Suppress("UnstableApiUsage")
-object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
+object EnchantingListeners : Listener, EnchantabilityHandler, ItemToolTipManager, RegistryTagManager {
     @EventHandler
     fun anvilHandler(event: PrepareAnvilEvent) {
         val first = event.inventory.firstItem ?: return
@@ -93,43 +87,6 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
         }
     }
 
-
-    @EventHandler(priority = EventPriority.HIGH)
-    fun smithingEnchantHandler(event: PrepareSmithingEvent) {
-        val inventory = event.inventory
-        val tome = TomeKind.forSmithing(inventory) ?: return
-        val equipment = inventory.inputEquipment
-        event.result = if (inventory.inputMineral?.type == Material.LAPIS_LAZULI &&
-            equipment != null && equipment.type != Material.BOOK
-        ) {
-            tome.preview(this, equipment.asOne(), event.viewers)?.also { it.updateToolTip() }
-        } else null
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun smithingEnchantDoneHandler(event: SmithItemEvent) {
-        if (event.action == InventoryAction.NOTHING) return
-        val inventory = event.inventory
-        if (inventory.inputMineral?.type != Material.LAPIS_LAZULI) return
-        val tome = TomeKind.forSmithing(inventory) ?: return
-        val complete = tome.afterTake ?: return
-        val result = inventory.result?.takeUnless { it.isEmpty }?.clone() ?: return
-        val equipment = inventory.inputEquipment?.asOne() ?: return
-        val template = inventory.inputTemplate?.clone() ?: return
-        val player = event.whoClicked as? Player ?: return
-        if (event.action == InventoryAction.MOVE_TO_OTHER_INVENTORY && player.inventory.storageContents.none {
-                it == null || it.isEmpty || (it.isSimilar(result) && it.amount + result.amount <= it.maxStackSize)
-            }) return
-
-        // Paper emits SmithItemEvent before vanilla takes the result and shrinks the inputs.
-        player.scheduler.run(Odyssey.instance, {
-            if (event.isCancelled) return@run
-            val remaining = inventory.inputTemplate
-            if (remaining == null || remaining.isEmpty ||
-                (remaining.isSimilar(template) && remaining.amount < template.amount)
-            ) complete(this, equipment, result, player)
-        }, null)
-    }
 
     @EventHandler(ignoreCancelled = true)
     fun enchantingTableHandler(event: EnchantItemEvent) {
