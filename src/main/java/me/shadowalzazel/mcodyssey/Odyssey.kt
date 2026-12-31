@@ -20,8 +20,9 @@ import me.shadowalzazel.mcodyssey.common.boss.the_ambassador.TheAmbassador
 import me.shadowalzazel.mcodyssey.common.combat.AttackTracker
 import me.shadowalzazel.mcodyssey.common.effects.StatusEffectManager
 import me.shadowalzazel.mcodyssey.common.listeners.*
-import me.shadowalzazel.mcodyssey.common.listeners.enchantment_listeners.*
-import me.shadowalzazel.mcodyssey.common.listeners.enchantment_listeners.OtherListeners
+import me.shadowalzazel.mcodyssey.common.enchantments.effects.*
+import me.shadowalzazel.mcodyssey.common.enchantments.effects.armor.ArmorListeners
+import me.shadowalzazel.mcodyssey.common.enchantments.effects.melee.MeleeListeners
 import me.shadowalzazel.mcodyssey.common.recipes.OdysseyUnlocks
 import me.shadowalzazel.mcodyssey.datagen.RecipeLoader
 import me.shadowalzazel.mcodyssey.server.commands.admin.*
@@ -37,6 +38,7 @@ import org.bukkit.plugin.java.JavaPlugin
 import java.io.File
 import java.io.FileNotFoundException
 import java.net.URI
+import me.shadowalzazel.mcodyssey.common.enchantments.effects.OtherListeners
 
 @Suppress("UnstableApiUsage")
 class Odyssey : JavaPlugin() {

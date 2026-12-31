@@ -4,7 +4,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes
 import me.shadowalzazel.mcodyssey.common.combat.CombatStats
 import me.shadowalzazel.mcodyssey.common.combat.DamageClass
 import me.shadowalzazel.mcodyssey.common.combat.WeaponStats
-import me.shadowalzazel.mcodyssey.common.enchantments.EnchantabilityHandler
+import me.shadowalzazel.mcodyssey.common.enchantments.registry.EnchantabilityHandler
 import me.shadowalzazel.mcodyssey.util.constants.AttributeTags
 import me.shadowalzazel.mcodyssey.util.constants.CustomColors
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags

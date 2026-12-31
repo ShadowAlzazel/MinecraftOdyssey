@@ -1,0 +1,32 @@
+package me.shadowalzazel.mcodyssey.common.enchantments.effects.tasks
+
+import me.shadowalzazel.mcodyssey.common.enchantments.effects.RangedListeners.cloneAndTag
+import me.shadowalzazel.mcodyssey.util.constants.EntityTags
+import org.bukkit.entity.LivingEntity
+import org.bukkit.entity.Projectile
+import org.bukkit.scheduler.BukkitRunnable
+import org.bukkit.util.Vector
+
+class BurstBarrageTask(
+    private val shooter: LivingEntity,
+    private val amount: Int,
+    private val velocity: Vector,
+    private val projectile: Projectile
+) : BukkitRunnable()
+{
+    private var counter = 0
+
+    override fun run() {
+        counter += 1
+        if (EntityTags.IS_BURST_BARRAGING !in shooter.scoreboardTags) { this.cancel() }
+        shooter.launchProjectile(projectile.javaClass).also {
+            it.cloneAndTag(projectile)
+            it.addScoreboardTag(EntityTags.REPLICATED_ARROW)
+            it.velocity = shooter.eyeLocation.direction.clone().normalize().multiply(velocity.length() - (0.01))
+        }
+        if (counter > amount) {
+            shooter.removeScoreboardTag(EntityTags.IS_BURST_BARRAGING)
+            this.cancel()
+        }
+    }
+}

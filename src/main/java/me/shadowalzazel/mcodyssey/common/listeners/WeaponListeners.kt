@@ -7,7 +7,7 @@ import me.shadowalzazel.mcodyssey.common.combat.AttackTracker
 import me.shadowalzazel.mcodyssey.common.combat.ThrowStats
 import me.shadowalzazel.mcodyssey.common.combat.WeaponProjectileHandler
 import me.shadowalzazel.mcodyssey.common.combat.WeaponStats
-import me.shadowalzazel.mcodyssey.common.enchantments.EnchantmentManager
+import me.shadowalzazel.mcodyssey.common.enchantments.registry.EnchantmentManager
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags.getIntTag
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags.setIntTag

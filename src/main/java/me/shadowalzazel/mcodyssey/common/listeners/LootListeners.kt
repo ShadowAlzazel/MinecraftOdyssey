@@ -2,7 +2,7 @@ package me.shadowalzazel.mcodyssey.common.listeners
 
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.ItemEnchantments
-import me.shadowalzazel.mcodyssey.common.enchantments.OdysseyEnchantments
+import me.shadowalzazel.mcodyssey.common.enchantments.registry.OdysseyEnchantments
 import me.shadowalzazel.mcodyssey.common.items.Item
 import me.shadowalzazel.mcodyssey.common.listeners.utility.LootLogic
 import org.bukkit.Material

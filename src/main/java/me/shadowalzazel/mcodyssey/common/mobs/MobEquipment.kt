@@ -4,7 +4,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.ItemArmorTrim
 import io.papermc.paper.registry.RegistryKey
 import me.shadowalzazel.mcodyssey.Odyssey
-import me.shadowalzazel.mcodyssey.common.enchantments.OdysseyEnchantments
+import me.shadowalzazel.mcodyssey.common.enchantments.registry.OdysseyEnchantments
 import me.shadowalzazel.mcodyssey.common.items.ToolType
 import me.shadowalzazel.mcodyssey.util.EquipmentGenerator
 import me.shadowalzazel.mcodyssey.util.EquipmentRandomBuilder

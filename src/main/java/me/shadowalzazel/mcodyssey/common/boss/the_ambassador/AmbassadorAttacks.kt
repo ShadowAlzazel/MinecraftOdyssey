@@ -3,7 +3,7 @@ package me.shadowalzazel.mcodyssey.common.boss.the_ambassador
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.common.boss.AttackContext
 import me.shadowalzazel.mcodyssey.common.boss.BossAttack
-import me.shadowalzazel.mcodyssey.common.tasks.enchantment_tasks.GravitySingularityTask
+import me.shadowalzazel.mcodyssey.common.enchantments.effects.tasks.GravitySingularityTask
 import me.shadowalzazel.mcodyssey.util.constants.EffectTags
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import org.bukkit.Color

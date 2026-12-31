@@ -43,3 +43,7 @@ The definitions are in [TomeKind.kt](../src/main/java/me/shadowalzazel/mcodyssey
 ## Verification
 
 Run *./gradlew check shadowJar* or *gradlew.bat check shadowJar* on Windows. The checks cover structure selection, vector order, summon argument parsing, tome availability, and picker pricing. Use a local Paper world with the Odyssey datapack to check actual spawns, menu slots, and smithing interactions.
+
+## Enchantment definitions and server effects
+
+See [Enchantment architecture](ENCHANTMENTS.md) for datapack ownership, registry reads, descriptions, and the melee and armor effect paths.

@@ -2,7 +2,7 @@ package me.shadowalzazel.mcodyssey.common.mobs
 
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.common.boss.BossManager
-import me.shadowalzazel.mcodyssey.common.enchantments.OdysseyEnchantments
+import me.shadowalzazel.mcodyssey.common.enchantments.registry.OdysseyEnchantments
 import me.shadowalzazel.mcodyssey.common.items.ToolMaterial
 import me.shadowalzazel.mcodyssey.common.items.ToolType
 import me.shadowalzazel.mcodyssey.util.EquipmentGenerator

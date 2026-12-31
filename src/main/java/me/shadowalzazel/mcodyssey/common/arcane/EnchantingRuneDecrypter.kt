@@ -2,7 +2,7 @@ package me.shadowalzazel.mcodyssey.common.arcane
 
 import me.shadowalzazel.mcodyssey.common.arcane.runes.ArcaneRune
 import me.shadowalzazel.mcodyssey.common.arcane.runes.ModifierRune
-import me.shadowalzazel.mcodyssey.common.enchantments.EnchantmentManager
+import me.shadowalzazel.mcodyssey.common.enchantments.registry.EnchantmentManager
 import org.bukkit.enchantments.Enchantment
 
 object EnchantingRuneDecrypter : EnchantmentManager, RuneDataManager {

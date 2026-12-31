@@ -1,7 +1,7 @@
 package me.shadowalzazel.mcodyssey.common.boss.hog_rider
 
 import me.shadowalzazel.mcodyssey.common.boss.*
-import me.shadowalzazel.mcodyssey.common.enchantments.OdysseyEnchantments
+import me.shadowalzazel.mcodyssey.common.enchantments.registry.OdysseyEnchantments
 import net.kyori.adventure.bossbar.BossBar
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
