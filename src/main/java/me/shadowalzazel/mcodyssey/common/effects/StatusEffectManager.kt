@@ -2,6 +2,7 @@ package me.shadowalzazel.mcodyssey.common.effects
 
 import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
+import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeInstance
 import org.bukkit.attribute.AttributeModifier
 import org.bukkit.entity.LivingEntity
@@ -76,7 +77,8 @@ object StatusEffectManager {
 
     fun sweep(entity: LivingEntity) {
         val liveIds = active[entity.uniqueId]?.keys ?: emptySet<String>()
-        val attrs = StatusEffect.all.flatMap { it.changes.map(AttributeChange::attribute) }.toSet()
+        val attrs = StatusEffect.all.flatMap { it.changes.map(AttributeChange::attribute) }.toSet() +
+            setOf(Attribute.MOVEMENT_SPEED, Attribute.FLYING_SPEED) // Includes retired Freezing modifiers.
         for (attribute in attrs) {
             val inst = entity.getAttribute(attribute) ?: continue
             inst.modifiers
@@ -101,7 +103,7 @@ object StatusEffectManager {
 
             for (a in byId.values) {
                 // Early-out check. Runs every loop pass (every TICK_RATE), independent of
-                // tickInterval — so cancellation lands within ~0.2s, not on the next 20-tick beat.
+                // tickInterval â€” so cancellation lands within ~0.2s, not on the next 20-tick beat.
                 if (a.effect.cancelIf(entity)) {
                     clearModifiers(entity, a.effect)
                     expired += uuid to a.effect.id

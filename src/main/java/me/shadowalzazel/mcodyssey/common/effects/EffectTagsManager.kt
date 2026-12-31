@@ -5,7 +5,6 @@ import me.shadowalzazel.mcodyssey.util.DataTagManager
 import me.shadowalzazel.mcodyssey.util.constants.EffectTags
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
-import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Color
 import org.bukkit.NamespacedKey
 import org.bukkit.Particle
@@ -13,130 +12,61 @@ import org.bukkit.entity.AreaEffectCloud
 import org.bukkit.entity.ThrownPotion
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
-import java.util.*
+
+data class EffectPayload(val id: String, val durationTicks: Int, val amplifier: Int)
 
 interface EffectTagsManager : DataTagManager {
-    fun ItemStack.hasOdysseyEffectTag(): Boolean {
-        return hasTag(ItemDataTags.ODYSSEY_EFFECT_TAG) || hasTag(ItemDataTags.IS_ODYSSEY_EFFECT)
+    fun ItemStack.readOdysseyEffect(): EffectPayload? {
+        val id = getStringTag(ItemDataTags.ODYSSEY_EFFECT_TAG)?.takeUnless { it == EffectTags.NO_EFFECT } ?: return null
+        return EffectPayload(
+            id,
+            getIntTag(ItemDataTags.ODYSSEY_EFFECT_TIME) ?: 0,
+            getIntTag(ItemDataTags.ODYSSEY_EFFECT_AMPLIFIER) ?: 0,
+        )
     }
 
-    fun ItemStack.getCustomEffectTag(): String {
-        return getStringTag(ItemDataTags.ODYSSEY_EFFECT_TAG) ?: EffectTags.NO_EFFECT
+    fun ItemStack.writeOdysseyEffect(effect: EffectPayload) {
+        setStringTag(ItemDataTags.ODYSSEY_EFFECT_TAG, effect.id)
+        setIntTag(ItemDataTags.ODYSSEY_EFFECT_TIME, effect.durationTicks)
+        setIntTag(ItemDataTags.ODYSSEY_EFFECT_AMPLIFIER, effect.amplifier)
     }
 
-    fun ItemStack.setCustomEffectTag(effectTag: String) {
-        setStringTag(ItemDataTags.ODYSSEY_EFFECT_TAG, effectTag)
-    }
-
-    fun ItemStack.getCustomEffectTimeInTicks(): Int {
-        return getIntTag(ItemDataTags.ODYSSEY_EFFECT_TIME) ?: 0
-    }
-
-    fun ItemStack.setCustomEffectTime(timeInTicks: Int) {
-        setIntTag(ItemDataTags.ODYSSEY_EFFECT_TIME, timeInTicks)
-    }
-
-    fun ItemStack.getCustomEffectAmplifier(): Int {
-        return getIntTag(ItemDataTags.ODYSSEY_EFFECT_AMPLIFIER) ?: 0
-    }
-
-    fun ItemStack.setCustomEffectAmplifier(amplifier: Int) {
-        setIntTag(ItemDataTags.ODYSSEY_EFFECT_AMPLIFIER, amplifier)
-    }
-
-    fun AreaEffectCloud.getCloudEffectTag(): String {
-        return persistentDataContainer[NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_TAG), PersistentDataType.STRING] ?: EffectTags.NO_EFFECT
-    }
-
-    fun AreaEffectCloud.setCloudEffectTag(effectTag: String) {
-        persistentDataContainer.set(NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_TAG), PersistentDataType.STRING, effectTag)
-    }
-
-    fun AreaEffectCloud.getCloudEffectTimeInTicks(): Int {
-        return persistentDataContainer[NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_TIME), PersistentDataType.INTEGER] ?: 1
-    }
-
-    fun AreaEffectCloud.setCloudEffectTimeInTicks(timeInTicks: Int) {
-        persistentDataContainer.set(NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_TIME), PersistentDataType.INTEGER, timeInTicks)
-    }
-
-    fun AreaEffectCloud.getCloudEffectAmplifier(): Int {
-        return persistentDataContainer[NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_AMPLIFIER), PersistentDataType.INTEGER] ?: 0
-    }
-
-    fun AreaEffectCloud.setCloudEffectAmplifier(amplifier: Int) {
-        persistentDataContainer.set(NamespacedKey(Odyssey.instance, EntityTags.CUSTOM_EFFECT_AMPLIFIER), PersistentDataType.INTEGER, amplifier)
-    }
-
-    fun getRomanNumeral(number: Int): String {
-        val numeralList = mapOf(1 to "I", 2 to "II", 3 to "III", 4 to "IV", 5 to "V", 6 to "VI", 7 to "VII", 8 to "VIII", 9 to "IX", 10 to "X")
-        return numeralList[number] ?: number.toString()
-    }
-
-    fun createTimeString(timeInSeconds: Int): CharSequence {
-        val seconds = timeInSeconds % 60
-        val minutes = timeInSeconds / 60
-        return if (seconds < 9) { "($minutes:0$seconds)" } else { "($minutes:$seconds)" }
-    }
-
-    fun getEffectColor(tag: String): TextColor {
-        return when (tag) {
-            EffectTags.FREEZING -> EffectColors.FREEZING.color
-            EffectTags.ROTTING ->  EffectColors.ROTTING.color
-            EffectTags.ABLAZE -> EffectColors.ABLAZE.color
-            EffectTags.IRRADIATED -> EffectColors.IRRADIATED.color
-            EffectTags.CORRODING ->     EffectColors.CORROSION.color
-            EffectTags.MIASMA -> EffectColors.MIASMA.color
-            EffectTags.ACCURSED -> EffectColors.ACCURSED.color
-            EffectTags.SOUL_DAMAGE ->   EffectColors.SOUL.color
-            EffectTags.SHIMMER ->  EffectColors.SHIMMER.color
-            else -> TextColor.color(255, 255, 255)
-        }
+    fun AreaEffectCloud.readOdysseyEffect(): EffectPayload? {
+        if (EntityTags.CUSTOM_EFFECT_CLOUD !in scoreboardTags) return null
+        val data = persistentDataContainer
+        val id = data[cloudKey(EntityTags.CUSTOM_EFFECT_TAG), PersistentDataType.STRING]
+            ?.takeUnless { it == EffectTags.NO_EFFECT } ?: return null
+        return EffectPayload(
+            id,
+            data[cloudKey(EntityTags.CUSTOM_EFFECT_TIME), PersistentDataType.INTEGER] ?: 1,
+            data[cloudKey(EntityTags.CUSTOM_EFFECT_AMPLIFIER), PersistentDataType.INTEGER] ?: 0,
+        )
     }
 
     fun createOdysseyEffectCloud(potion: ThrownPotion, cloud: AreaEffectCloud) {
-        val cloudTag: String
-        val effectTag = potion.item.getCustomEffectTag()
-        val effectDuration = potion.item.getCustomEffectTimeInTicks()
-        val effectAmplifier = potion.item.getCustomEffectAmplifier()
-        val cloudColor = getEffectColor(effectTag).value()
-
-        when (effectTag) {
-            EffectTags.FREEZING -> {
-                cloudTag = EntityTags.FREEZING_CLOUD
-            }
-            EffectTags.ROTTING -> {
-                cloudTag = EntityTags.DECAYING_CLOUD
-            }
-            EffectTags.ABLAZE -> {
-                cloudTag = EntityTags.BLAZING_CLOUD
-                cloud.particle = Particle.SMALL_FLAME
-            }
-            EffectTags.IRRADIATED -> {
-                cloudTag = EntityTags.IRRADIATED_CLOUD
-            }
-            EffectTags.MIASMA -> {
-                cloudTag = EntityTags.MIASMA_CLOUD
-            }
-            EffectTags.CORRODING -> {
-                cloudTag = EntityTags.CORROSION_CLOUD
-            }
-            EffectTags.ACCURSED -> {
-                cloudTag = EntityTags.ACCURSED_CLOUD
-            }
-            else -> {
-                cloudTag = EntityTags.TIMED_CLOUD
-            }
+        val effect = potion.item.readOdysseyEffect() ?: return
+        val (tag, color) = when (effect.id) {
+            EffectTags.FREEZING -> EntityTags.FREEZING_CLOUD to EffectColors.FREEZING
+            EffectTags.ROTTING -> EntityTags.DECAYING_CLOUD to EffectColors.ROTTING
+            EffectTags.ABLAZE -> EntityTags.BLAZING_CLOUD to EffectColors.ABLAZE
+            EffectTags.IRRADIATED -> EntityTags.IRRADIATED_CLOUD to EffectColors.IRRADIATED
+            EffectTags.MIASMA -> EntityTags.MIASMA_CLOUD to EffectColors.MIASMA
+            EffectTags.CORRODING -> EntityTags.CORROSION_CLOUD to EffectColors.CORROSION
+            EffectTags.ACCURSED -> EntityTags.ACCURSED_CLOUD to EffectColors.ACCURSED
+            EffectTags.SOUL_DAMAGE -> EntityTags.TIMED_CLOUD to EffectColors.SOUL
+            EffectTags.SHIMMER -> EntityTags.TIMED_CLOUD to EffectColors.SHIMMER
+            else -> EntityTags.TIMED_CLOUD to null
         }
-        cloud.apply {
-            setColor(Color.fromRGB(cloudColor))
-            addScoreboardTag(cloudTag)
-            addScoreboardTag(EntityTags.CUSTOM_EFFECT_CLOUD)
-            setCloudEffectTag(effectTag)
-            setCloudEffectTimeInTicks(effectDuration)
-            setCloudEffectAmplifier(effectAmplifier)
+        if (effect.id == EffectTags.ABLAZE) cloud.particle = Particle.SMALL_FLAME
+        cloud.setColor(color?.toItemColor() ?: Color.WHITE)
+        cloud.addScoreboardTag(tag)
+        cloud.addScoreboardTag(EntityTags.CUSTOM_EFFECT_CLOUD)
+        cloud.persistentDataContainer.apply {
+            set(cloudKey(EntityTags.CUSTOM_EFFECT_TAG), PersistentDataType.STRING, effect.id)
+            set(cloudKey(EntityTags.CUSTOM_EFFECT_TIME), PersistentDataType.INTEGER, effect.durationTicks)
+            set(cloudKey(EntityTags.CUSTOM_EFFECT_AMPLIFIER), PersistentDataType.INTEGER, effect.amplifier)
         }
     }
 
-
+    private fun cloudKey(tag: String): NamespacedKey = NamespacedKey(Odyssey.instance, tag)
 }

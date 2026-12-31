@@ -98,36 +98,11 @@ class StatusEffect(
             }
         )
 
-        val FREEZING = StatusEffect(
-            id = "freezing",
-            changes = listOf(
-                AttributeChange(Attribute.MOVEMENT_SPEED, Operation.ADD_SCALAR) { level -> -0.05 * level },
-                AttributeChange(Attribute.FLYING_SPEED, Operation.ADD_SCALAR) { level -> -0.05 * level }
-            ),
-            tickInterval = 20,
-            cancelIf = { entity -> entity.fireTicks > 0 },
-            onTick = { entity, amplifier ->
-                val freezingBlock = Material.BLUE_ICE.createBlockData()
-                val location = entity.location.clone().add(0.0, 0.5, 0.0)
-                entity.world.spawnParticle(Particle.BLOCK, location, 10, 0.05, 0.2, 0.05, freezingBlock)
-                entity.world.spawnParticle(Particle.SNOWFLAKE, location, 5, 0.05, 0.05, 0.05)
-
-                entity.freezeTicks += 20
-                val value = 1.0
-                val damageSource = DamageSource.builder(DamageType.FREEZE).build()
-                entity.damage(value, damageSource)
-            },
-            onRemove = { entity ->
-                entity.removeScoreboardTag(EffectTags.FREEZING)
-            }
-        )
-
         val all = listOf(
             AEROSION,
             LOW_GRAVITY,
             HONEYED,
             HEMORRHAGE,
-            FREEZING,
             )
 
     }

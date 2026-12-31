@@ -1,39 +1,41 @@
 package me.shadowalzazel.mcodyssey.common.alchemy
 
 import me.shadowalzazel.mcodyssey.Odyssey
-import me.shadowalzazel.mcodyssey.api.AdvancementManager
-import me.shadowalzazel.mcodyssey.common.alchemy.utility.CauldronRunner
+import me.shadowalzazel.mcodyssey.common.alchemy.utility.CauldronFuels
 import org.bukkit.Material
+import org.bukkit.block.Block
+import org.bukkit.block.data.Lightable
 import org.bukkit.entity.Item
-import org.bukkit.event.block.CauldronLevelChangeEvent
 
-interface CauldronManager : AdvancementManager {
+internal object CauldronManager {
+    private val active = mutableMapOf<Block, CauldronBrewTask>()
 
-    fun cauldronAlchemyHandler(event: CauldronLevelChangeEvent) {
-        val blockUnderneath = event.block.location.clone().subtract(0.0, 1.0, 0.0).block
-        val validFuels = listOf(Material.FIRE, Material.CAMPFIRE, Material.SOUL_FIRE, Material.SOUL_CAMPFIRE)
-        if (blockUnderneath.type !in validFuels) return
-        val entitiesInside = blockUnderneath.world.getNearbyEntities(event.block.boundingBox)
-        val entitiesAreItems = entitiesInside.all { it is Item }
-        if (!entitiesAreItems) return
-        val items = entitiesInside.filterIsInstance<Item>().toMutableSet()
-        val players = event.block.location.getNearbyPlayers(3.0).toList()
-        rewardAdvancement(players, "odyssey/cauldron_alchemy")
-        recipeSearcher(items, blockUnderneath.type)
-        return
+    fun start(cauldron: Block) {
+        if (cauldron in active) return
+        val heat = heatAt(cauldron) ?: return
+        val drops = dropsIn(cauldron)
+        val stacks = drops.map { it.itemStack.clone() }
+        val result = CauldronRecipes.allRecipes.firstNotNullOfOrNull { it.resolve(stacks, heat) } ?: return
+        val inputs = drops.zip(stacks).map { (entity, stack) -> CauldronBrewTask.Input(entity, stack) }
+
+        val brew = CauldronBrewTask(cauldron, heat, inputs, result) { active.remove(cauldron) }
+        brew.runTaskTimer(Odyssey.instance, 1L, CauldronBrewTask.PERIOD_TICKS)
+        active[cauldron] = brew
     }
 
-
-    private fun recipeFinder(items: MutableCollection<Item>, fuel: Material): CauldronAlchemyRecipe? {
-        return CauldronRecipes.allRecipes.find {
-            it.validateRecipe(items, fuel)
-        }
+    fun shutdown() {
+        active.values.toList().forEach(CauldronBrewTask::abort)
     }
 
-    private fun recipeSearcher(items: MutableCollection<Item>, fuel: Material) {
-        val recipe = recipeFinder(items, fuel)
-        if (recipe != null) CauldronRunner(recipe, items).runTask(Odyssey.instance)
+    fun dropsIn(cauldron: Block): List<Item> =
+        cauldron.world.getNearbyEntities(cauldron.boundingBox)
+            .filterIsInstance<Item>()
+            .filter { it.isValid }
+            .sortedBy { it.uniqueId }
+
+    fun heatAt(cauldron: Block): Material? {
+        val heat = cauldron.getRelative(0, -1, 0)
+        if (heat.type !in CauldronFuels.ALL_FUELS || (heat.blockData as? Lightable)?.isLit == false) return null
+        return heat.type
     }
-
-
 }

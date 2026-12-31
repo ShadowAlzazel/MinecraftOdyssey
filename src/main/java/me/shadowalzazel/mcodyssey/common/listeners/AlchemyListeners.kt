@@ -4,48 +4,50 @@ import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent
 import me.shadowalzazel.mcodyssey.common.alchemy.BrewingManager
 import me.shadowalzazel.mcodyssey.common.alchemy.CauldronManager
 import me.shadowalzazel.mcodyssey.common.alchemy.EngulfingManager
-import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
+import me.shadowalzazel.mcodyssey.common.alchemy.PotionVial
 import org.bukkit.Material
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.Player
 import org.bukkit.entity.ThrownPotion
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.block.CauldronLevelChangeEvent
 import org.bukkit.event.entity.EntityCombustByBlockEvent
 import org.bukkit.event.inventory.BrewEvent
+import org.bukkit.event.player.PlayerItemConsumeEvent
 
-object AlchemyListeners : Listener, EngulfingManager,
-    BrewingManager, CauldronManager {
+object AlchemyListeners : Listener, EngulfingManager {
     @EventHandler
     fun engulfingListener(event: EntityCombustByBlockEvent) {
         if (event.entityType != EntityType.ITEM) return
         engulfingHandler(event)
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     fun brewingPotionListener(event: BrewEvent) {
-        event.contents.ingredient ?: return
-        customBrewingHandler(event)
+        BrewingManager.complete(event)
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun cauldronWaterListener(event: CauldronLevelChangeEvent) {
-        if (event.entity !is Player) return
-        if (event.newState.type != Material.WATER_CAULDRON) return
-        if (!(event.reason == CauldronLevelChangeEvent.ChangeReason.BOTTLE_EMPTY || event.reason == CauldronLevelChangeEvent.ChangeReason.BUCKET_EMPTY)) return
-        cauldronAlchemyHandler(event)
+        if (event.entity !is Player || event.newState.type != Material.WATER_CAULDRON) return
+        if (event.reason != CauldronLevelChangeEvent.ChangeReason.BOTTLE_EMPTY &&
+            event.reason != CauldronLevelChangeEvent.ChangeReason.BUCKET_EMPTY
+        ) return
+        CauldronManager.start(event.block)
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    fun discardSavedVialRemainder(event: PlayerItemConsumeEvent) {
+        // On Paper the adjusted item goes through the same native finish-use path,
+        // including potion effects and the original stack count.
+        PotionVial.discardSavedRemainder(event.item)?.let(event::setItem)
+    }
+
+    @EventHandler(ignoreCancelled = true)
     fun potionThrowHandler(event: PlayerLaunchProjectileEvent) {
-        if (event.itemStack.type != Material.SPLASH_POTION  && event.itemStack.type != Material.LINGERING_POTION ) return
-        val thrownPotion = event.projectile
-        if (thrownPotion !is ThrownPotion) return
-        val item = event.itemStack
-        if (item.hasTag(ItemDataTags.IS_POTION_VIAL)) {
-            event.projectile.velocity = event.projectile.velocity.multiply(2.0)
-        }
+        val potion = event.projectile as? ThrownPotion ?: return
+        if (PotionVial.isThrown(event.itemStack)) potion.velocity = potion.velocity.multiply(2.0)
     }
-
 }

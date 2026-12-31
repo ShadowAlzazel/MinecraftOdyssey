@@ -50,7 +50,7 @@ import kotlin.math.pow
 object MeleeListeners : Listener, EffectsManager, AttackHelper,
     EnchantmentManager, VectorParticles, RegistryTagManager, AttributeManager {
     private data class BlocksAttackResult(
-        val absorbed: Double,        // exact damage the block removed — CAN be 0.0 on a valid parry
+        val absorbed: Double,        // exact damage the block removed â€” CAN be 0.0 on a valid parry
         val item: ItemStack,         // the raised item; do NOT assume it's a shield
         val component: BlocksAttacks
     )
@@ -61,7 +61,7 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         val blocker: LivingEntity,
         val aggressor: LivingEntity,
         val item: ItemStack,
-        val absorbed: Double,          // damage the block removed — CAN be 0.0 on a valid parry
+        val absorbed: Double,          // damage the block removed â€” CAN be 0.0 on a valid parry
         val component: BlocksAttacks,
         val level: Int,
         val mods: DamageMods,
@@ -449,7 +449,7 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
                     it.isPersistent = false
                 }
             }
-            victim.applyOdysseyEffect(StatusEffect.FREEZING, 6 * 20, level * 1.0)
+            victim.addPotionEffect(PotionEffect(PotionEffectType.FREEZING, 6 * 20, 0))
             world.playSound(location, Sound.BLOCK_HONEY_BLOCK_FALL, 2.5F, 0.9F)
         }
     }
@@ -778,10 +778,7 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
 
     private fun freezingAspectEnchantment(victim: LivingEntity, level: Int) {
         val duration = (20 * 4) * level
-        val amp = level * 1.0
-        victim.world.spawnParticle(Particle.SNOWFLAKE, victim.location, 15, 0.05, 0.05, 0.05)
-        victim.freezeTicks += 20
-        victim.applyOdysseyEffect(StatusEffect.FREEZING, duration, amp)
+        victim.addPotionEffect(PotionEffect(PotionEffectType.FREEZING, duration, 0))
     }
 
     private fun frogFrightEnchantment(attacker: LivingEntity, victim: LivingEntity, level: Int) {
@@ -808,7 +805,7 @@ object MeleeListeners : Listener, EffectsManager, AttackHelper,
         val duration = (level + 2) * 20
         aggressor.world.playSound(aggressor.location, Sound.ENTITY_PLAYER_HURT_FREEZE, 1.5F, 0.4F)
         aggressor.world.spawnParticle(Particle.SNOWFLAKE, aggressor.location, 25, 1.0, 0.5, 1.0)
-        aggressor.applyOdysseyEffect(StatusEffect.FREEZING, duration, 1.0)
+        aggressor.addPotionEffect(PotionEffect(PotionEffectType.FREEZING, duration, 0))
     }
 
     private fun frostyFuseEnchantment(victim: LivingEntity, level: Int) {

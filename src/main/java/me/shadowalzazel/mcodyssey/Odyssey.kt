@@ -1,6 +1,10 @@
 package me.shadowalzazel.mcodyssey
 
 
+import me.shadowalzazel.mcodyssey.common.alchemy.BrewingRule
+import me.shadowalzazel.mcodyssey.common.alchemy.CauldronManager
+import me.shadowalzazel.mcodyssey.common.effects.EffectListeners
+import me.shadowalzazel.mcodyssey.common.effects.HemorrhagePotion
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeSmithTable
 import me.shadowalzazel.mcodyssey.common.smithing.WeaponPartWorkbench
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeSmithing
@@ -19,7 +23,6 @@ import me.shadowalzazel.mcodyssey.common.listeners.*
 import me.shadowalzazel.mcodyssey.common.listeners.enchantment_listeners.*
 import me.shadowalzazel.mcodyssey.common.listeners.enchantment_listeners.OtherListeners
 import me.shadowalzazel.mcodyssey.common.recipes.OdysseyUnlocks
-import me.shadowalzazel.mcodyssey.datagen.PotionMixes
 import me.shadowalzazel.mcodyssey.datagen.RecipeLoader
 import me.shadowalzazel.mcodyssey.server.commands.admin.*
 import me.shadowalzazel.mcodyssey.common.world_events.WorldEventsManager
@@ -118,8 +121,8 @@ class Odyssey : JavaPlugin() {
         }
 
         logger.info("Mixing Brews...")
-        PotionMixes.getMixes().forEach {
-            server.potionBrewer.addPotionMix(it)
+        (BrewingRule.recipes() + HemorrhagePotion.recipe()).forEach { recipe ->
+            if (!Bukkit.addRecipe(recipe)) logger.warning("Could not register brewing recipe ${recipe.key}")
         }
 
         logger.info("Registering Events...")
@@ -205,6 +208,7 @@ class Odyssey : JavaPlugin() {
 
     override fun onDisable() {
         logger.info("The Odyssey will wait another day...")
+        CauldronManager.shutdown()
         StatusEffectManager.shutdown()
         MobSpellCastManager.shutdown()
     }

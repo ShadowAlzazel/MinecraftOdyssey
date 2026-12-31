@@ -36,7 +36,7 @@ interface EffectsManager : EffectTagsManager {
                 corrodingAssigner(modifiedDuration, level)
             }
             EffectTags.FREEZING -> {
-                freezingAssigner(modifiedDuration, level)
+                addPotionEffect(PotionEffect(PotionEffectType.FREEZING, modifiedDuration, 0))
             }
             EffectTags.HEMORRHAGING -> {
                 hemorrhageAssigner(modifiedDuration, level)
@@ -116,19 +116,6 @@ interface EffectsManager : EffectTagsManager {
         if (EffectTags.CORRODING !in scoreboardTags) {
             addScoreboardTag(EffectTags.CORRODING)
             CorrodingTask(this, durationInTicks / 20).runTaskTimer(Odyssey.instance, 0, 20)
-        }
-    }
-
-    private fun LivingEntity.freezingAssigner(
-        durationInTicks: Int,
-        amplifier: Int
-    ) {
-        val freezingPotionEffect = PotionEffect(PotionEffectType.SLOWNESS, durationInTicks, 0)
-        if (EffectTags.FREEZING !in scoreboardTags) {
-            addPotionEffect(freezingPotionEffect)
-            addScoreboardTag(EffectTags.FREEZING)
-            val task = FreezingTask(this, amplifier, durationInTicks / 20)
-            task.runTaskTimer(Odyssey.instance, 0, 20)
         }
     }
 

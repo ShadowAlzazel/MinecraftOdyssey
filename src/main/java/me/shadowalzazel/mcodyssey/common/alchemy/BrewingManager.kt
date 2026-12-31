@@ -3,302 +3,70 @@
 package me.shadowalzazel.mcodyssey.common.alchemy
 
 import io.papermc.paper.datacomponent.DataComponentTypes
-import io.papermc.paper.datacomponent.item.Consumable
-import io.papermc.paper.datacomponent.item.CustomModelData
 import io.papermc.paper.datacomponent.item.PotionContents
+import me.shadowalzazel.mcodyssey.common.effects.HemorrhagePotion
 import me.shadowalzazel.mcodyssey.util.DataTagManager
-import me.shadowalzazel.mcodyssey.api.RegistryTagManager
-import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
-import org.bukkit.Sound
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
-import org.bukkit.Material
 import org.bukkit.event.inventory.BrewEvent
 import org.bukkit.inventory.ItemStack
-import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionType
 
-interface BrewingManager : RegistryTagManager, DataTagManager {
-    // Ingredient reference
-    //   Prismarine Crystals  -> Potion Vial   (own model, name and stack size)
-    //   Diamond              -> Upgraded+     (amplifier +1, shorter duration)
-    //   Honey Bottle         -> Extended+     (longer duration)
-    //   Experience Bottle    -> Aura
-    //   Fire Charge          -> Blast
-    //   Gunpowder            -> Splash        (type change, contents kept)
-    //   Dragon Breath        -> Lingering     (type change, contents kept)
-    //   Redstone / Glowstone -> model change only on a plain potion
-    //   Popped Chorus Fruit  -> Concoction
-    fun customBrewingHandler(event: BrewEvent) {
-        if (event.contents.ingredient == null) return
-        brewedCustomPotion(event)
-    }
-
-    private fun brewedCustomPotion(event: BrewEvent) {
-        val ingredient = event.contents.ingredient ?: return
-        val slots = event.contents.contents.toList()
-
+internal object BrewingManager : DataTagManager {
+    fun complete(event: BrewEvent) {
+        val ingredient = event.contents.ingredient?.type ?: return
+        val rule = BrewingRule.forIngredient(ingredient)
         for (slot in 0..2) {
-            val input = slots[slot]?.clone() ?: continue
-            if (input.type == Material.AIR) continue
-            if (input.getData(DataComponentTypes.POTION_CONTENTS) == null) continue
+            val input = event.contents.getItem(slot) ?: continue
+            val result = event.results.getOrNull(slot)?.takeUnless { it.isEmpty } ?: continue
+            val contents = input.getData(DataComponentTypes.POTION_CONTENTS) ?: continue
 
-            // 1) Custom effect ingredients. Vanilla has no recipe for these, so we generate
-            //    the result ourselves FROM the input potion.
-            if (inputIsNotEnhanced(input)) {
-                val enhanced = when (ingredient.type) {
-                    Material.DIAMOND             -> createUpgradedPlusPotion(input)
-                    Material.HONEY_BOTTLE        -> createExtendedPlusPotion(input)
-                    Material.EXPERIENCE_BOTTLE   -> createAuraPotion(input)
-                    Material.FIRE_CHARGE         -> createBlastPotion(input)
-                    Material.PRISMARINE_CRYSTALS -> createPotionVials(input)
-                    else                         -> null
+            if (rule != null && rule.accepts(input, contents)) {
+                // Paper handles the brew and reagent consumption. These recipes supply a
+                // placeholder result that is resolved from the matching slot's original item.
+                val output = rule.enhancement?.let { enhance(input, contents, it) }
+                    ?: input.withType(rule.outputForm).apply { setData(DataComponentTypes.POTION_CONTENTS, contents) }
+                val stylingSource = if (rule.enhancement == null) input else output
+                if (rule.enhancement != PotionEnhancement.VIAL) {
+                    PotionAppearance.applyBrew(output, stylingSource, rule.appearance)
                 }
-                if (enhanced != null) {
-                    // Vials set their own full model/name/stack; don't restyle them.
-                    if (ingredient.type != Material.PRISMARINE_CRYSTALS) {
-                        styleModel(target = enhanced, input = enhanced, ingredient = ingredient.type)
-                    }
-                    event.results[slot] = enhanced
-                    continue
+                if (rule == BrewingRule.SPLASH && HemorrhagePotion.hasEffect(input)) {
+                    HemorrhagePotion.nameSplash(input, output)
+                }
+                event.results[slot] = output
+            } else if (result != input && result.getData(DataComponentTypes.POTION_CONTENTS) != null &&
+                !HemorrhagePotion.hasEffect(result)
+            ) {
+                // Without a recipe, Paper returns the original item for that slot. Do not
+                // restyle an unmatched bottle just because another slot successfully brewed.
+                event.results[slot] = result.clone().apply {
+                    PotionAppearance.applyBrew(this, input, PotionStyle.forVanillaIngredient(ingredient))
                 }
             }
-
-            // 2) Type-changing ingredients (gunpowder -> splash, dragon breath -> lingering).
-            //    Plain vanilla potions: vanilla already produced the correct splash/lingering,
-            //    so use that result (this is what makes Harming II / Infestation convert).
-            //    Custom potions (vials / concoctions / enhanced): vanilla won't convert them
-            //    correctly, so we force the type ourselves and carry the input's contents.
-            val forcedType = when (ingredient.type) {
-                Material.GUNPOWDER     -> Material.SPLASH_POTION
-                Material.DRAGON_BREATH -> Material.LINGERING_POTION
-                else                   -> null
-            }
-            if (forcedType != null) {
-                val vanilla = event.results.getOrNull(slot)
-                val converted: ItemStack = if (!isCustomPotion(input) && vanilla != null && vanilla.type == forcedType) {
-                    vanilla.clone()
-                } else {
-                    val forced = if (input.type != forcedType) input.withType(forcedType) else input.clone()
-                    // Re-apply contents so custom effects can't be lost in the conversion.
-                    input.getData(DataComponentTypes.POTION_CONTENTS)?.let {
-                        forced.setData(DataComponentTypes.POTION_CONTENTS, it)
-                    }
-                    forced
-                }
-                styleModel(target = converted, input = input, ingredient = ingredient.type)
-                event.results[slot] = converted
-                continue
-            }
-
-            // 3) Everything else (nether wart, sugar, redstone, glowstone, ...). Vanilla
-            //    computed the correct contents; we ONLY restyle the model, seeding it from
-            //    the input so the built-up bottle carries forward. Contents are left alone.
-            val result = event.results.getOrNull(slot)?.clone() ?: continue
-            if (result.type == Material.AIR) continue
-            styleModel(target = result, input = input, ingredient = ingredient.type)
-            event.results[slot] = result
         }
     }
 
-    /**
-     * Restyles [target] for the current [ingredient], seeding from [input] (the potion the
-     * player brewed) so the built-up model isn't lost.
-     *
-     * BASE MODEL: whatever the input already used is kept (vials stay "potion_vial",
-     * concoctions/normal potions stay "alchemy_potion", etc). A brand-new potion with no
-     * model defaults to "alchemy_potion". This stops a vial from being flattened into a
-     * plain composite potion when it's turned into a splash.
-     *
-     * CAP: driven by the RESULTING potion type -- a splash is always splash_cap, a lingering
-     * always lingering_cap, and only a normal potion falls back to the ingredient's cap.
-     *
-     * BOTTLE: set by the ingredient when it defines one, otherwise the input's existing bottle
-     * is re-applied explicitly so type conversions (e.g. -> lingering) can't drop it.
-     */
-    private fun styleModel(target: ItemStack, input: ItemStack, ingredient: Material) {
-        // Vials use a dedicated model, not the bottle/cap composite. Preserve their identity
-        // so a splash vial still reads as a vial (just thrown), rather than becoming a
-        // composite splash potion.
-        if (input.hasTag(ItemDataTags.IS_POTION_VIAL)) {
-            target.setData(DataComponentTypes.ITEM_MODEL, createOdysseyKey("potion_vial"))
-            input.getData(DataComponentTypes.CUSTOM_MODEL_DATA)?.let { target.setData(DataComponentTypes.CUSTOM_MODEL_DATA, it) }
-            input.getData(DataComponentTypes.ITEM_NAME)?.let { target.setData(DataComponentTypes.ITEM_NAME, it) }
-            target.setData(DataComponentTypes.MAX_STACK_SIZE, 64)
-            if (!target.hasTag(ItemDataTags.IS_POTION_VIAL)) target.addTag(ItemDataTags.IS_POTION_VIAL)
+    private fun enhance(input: ItemStack, contents: PotionContents, enhancement: PotionEnhancement): ItemStack {
+        if (enhancement == PotionEnhancement.VIAL) return PotionVial.brew(input)
 
-            // Only a drinkable (POTION) vial keeps the drink behaviour. A thrown vial
-            // (splash / lingering) is used by throwing, so strip any consumable that the
-            // original vial carried or that withType() copied across.
-            if (target.type == Material.POTION) {
-                input.getData(DataComponentTypes.CONSUMABLE)?.let { target.setData(DataComponentTypes.CONSUMABLE, it) }
-            } else {
-                target.unsetData(DataComponentTypes.CONSUMABLE)
-            }
-            return
-        }
+        val effects = contents.effects()
+        val rebuilt = PotionContents.potionContents().potion(PotionType.THICK)
+        contents.customColor()?.let(rebuilt::customColor)
+        contents.customName()?.let(rebuilt::customName)
+        rebuilt.addCustomEffects(effects.map { it.rebuiltForBrew(enhancement.durationScale, enhancement.amplifierDelta) })
 
-        // Always force the composite model. Paper reports an implicit vanilla ITEM_MODEL
-        // (e.g. minecraft:potion) even when none was set, so reading it back is unreliable.
-        target.setData(DataComponentTypes.ITEM_MODEL, createOdysseyKey("alchemy_potion"))
-
-        if (target !== input) {
-            input.getData(DataComponentTypes.CUSTOM_MODEL_DATA)?.let {
-                target.setData(DataComponentTypes.CUSTOM_MODEL_DATA, it)
+        return input.clone().apply {
+            setData(DataComponentTypes.POTION_CONTENTS, rebuilt)
+            addTag(enhancement.tag)
+            when (enhancement) {
+                PotionEnhancement.AURA -> setData(DataComponentTypes.ITEM_NAME, plainName("aura_potion"))
+                PotionEnhancement.BLAST -> setData(DataComponentTypes.ITEM_NAME, plainName("blast_potion"))
+                else -> Unit
             }
         }
-
-        val prevParts = input.getData(DataComponentTypes.CUSTOM_MODEL_DATA)?.strings().orEmpty()
-        val bottle = getBottleModel(ingredient) ?: prevParts.getOrNull(1)
-        val cap = when (target.type) {
-            Material.SPLASH_POTION    -> "splash_cap"
-            Material.LINGERING_POTION -> "lingering_cap"
-            else                      -> getCapModel(ingredient) ?: prevParts.getOrNull(2)
-        }
-
-        target.updatePotionModel(bottle, cap)
-        target.setData(DataComponentTypes.MAX_STACK_SIZE, 8)
     }
 
-
-    fun ItemStack.updatePotionModel(bottle: String?, cap: String?, newModel: String? = null) {
-        if (newModel != null) {
-            this.setData(DataComponentTypes.ITEM_MODEL, createOdysseyKey(newModel))
-        }
-
-        val oldModelData = this.getData(DataComponentTypes.CUSTOM_MODEL_DATA)
-        val parts = oldModelData?.strings()?.toMutableList() ?: mutableListOf()
-        while (parts.size < 3) {
-            parts.add(when (parts.size) {
-                0 -> "alchemy_potion"
-                1 -> "bottle"
-                else -> "cap"
-            })
-        }
-        if (bottle != null) parts[1] = bottle
-        if (cap != null) parts[2] = cap
-
-        val customData = CustomModelData.customModelData().addStrings(parts)
-        if (oldModelData != null) {
-            customData.addFlags(oldModelData.flags())
-            customData.addFloats(oldModelData.floats())
-            customData.addColors(oldModelData.colors())
-        }
-        this.setData(DataComponentTypes.CUSTOM_MODEL_DATA, customData)
-    }
-
-    private fun plainName(text: String): Component =
-        Component.text(text)
-            .decoration(TextDecoration.ITALIC, false)
-            .decoration(TextDecoration.BOLD, false)
-
-    private fun inputIsNotEnhanced(potion: ItemStack): Boolean {
-        val enhancedTags = listOf(
-            ItemDataTags.IS_POTION_VIAL,
-            ItemDataTags.IS_EXTENDED_PLUS,
-            ItemDataTags.IS_UPGRADED_PLUS,
-            ItemDataTags.IS_AURA_POTION,
-            ItemDataTags.IS_BLAST_POTION,
-        )
-        return enhancedTags.none { potion.hasTag(it) }
-    }
-
-    /**
-     * A "custom" potion is one vanilla cannot faithfully re-brew: our enhanced/vial potions,
-     * or anything carrying custom effects (concoctions). For these, vanilla's brewing result
-     * is unreliable (no-effect or unconverted), so we build the result from the input instead.
-     * Plain vanilla potions (base type, no custom effects) are NOT custom.
-     */
-    private fun isCustomPotion(potion: ItemStack): Boolean {
-        if (!inputIsNotEnhanced(potion)) return true
-        val contents = potion.getData(DataComponentTypes.POTION_CONTENTS) ?: return false
-        return contents.customEffects().isNotEmpty()
-    }
-
-    // Cap for NORMAL potions only. splash_cap / lingering_cap are handled in styleModel
-    // by potion type, so gunpowder / dragon breath deliberately have no entry here.
-    private fun getCapModel(material: Material): String? = when (material) {
-        Material.REDSTONE          -> "tall_cap"
-        Material.GLOWSTONE_DUST    -> "short_cap"
-        Material.DIAMOND           -> "diamond_cap"
-        Material.HONEY_BOTTLE      -> "tall_cap"
-        Material.EXPERIENCE_BOTTLE -> "ring_cap"
-        Material.FIRE_CHARGE       -> "fuse_cap"
-        else                       -> null
-    }
-
-    private fun getBottleModel(material: Material): String? = when (material) {
-        Material.REDSTONE          -> "volumetric_bottle"
-        Material.GLOWSTONE_DUST    -> "square_bottle"
-        Material.DIAMOND           -> "square_bottle"
-        Material.HONEY_BOTTLE      -> "volumetric_bottle"
-        Material.EXPERIENCE_BOTTLE -> "aura_bottle"
-        else                       -> null
-    }
-
-    private fun ItemStack.applyRebuiltEffects(durationScale: Double, amplifierDelta: Int = 0): Boolean {
-        val potionData = this.getData(DataComponentTypes.POTION_CONTENTS) ?: return false
-        val effects = (potionData.potion()?.potionEffects ?: emptyList()) + potionData.customEffects()
-        if (effects.isEmpty()) return false
-
-        val builder = PotionContents.potionContents().potion(PotionType.THICK)
-        for (effect in effects) {
-            builder.addCustomEffect(
-                PotionEffect(effect.type, (effect.duration * durationScale).toInt(), effect.amplifier + amplifierDelta)
-            )
-        }
-        this.setData(DataComponentTypes.POTION_CONTENTS, builder)
-        return true
-    }
-
-    private fun createUpgradedPlusPotion(potion: ItemStack): ItemStack {
-        if (potion.hasTag(ItemDataTags.IS_UPGRADED_PLUS) || potion.hasTag(ItemDataTags.IS_EXTENDED_PLUS)) return potion
-        if (!potion.applyRebuiltEffects(durationScale = 0.6, amplifierDelta = 1)) return potion
-        potion.setData(DataComponentTypes.MAX_STACK_SIZE, 8)
-        potion.addTag(ItemDataTags.IS_UPGRADED_PLUS)
-        return potion
-    }
-
-    private fun createExtendedPlusPotion(potion: ItemStack): ItemStack {
-        if (potion.hasTag(ItemDataTags.IS_UPGRADED_PLUS) || potion.hasTag(ItemDataTags.IS_EXTENDED_PLUS)) return potion
-        if (!potion.applyRebuiltEffects(durationScale = 1.5)) return potion
-        potion.setData(DataComponentTypes.MAX_STACK_SIZE, 8)
-        potion.addTag(ItemDataTags.IS_EXTENDED_PLUS)
-        return potion
-    }
-
-    private fun createPotionVials(potion: ItemStack): ItemStack {
-        if (potion.hasTag(ItemDataTags.IS_POTION_VIAL)) return potion
-        if (!potion.applyRebuiltEffects(durationScale = 0.4)) return potion
-
-        val consumable = Consumable.consumable().consumeSeconds(0.8f)
-        consumable.sound(Sound.ENTITY_GENERIC_DRINK)
-
-        potion.setData(DataComponentTypes.CONSUMABLE, consumable)
-        potion.setData(DataComponentTypes.MAX_STACK_SIZE, 64)
-        potion.setData(DataComponentTypes.ITEM_MODEL, createOdysseyKey("potion_vial"))
-        potion.setData(DataComponentTypes.ITEM_NAME, plainName("potion_vial"))
-        potion.addTag(ItemDataTags.IS_POTION_VIAL)
-        potion.amount = 4
-        return potion
-    }
-
-    private fun createAuraPotion(potion: ItemStack): ItemStack {
-        if (potion.hasTag(ItemDataTags.IS_AURA_POTION)) return potion
-        if (!potion.applyRebuiltEffects(durationScale = 0.6)) return potion
-        potion.setData(DataComponentTypes.MAX_STACK_SIZE, 8)
-        potion.setData(DataComponentTypes.ITEM_NAME, plainName("aura_potion"))
-        potion.addTag(ItemDataTags.IS_AURA_POTION)
-        return potion
-    }
-
-    private fun createBlastPotion(potion: ItemStack): ItemStack {
-        if (potion.hasTag(ItemDataTags.IS_BLAST_POTION)) return potion
-        if (!potion.applyRebuiltEffects(durationScale = 1.0)) return potion
-        potion.setData(DataComponentTypes.MAX_STACK_SIZE, 8)
-        potion.setData(DataComponentTypes.ITEM_NAME, plainName("blast_potion"))
-        potion.addTag(ItemDataTags.IS_BLAST_POTION)
-        return potion
-    }
-
+    private fun plainName(name: String): Component = Component.text(name)
+        .decoration(TextDecoration.ITALIC, false)
+        .decoration(TextDecoration.BOLD, false)
 }

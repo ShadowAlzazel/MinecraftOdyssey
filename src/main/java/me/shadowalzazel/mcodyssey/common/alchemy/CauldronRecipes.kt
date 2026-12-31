@@ -7,10 +7,9 @@ import org.bukkit.Material
 import org.bukkit.potion.PotionEffectType
 import org.bukkit.potion.PotionType
 
-object CauldronRecipes {
+internal object CauldronRecipes {
     private val CRYSTALLINE_POTION_RECIPE = CauldronAlchemyRecipe(
         result = Item.CRYSTALLINE_POTION.newItemStack(3),
-        itemCount = 2,
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.MaterialChoice(Material.AMETHYST_SHARD, 1),
@@ -19,7 +18,6 @@ object CauldronRecipes {
 
     private val POTION_OF_LEVITATION_RECIPE = CauldronAlchemyRecipe(
         result = Item.POTION_OF_LEVITATION.newItemStack(3),
-        itemCount = 2,
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.PotionTypeChoice(PotionType.AWKWARD),
@@ -27,7 +25,6 @@ object CauldronRecipes {
 
     private val POTION_OF_STONE_SKIN_RECIPE = CauldronAlchemyRecipe(
         result = Item.POTION_OF_STONE_SKIN.newItemStack(3),
-        itemCount = 4,
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.ItemNameChoice("crystalline_potion"),
@@ -38,7 +35,6 @@ object CauldronRecipes {
 
     private val POTION_OF_WRATH_RECIPE = CauldronAlchemyRecipe(
         result = Item.POTION_OF_WRATH.newItemStack(3),
-        itemCount = 4,
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.ItemNameChoice("crystalline_potion"),
@@ -49,7 +45,6 @@ object CauldronRecipes {
 
     private val POTION_OF_ZOOM_RECIPE = CauldronAlchemyRecipe(
         result = Item.POTION_OF_ZOOM.newItemStack(3),
-        itemCount = 4,
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.ItemNameChoice("crystalline_potion"),
@@ -60,7 +55,6 @@ object CauldronRecipes {
 
     private val POTION_OF_RECOUP_RECIPE = CauldronAlchemyRecipe(
         result = Item.POTION_OF_RECOUP.newItemStack(3),
-        itemCount = 4,
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.ItemNameChoice("crystalline_potion"),
@@ -71,7 +65,6 @@ object CauldronRecipes {
 
     private val POTION_OF_SHIMMER_RECIPE = CauldronAlchemyRecipe(
         result = Item.POTION_OF_SHIMMER.newItemStack(3),
-        itemCount = 4,
         fuels = CauldronFuels.SOUL_FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.ItemNameChoice("crystalline_potion"),
@@ -81,86 +74,45 @@ object CauldronRecipes {
 
     private val ANGLERS_CONCOCTION_RECIPE = CauldronAlchemyRecipe(
         result = Item.ANGLERS_CONCOCTION.newItemStack(1),
-        itemCount = 4,
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.PotionEffectChoice(PotionEffectType.WATER_BREATHING),
             IngredientChoice.PotionEffectChoice(PotionEffectType.NIGHT_VISION),
             IngredientChoice.MaterialChoice(Material.KELP, 1),
             IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 1)),
-        isCombination = true)
+        blend = ConcoctionBlend.NAMED)
 
 
     private val SPELUNKERS_CONCOCTION_RECIPE = CauldronAlchemyRecipe(
         result = Item.SPELUNKERS_CONCOCTION.newItemStack(1),
-        itemCount = 4,
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.PotionEffectChoice(PotionEffectType.HASTE),
             IngredientChoice.PotionEffectChoice(PotionEffectType.GLOWING),
             IngredientChoice.MaterialChoice(Material.RAW_GOLD, 1),
             IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 1)),
-        isCombination = true)
+        blend = ConcoctionBlend.NAMED)
 
 
     private val NETHER_OWL_CONCOCTION_RECIPE = CauldronAlchemyRecipe(
         result = Item.NETHER_OWL_CONCOCTION.newItemStack(1),
-        itemCount = 4,
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
             IngredientChoice.PotionEffectChoice(PotionEffectType.FIRE_RESISTANCE),
             IngredientChoice.PotionEffectChoice(PotionEffectType.NIGHT_VISION),
             IngredientChoice.MaterialChoice(Material.WEEPING_VINES, 1),
             IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 1)),
-        isCombination = true)
+        blend = ConcoctionBlend.NAMED)
 
-    private val CUSTOM_CONCOCTION_2_RECIPE = CauldronAlchemyRecipe(
+    private fun customConcoction(potionCount: Int) = CauldronAlchemyRecipe(
         result = Item.CUSTOM_CONCOCTION.newItemStack(1),
-        itemCount = 3,
         fuels = CauldronFuels.FIRE_FUELS,
-        ingredients = listOf(
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 2)),
-        isCombination = true)
+        ingredients = List(potionCount) { IngredientChoice.AnyEffectChoice() } +
+            IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, potionCount),
+        blend = ConcoctionBlend.CUSTOM,
+    )
 
-    private val CUSTOM_CONCOCTION_3_RECIPE = CauldronAlchemyRecipe(
-        result = Item.CUSTOM_CONCOCTION.newItemStack(1),
-        itemCount = 4,
-        fuels = CauldronFuels.FIRE_FUELS,
-        ingredients = listOf(
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 3)),
-        isCombination = true)
-
-    private val CUSTOM_CONCOCTION_4_RECIPE = CauldronAlchemyRecipe(
-        result = Item.CUSTOM_CONCOCTION.newItemStack(1),
-        itemCount = 5,
-        fuels = CauldronFuels.FIRE_FUELS,
-        ingredients = listOf(
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 4)),
-        isCombination = true)
-
-    private val CUSTOM_CONCOCTION_5_RECIPE = CauldronAlchemyRecipe(
-        result = Item.CUSTOM_CONCOCTION.newItemStack(1),
-        itemCount = 6,
-        fuels = CauldronFuels.FIRE_FUELS,
-        ingredients = listOf(
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.AnyEffectChoice(),
-            IngredientChoice.MaterialChoice(Material.POPPED_CHORUS_FRUIT, 5)),
-        isCombination = true)
-
-    val allRecipes = setOf(
+    val allRecipes = listOf(
         CRYSTALLINE_POTION_RECIPE,
         POTION_OF_LEVITATION_RECIPE,
         POTION_OF_STONE_SKIN_RECIPE,
@@ -171,10 +123,5 @@ object CauldronRecipes {
         ANGLERS_CONCOCTION_RECIPE,
         NETHER_OWL_CONCOCTION_RECIPE,
         SPELUNKERS_CONCOCTION_RECIPE,
-        CUSTOM_CONCOCTION_2_RECIPE,
-        CUSTOM_CONCOCTION_3_RECIPE,
-        CUSTOM_CONCOCTION_4_RECIPE,
-        CUSTOM_CONCOCTION_5_RECIPE
-    )
-
+    ) + (2..5).map(::customConcoction)
 }
