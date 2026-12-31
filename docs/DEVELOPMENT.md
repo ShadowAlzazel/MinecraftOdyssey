@@ -38,7 +38,7 @@ The enchanting table keeps an inventory open for the two real input slots. Click
 
 Dialogs supply a title, body, and controls with a layout chosen by the client. Item bodies show the normal item at slot size. Odyssey uses bitmap-font art for the large preview and the desk frame. The 176 by 108 pixel frame is aligned to the title of the five-row inventory. The ingredient and tome slots are on rows two and four. Painted column headers label tiers I through III. [Mojang dialog format](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-6) and [inventory bitmap layout](https://resourcepack.studio/guides/reference/custom-gui-textures-in-chest-menus)
 
-The assets live under the Odyssey resource pack's namespace. Translation fallbacks keep the plain title and compact book preview available when the local art is absent. For a local playtest, enable the updated Odyssey Resource Pack in the client and reload resources. Check title alignment at two GUI scales, cancel from the dialog, then confirm one offer with enough resources and one without.
+The assets live under the Odyssey resource pack's namespace. One bitmap sheet supplies a framed preview for each tome in the same tier colors as the desk. The dialog keeps the tome title, effect, and price readable when the pack is absent. For a local playtest, enable the updated Odyssey Resource Pack in the client and reload resources. Check title alignment at two GUI scales, cancel from the dialog, then confirm one offer with enough resources and one without.
 
 ## Verification
 

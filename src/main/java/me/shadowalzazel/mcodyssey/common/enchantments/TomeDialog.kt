@@ -8,6 +8,7 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody
 import io.papermc.paper.registry.data.dialog.type.DialogType
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.JoinConfiguration
 import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextColor
@@ -25,27 +26,35 @@ internal object TomeArtwork {
 internal object TomeDialog {
     private const val BODY_WIDTH = 186
 
+    private val parchment = TextColor.color(0xE0D3E7)
+    private val muted = TextColor.color(0xB3A3BF)
+    private val rose = TextColor.color(0xF09CA6)
+
     fun show(player: Player, offer: TomeOffer, blanks: Int, lapis: Int, confirm: (Player) -> Unit) {
-        val book = offer.tome.createBook()
         val id = offer.tome.id.removePrefix("tome_of_")
         val title = Component.text("Tome of " + id.replaceFirstChar { it.uppercase() }, TomeArtwork.gold)
-        val description = DialogBody.plainMessage(
-            Component.text(offer.tome.description, NamedTextColor.GRAY), BODY_WIDTH - 20,
+        val costs = listOf(
+            Cost("Blank Tome", 1, blanks),
+            Cost("Lapis", offer.cost, lapis),
+            Cost("XP levels", offer.cost, player.level),
         )
-        val costs = Component.text()
-            .append(balance("Blank Tome", blanks, 1))
-            .append(Component.newline())
-            .append(balance("Lapis", lapis, offer.cost))
-            .append(Component.newline())
-            .append(balance("XP levels", player.level, offer.cost))
-            .build()
-        val button = ActionButton.builder(Component.text("Enchant Tome", NamedTextColor.GREEN))
-            .width(90)
+        val body = buildList {
+            add(DialogBody.plainMessage(TomeArtwork.glyph("odyssey.ui.tome.preview." + id), BODY_WIDTH))
+            add(DialogBody.plainMessage(Component.text(offer.tome.description, parchment), BODY_WIDTH))
+            add(DialogBody.plainMessage(priceLine(costs), BODY_WIDTH))
+            val shortages = costs.filter { it.shortfall > 0 }
+            if (shortages.isNotEmpty()) {
+                val summary = shortages.joinToString(", ") { "${it.shortfall} ${it.label}" }
+                add(DialogBody.plainMessage(Component.text("Still needed: " + summary, rose), BODY_WIDTH))
+            }
+        }
+        val button = ActionButton.builder(Component.text("Enchant Tome", TomeArtwork.gold))
+            .width(96)
             .action(DialogAction.customClick({ _, audience ->
                 if (audience is Player && audience.uniqueId == player.uniqueId) confirm(audience)
             }, ClickCallback.Options.builder().uses(1).lifetime(Duration.ofMinutes(1)).build()))
             .build()
-        val back = ActionButton.builder(Component.text("Back")).width(82).build()
+        val back = ActionButton.builder(Component.text("Back", parchment)).width(80).build()
 
         player.showDialog(Dialog.create { factory ->
             factory.empty()
@@ -54,22 +63,21 @@ internal object TomeDialog {
                         .canCloseWithEscape(true)
                         .pause(false)
                         .afterAction(DialogBase.DialogAfterAction.CLOSE)
-                        .body(listOf(
-                            DialogBody.plainMessage(TomeArtwork.glyph("odyssey.ui.tome.preview." + id), BODY_WIDTH),
-                            DialogBody.item(book, description, false, true, 16, 16),
-                            DialogBody.plainMessage(costs, BODY_WIDTH),
-                        ))
+                        .body(body)
                         .build(),
                 )
                 .type(DialogType.confirmation(button, back))
         })
     }
 
-    private fun balance(label: String, available: Int, cost: Int): Component =
-        Component.text(label + "  ", NamedTextColor.GRAY)
-            .append(Component.text(cost.toString(), TomeArtwork.gold))
-            .append(Component.text(
-                " / " + available + " available",
-                if (available >= cost) NamedTextColor.GREEN else NamedTextColor.RED,
-            ))
+    private fun priceLine(costs: List<Cost>): Component = Component.join(
+        JoinConfiguration.separator(Component.text("  |  ", muted)),
+        costs.map { cost ->
+            Component.text("${cost.required} ${cost.label}", if (cost.shortfall == 0) TomeArtwork.gold else rose)
+        },
+    )
+
+    private data class Cost(val label: String, val required: Int, val available: Int) {
+        val shortfall: Int get() = (required - available).coerceAtLeast(0)
+    }
 }
