@@ -165,6 +165,7 @@ internal class WeaponPartWorkbenchMenu(val table: Block, private val player: Pla
             PartButton("blade", 12, Material.IRON_SWORD),
             PartButton("hilt", 21, Material.TRIPWIRE_HOOK),
             PartButton("pommel", 30, Material.IRON_NUGGET),
+            PartButton("handle", 39, Material.STICK),
         )
         private val PATTERN_SLOTS = listOf(15, 16, 17, 24, 25, 26, 33, 34, 35)
     }

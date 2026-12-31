@@ -6,15 +6,15 @@ import org.bukkit.inventory.ItemStack
 
 internal object WeaponPartCatalog : DataTagManager {
     // Match the slots with style variants in the resource pack item models.
-    // Composite handles currently only have a standard model.
     private val bladeAndHilt = listOf("blade", "hilt")
     private val withPommel = bladeAndHilt + "pommel"
+    private val allParts = withPommel + "handle"
 
     fun partsFor(weaponType: String?): List<String> = when (weaponType) {
         "broadsword" -> listOf("hilt")
-        "glaive" -> bladeAndHilt
+        "double_axe", "glaive", "halberd", "longaxe", "pike", "poleaxe", "warhammer" -> allParts
         "claymore", "cutlass", "dagger", "katana", "kriegsmesser", "longsword",
-        "kunai", "rapier", "saber", "sickle" -> withPommel
+        "kunai", "rapier", "saber", "sickle", "zweihander" -> withPommel
         else -> emptyList()
     }
 

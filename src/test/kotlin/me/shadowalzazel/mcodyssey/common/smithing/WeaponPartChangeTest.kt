@@ -37,9 +37,12 @@ class WeaponPartChangeTest {
     @Test
     fun workbenchExposesOnlyPartSlotsWithResourcePackVariants() {
         assertEquals(listOf("blade", "hilt", "pommel"), WeaponPartCatalog.partsFor("longsword"))
-        assertEquals(listOf("blade", "hilt"), WeaponPartCatalog.partsFor("glaive"))
+        assertEquals(listOf("blade", "hilt", "pommel"), WeaponPartCatalog.partsFor("zweihander"))
+        for (polearm in listOf("double_axe", "glaive", "halberd", "longaxe", "pike", "poleaxe", "warhammer")) {
+            assertEquals(listOf("blade", "hilt", "pommel", "handle"), WeaponPartCatalog.partsFor(polearm))
+        }
         assertEquals(listOf("hilt"), WeaponPartCatalog.partsFor("broadsword"))
-        assertEquals(emptyList<String>(), WeaponPartCatalog.partsFor("halberd"))
+        assertEquals(emptyList<String>(), WeaponPartCatalog.partsFor("chakram"))
         assertEquals(emptyList<String>(), WeaponPartCatalog.partsFor(null))
     }
 
