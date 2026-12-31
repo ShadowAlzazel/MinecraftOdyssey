@@ -11,9 +11,9 @@ commands:
     usage: /<command>
     permission: op
   summon_mob:
-    description: "Summons a Custom Mob."
-    usage: /<command>
-    permission: op
+    description: "Summons a named or vanilla mob with optional custom traits."
+    usage: /<command> <mob> [profile=...] [gear=...] [weapon=...] [hp=...] [count=...]
+    permission: odyssey.admin.summon_mob
   equip_to_mob:
     description: "Gives a mob your hand held item."
     usage: /<command>
@@ -24,3 +24,7 @@ commands:
   ender_dragon_boss_battle:
     description: "Activates the hard ender dragon boss."
     usage: /<command>
+permissions:
+  odyssey.admin.summon_mob:
+    description: "Allows in-game operators to summon custom mobs."
+    default: op

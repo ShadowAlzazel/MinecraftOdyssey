@@ -6,3 +6,5 @@
 - `common/mobs/OdysseyMobs.kt` maps command IDs to named mobs. Named mob files describe special behavior such as mounts and scheduled effects. `EquipmentPresets.kt` supplies equipment rolls, and `MobEquipment.kt` builds and applies the resulting gear.
 
 Paths above are relative to `src/main/java/me/shadowalzazel/mcodyssey`. Run `./gradlew check` or `gradlew.bat check` for the plugin checks, including mob selection and vector application order.
+
+See [Developer architecture](DEVELOPMENT.md) for the mob and tome definition flow and [Summoning mobs for testing](ADMIN-SUMMON-MOB.md) for operator examples.

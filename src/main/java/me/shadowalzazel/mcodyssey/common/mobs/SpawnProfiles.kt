@@ -195,6 +195,8 @@ internal object SpawnRegistry {
         SpawnProfiles.SANCTUM,
     ).associateBy { it.key }
 
+    val spawnerIds: Set<String> get() = spawner.keys
+
     fun spawner(key: String) = spawner[key]
     fun natural(key: String) = natural[key]
     fun populate(key: String) = populate[key]

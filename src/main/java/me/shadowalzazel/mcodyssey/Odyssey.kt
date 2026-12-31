@@ -23,6 +23,7 @@ import me.shadowalzazel.mcodyssey.server.commands.admin.*
 import me.shadowalzazel.mcodyssey.common.world_events.WorldEventsManager
 import me.shadowalzazel.mcodyssey.server.commands.ShowItem
 import net.kyori.adventure.text.Component
+import org.bukkit.command.TabCompleter
 import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.World
@@ -169,8 +170,11 @@ class Odyssey : JavaPlugin() {
             "show_item" to ShowItem(),
             "equip_to_mob" to EquipToMob(),
             "ender_dragon_boss_battle" to EnderDragonBossBattle()
-        ).forEach {
-            getCommand(it.key)?.setExecutor(it.value)
+        ).forEach { (name, handler) ->
+            getCommand(name)?.apply {
+                setExecutor(handler)
+                if (handler is TabCompleter) tabCompleter = handler
+            }
         }
 
         logger.info("Initializing World Events...")

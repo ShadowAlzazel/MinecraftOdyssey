@@ -63,7 +63,18 @@ internal class MobVector(val layers: List<MobDefinition>) {
     fun createEntity(world: World, location: Location, reason: SpawnReason = SpawnReason.CUSTOM): LivingEntity =
         world.spawnEntity(location, requireNotNull(type), reason) as LivingEntity
 
-    // Structure listeners see the vanilla spawn before the named or cloned mob's vector runs.
-    fun spawn(world: World, location: Location, reason: SpawnReason = SpawnReason.CUSTOM): LivingEntity =
-        createEntity(world, location, reason).also(::applyTo)
+    fun spawn(
+        world: World,
+        location: Location,
+        reason: SpawnReason = SpawnReason.CUSTOM,
+        beforeSpawn: ((LivingEntity) -> Unit)? = null,
+    ): LivingEntity {
+        val mob = if (beforeSpawn == null) {
+            createEntity(world, location, reason)
+        } else {
+            world.spawnEntity(location, requireNotNull(type), reason) { beforeSpawn(it as LivingEntity) } as LivingEntity
+        }
+        applyTo(mob)
+        return mob
+    }
 }
