@@ -1,6 +1,7 @@
 package me.shadowalzazel.mcodyssey
 
 
+import me.shadowalzazel.mcodyssey.common.enchantments.TomeSmithTable
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeSmithing
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeTable
 import me.shadowalzazel.mcodyssey.common.StructureDetector
@@ -131,6 +132,7 @@ class Odyssey : JavaPlugin() {
             AlchemyListeners,
             EnchantingListeners,
             TomeSmithing,
+            TomeSmithTable,
             TomeTable,
             DisarmListeners,
             ArmorListeners,

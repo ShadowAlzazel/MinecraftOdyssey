@@ -22,10 +22,18 @@ The desk is a real Paper inventory. A resource-pack bitmap rendered in its title
 
 If you move a slot in Kotlin, move its recess in the desk texture as part of the same change. If you add a picker tome, check both its tier's slot capacity and the matching preview glyph and translation. Keep the six card cells in the same order as their font glyphs.
 
+## Tome Smithing desk
+
+Right-click a smithing table while holding a finished tome in your main hand to open the styled desk. One held tome moves into the Tome slot when the menu opens successfully. Add a supported target and one lapis. Click the result to compare the original and the previewed result in the native dialog. The displayed result is the one you receive when you confirm. Use the smithing table with an empty hand to reach the conventional smithing inventory.
+
+The four-row smithing skin is *assets/odyssey/textures/gui/tome/smithing_desk.png* at 176 by 90 pixels. The Tome, Target, Lapis, and Result slots are 10, 12, 14, and 16. The menu's translation has the same fallback pattern as the enchanting desk.
+
+[TomeSmithing](../src/main/java/me/shadowalzazel/mcodyssey/common/enchantments/TomeSmithing.kt) supplies the same preview and completion functions to both menus. The styled menu uses the registered smithing recipe choices for target eligibility. It rechecks the preview, inputs, open inventory, and smithing table before consuming the tome, one target, and one lapis. Back returns to the input slots. Closing returns the unused contents.
+
 ## Interaction and verification
 
 [TomeMenu](../src/main/java/me/shadowalzazel/mcodyssey/common/enchantments/TomeMenu.kt) draws the desk. [TomeDialog](../src/main/java/me/shadowalzazel/mcodyssey/common/enchantments/TomeDialog.kt) presents one resolved offer. [TomeTable](../src/main/java/me/shadowalzazel/mcodyssey/common/enchantments/TomeTable.kt) verifies the same menu is still open and reads the live Blank Tome, lapis, and XP balances before charging. The one-use confirmation callback applies the same offer the player saw. Back and Escape leave the materials in the open desk. Closing the desk returns unused materials. The picker charges tier plus one in both lapis and XP levels. Tier IV stays outside the picker.
 
-Run *gradlew check shadowJar* in the plugin and *python tools/build_pack.py 26.4 --check* in the resource pack. For a client pass, load the rebuilt plugin and reload resources with F3+T. Check the frame at two GUI scales, preview each tier, go back without buying, try a purchase with insufficient XP or lapis, and verify one successful purchase charges exactly the displayed cost.
+Run *gradlew check shadowJar* in the plugin and *python tools/build_pack.py 26.4 --check* in the resource pack. For a client pass, load the rebuilt plugin and reload resources with F3+T. Check the frame at two GUI scales, preview each tier, go back without buying, try a purchase with insufficient XP or lapis, and verify one successful purchase charges exactly the displayed cost. For Tome Smithing, try a regular smithing-table open, Harmony on a damaged tool, and Extraction on an enchanted item. Check the before/after tooltips and confirm that Extraction also returns the altered original.
 
 Progress is recorded in Concierge thread **ODSY-13**. The matching confirmation implementation is MinecraftOdyssey *8426248* and OdysseyResourcePack *60a479ad*. See [Developer architecture](DEVELOPMENT.md) for the shared tome and mob definition flow.

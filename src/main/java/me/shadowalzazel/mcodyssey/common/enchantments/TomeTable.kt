@@ -17,7 +17,6 @@ import org.bukkit.event.block.Action
 import org.bukkit.event.enchantment.EnchantItemEvent
 import org.bukkit.event.enchantment.PrepareItemEnchantEvent
 import org.bukkit.event.inventory.ClickType
-import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryDragEvent
@@ -26,11 +25,6 @@ import org.bukkit.inventory.EquipmentSlot
 import org.bukkit.inventory.ItemStack
 
 internal object TomeTable : Listener {
-    private val manualInputActions = setOf(
-        InventoryAction.PICKUP_ALL, InventoryAction.PICKUP_HALF, InventoryAction.PICKUP_ONE,
-        InventoryAction.PICKUP_SOME, InventoryAction.PLACE_ALL, InventoryAction.PLACE_SOME,
-        InventoryAction.PLACE_ONE, InventoryAction.SWAP_WITH_CURSOR,
-    )
     private val advancementKey = NamespacedKey("odyssey", "odyssey/enchant_a_tome")
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -72,30 +66,12 @@ internal object TomeTable : Listener {
     @EventHandler(ignoreCancelled = true)
     fun click(event: InventoryClickEvent) {
         val menu = event.view.topInventory.getHolder(false) as? TomeMenu ?: return
-        when (event.action) {
-            InventoryAction.COLLECT_TO_CURSOR -> {
-                event.isCancelled = true
-                return
-            }
-            InventoryAction.MOVE_TO_OTHER_INVENTORY -> {
-                event.isCancelled = true
-                transfer(event, menu)
-                return
-            }
-            else -> Unit
-        }
-
+        if (TomeStationInputs.handle(event, TomeInput.entries)) return
         val slot = event.rawSlot
         if (slot !in 0 until menu.inventory.size) return
-        val cursor = event.cursor
-        val input = TomeInput.entries.firstOrNull { it.slot == slot }
-        if (input != null) {
-            event.isCancelled = event.action !in manualInputActions || (!cursor.isEmpty && !input.accepts(cursor))
-            return
-        }
 
         event.isCancelled = true
-        if (event.click != ClickType.LEFT || !cursor.isEmpty) return
+        if (event.click != ClickType.LEFT || !event.cursor.isEmpty) return
         val offer = menu.offerAt(slot) ?: return
         val player = event.whoClicked as? Player ?: return
         player.scheduler.run(Odyssey.instance, {
@@ -110,24 +86,6 @@ internal object TomeTable : Listener {
 
     private fun menuIsOpen(player: Player, menu: TomeMenu): Boolean =
         player.openInventory.topInventory.getHolder(false) === menu
-
-    private fun transfer(event: InventoryClickEvent, menu: TomeMenu) {
-        val item = event.currentItem?.takeUnless { it.isEmpty } ?: return
-        if (event.rawSlot in 0 until menu.inventory.size) {
-            val input = TomeInput.entries.firstOrNull { it.slot == event.rawSlot } ?: return
-            menu[input] = event.whoClicked.inventory.addItem(item.clone()).values.singleOrNull()
-            return
-        }
-
-        val input = TomeInput.entries.firstOrNull { it.accepts(item) } ?: return
-        val target = menu[input]
-        if (target != null && !target.isSimilar(item)) return
-        val occupied = target?.amount ?: 0
-        val moved = minOf(item.amount, item.maxStackSize - occupied)
-        if (moved <= 0) return
-        menu[input] = item.clone().apply { amount = occupied + moved }
-        event.currentItem = remainder(item, moved)
-    }
 
     @EventHandler(ignoreCancelled = true)
     fun drag(event: InventoryDragEvent) {
@@ -167,8 +125,8 @@ internal object TomeTable : Listener {
             else -> {
                 val result = offer.tome.createBook()
                 if (result.isEmpty) return
-                menu[TomeInput.BLANK] = remainder(blank, 1)
-                menu[TomeInput.LAPIS] = remainder(lapis, cost)
+                menu[TomeInput.BLANK] = TomeStationInputs.remainder(blank, 1)
+                menu[TomeInput.LAPIS] = TomeStationInputs.remainder(lapis, cost)
                 player.giveExpLevels(-cost)
                 player.setItemOnCursor(result)
                 celebrate(player, menu.block)
@@ -176,12 +134,8 @@ internal object TomeTable : Listener {
         }
     }
 
-    private fun remainder(stack: ItemStack, count: Int): ItemStack? =
-        if (stack.amount == count) null else stack.clone().apply { amount -= count }
-
     private fun canUse(player: Player, block: Block): Boolean =
-        player.world == block.world && player.location.distanceSquared(block.location.toCenterLocation()) <= 64.0 &&
-            block.type == Material.ENCHANTING_TABLE
+        TomeStationInputs.canUse(player, block, Material.ENCHANTING_TABLE)
 
     private fun celebrate(player: Player, block: Block) {
         val location = block.location.toCenterLocation()

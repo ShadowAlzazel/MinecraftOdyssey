@@ -13,11 +13,11 @@ import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.InventoryHolder
 import org.bukkit.inventory.ItemStack
 
-internal enum class TomeInput(val slot: Int, private val material: Material) : DataTagManager {
+internal enum class TomeInput(override val slot: Int, private val material: Material) : TomeStationInput, DataTagManager {
     BLANK(10, Material.BOOK),
     LAPIS(28, Material.LAPIS_LAZULI);
 
-    fun accepts(item: ItemStack?): Boolean =
+    override fun accepts(item: ItemStack?): Boolean =
         item != null && !item.isEmpty && item.type == material &&
             (this != BLANK || item.getItemNameFromData() == Item.BLANK_TOME.name)
 }
@@ -51,13 +51,7 @@ internal class TomeMenu(val block: Block) : InventoryHolder {
 
     fun offerAt(slot: Int): TomeOffer? = offers[slot]
 
-    fun returnInputs(player: Player) {
-        for (input in TomeInput.entries) {
-            val stack = this[input] ?: continue
-            this[input] = null
-            player.inventory.addItem(stack).values.forEach { player.world.dropItemNaturally(player.location, it) }
-        }
-    }
+    fun returnInputs(player: Player) = TomeStationInputs.returnInputs(menu, TomeInput.entries, player)
 
     private fun bookIcon(offer: TomeOffer): ItemStack = offer.tome.createBook().apply {
         editMeta {

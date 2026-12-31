@@ -13,6 +13,7 @@ import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import java.time.Duration
 
 internal object TomeArtwork {
@@ -48,7 +49,31 @@ internal object TomeDialog {
                 add(DialogBody.plainMessage(Component.text("Still needed: " + summary, rose), BODY_WIDTH))
             }
         }
-        val button = ActionButton.builder(Component.text("Enchant Tome", TomeArtwork.gold))
+        confirmDialog(player, title, body, "Enchant Tome", confirm)
+    }
+
+    fun showSmithing(
+        player: Player, tome: TomeKind, target: ItemStack, result: ItemStack, confirm: (Player) -> Unit,
+    ) {
+        val title = Component.text("Apply " + tome.id.removePrefix("tome_of_").replaceFirstChar { it.uppercase() }, TomeArtwork.gold)
+        val body = listOf(
+            DialogBody.plainMessage(Component.text(tome.description, parchment), BODY_WIDTH),
+            comparisonItem(target, "Before"),
+            comparisonItem(result, "After"),
+            DialogBody.plainMessage(Component.text("1 finished tome and 1 lapis", TomeArtwork.gold), BODY_WIDTH),
+        )
+        confirmDialog(player, title, body, "Apply Tome", confirm)
+    }
+
+    private fun comparisonItem(item: ItemStack, label: String): DialogBody = DialogBody.item(
+        item.clone(), DialogBody.plainMessage(Component.text(label, parchment), BODY_WIDTH - 20),
+        false, true, 16, 16,
+    )
+
+    private fun confirmDialog(
+        player: Player, title: Component, body: List<DialogBody>, action: String, confirm: (Player) -> Unit,
+    ) {
+        val button = ActionButton.builder(Component.text(action, TomeArtwork.gold))
             .width(96)
             .action(DialogAction.customClick({ _, audience ->
                 if (audience is Player && audience.uniqueId == player.uniqueId) confirm(audience)
