@@ -2,26 +2,25 @@ package me.shadowalzazel.mcodyssey.common.listeners
 
 import com.destroystokyo.paper.event.inventory.PrepareResultEvent
 import io.papermc.paper.datacomponent.DataComponentTypes
+import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.api.RegistryTagManager
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeEnchanting
-import me.shadowalzazel.mcodyssey.common.items.Item
+import me.shadowalzazel.mcodyssey.common.enchantments.TomeKind
 import me.shadowalzazel.mcodyssey.util.constants.CustomColors
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Material
-import org.bukkit.NamespacedKey
-import org.bukkit.Particle
-import org.bukkit.Sound
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.LivingEntity
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.enchantment.EnchantItemEvent
+import org.bukkit.event.inventory.InventoryAction
 import org.bukkit.event.inventory.PrepareAnvilEvent
 import org.bukkit.event.inventory.PrepareSmithingEvent
 import org.bukkit.event.inventory.SmithItemEvent
-import org.bukkit.inventory.EnchantingInventory
 import org.bukkit.inventory.GrindstoneInventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.EnchantmentStorageMeta
@@ -97,81 +96,42 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
 
     @EventHandler(priority = EventPriority.HIGH)
     fun smithingEnchantHandler(event: PrepareSmithingEvent) {
-        val recipe = event.inventory.recipe ?: return
-        val mineral = event.inventory.inputMineral ?: return
-        val equipment = event.inventory.inputEquipment ?: return
-        val template = event.inventory.inputTemplate ?: return
-        val templateId = template.getItemNameFromData() ?: return
-        if (recipe.result.type != Material.ENCHANTED_BOOK) return
-        if (event.result?.type == Material.ENCHANTED_BOOK) {
-            event.result = ItemStack(Material.AIR)
-        }
-        val hasLapis = (mineral.type == Material.LAPIS_LAZULI)
-        val hasEquipment = equipment.type != Material.ENCHANTED_BOOK && equipment.type != Material.BOOK
-        val hasBook = equipment.type == Material.ENCHANTED_BOOK
-        val hasItem = hasBook || hasEquipment
-        if (hasLapis && hasItem) {
-            val result = when(templateId) {
-                "tome_of_avarice" -> tomeOfAvariceOnItem(equipment.clone(), event.viewers)
-                "tome_of_discharge" -> tomeOfDischargeOnItem(equipment.clone(), event.viewers)
-                "tome_of_expenditure" -> tomeOfExpenditureOnItem(equipment.clone(), event.viewers)
-                "tome_of_harmony" -> tomeOfHarmonyOnItem(equipment.clone())
-                "tome_of_promotion" -> tomeOfPromotionOnItem(equipment.clone(), event.viewers)
-                "tome_of_imitation" -> tomeOfImitationOnItem(equipment.clone(), event.viewers)
-                "tome_of_replication" -> tomeOfReplicationOnItem(equipment.clone(), event.viewers)
-                "tome_of_extraction" -> tomeOfExtractionOnItem(equipment.clone(), event.viewers)
-                else -> {
-                    null
-                }
-            }
-            result?.updateToolTip()
-            event.result = result ?: ItemStack(Material.AIR)
-        }
+        val inventory = event.inventory
+        val tome = TomeKind.forSmithing(inventory) ?: return
+        val equipment = inventory.inputEquipment
+        event.result = if (inventory.inputMineral?.type == Material.LAPIS_LAZULI &&
+            equipment != null && equipment.type != Material.BOOK
+        ) {
+            tome.preview(this, equipment.asOne(), event.viewers)?.also { it.updateToolTip() }
+        } else null
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun smithingEnchantDoneHandler(event: SmithItemEvent) {
-        val smithingInventory = event.inventory
-        val result = smithingInventory.result ?: return
-        val template = smithingInventory.inputTemplate ?: return
-        val mineral = smithingInventory.inputMineral ?: return
-        val equipment = smithingInventory.inputEquipment ?: return
-        val player = event.whoClicked
+        if (event.action == InventoryAction.NOTHING) return
+        val inventory = event.inventory
+        if (inventory.inputMineral?.type != Material.LAPIS_LAZULI) return
+        val tome = TomeKind.forSmithing(inventory) ?: return
+        val complete = tome.afterTake ?: return
+        val result = inventory.result?.takeUnless { it.isEmpty }?.clone() ?: return
+        val equipment = inventory.inputEquipment?.asOne() ?: return
+        val template = inventory.inputTemplate?.clone() ?: return
+        val player = event.whoClicked as? Player ?: return
+        if (event.action == InventoryAction.MOVE_TO_OTHER_INVENTORY && player.inventory.storageContents.none {
+                it == null || it.isEmpty || (it.isSimilar(result) && it.amount + result.amount <= it.maxStackSize)
+            }) return
 
-        val hasLapis = (mineral.type == Material.LAPIS_LAZULI)
-        val isTome = (template.type == Material.ENCHANTED_BOOK)
-        if (hasLapis && isTome) {
-            when(template.getItemNameId()) {
-                "tome_of_avarice" -> {
-                    tomeOfAvaricePostEffect(equipment, event.viewers)
-                }
-                "tome_of_imitation" -> {
-                    val overflow = player.inventory.addItem(equipment.clone())
-                    if (overflow.isNotEmpty()) {
-                        player.world.dropItem(player.location, overflow[0]!!)
-                    }
-                }
-                "tome_of_replication" -> {
-                    val overflow = player.inventory.addItem(equipment.clone())
-                    if (overflow.isNotEmpty()) {
-                        player.world.dropItem(player.location, overflow[0]!!)
-                    }
-                }
-                "tome_of_extraction" -> {
-                    val extractionItem = tomeOfExtractionPostEffect(equipment, result, event.viewers) ?: return
-                    val overflow = player.inventory.addItem(extractionItem)
-                    if (overflow.isNotEmpty()) {
-                        player.world.dropItem(player.location, overflow[0]!!)
-                    }
-                }
-            }
-        }
-
-
+        // Paper emits SmithItemEvent before vanilla takes the result and shrinks the inputs.
+        player.scheduler.run(Odyssey.instance, {
+            if (event.isCancelled) return@run
+            val remaining = inventory.inputTemplate
+            if (remaining == null || remaining.isEmpty ||
+                (remaining.isSimilar(template) && remaining.amount < template.amount)
+            ) complete(this, equipment, result, player)
+        }, null)
     }
 
-
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     fun enchantingTableHandler(event: EnchantItemEvent) {
         when (event.item.type) {
             Material.BOOK -> {
@@ -189,51 +149,10 @@ object EnchantingListeners : Listener, TomeEnchanting, RegistryTagManager {
             "arcane_book" -> {
                 arcaneBookHandler(event)
             }
-            "blank_tome" -> {
-                enchantingTomeHandler(event)
-            }
             else -> {
             }
         }
     }
-
-    private fun enchantingTomeHandler(event: EnchantItemEvent) {
-        val randomTome: Item
-        val tierCost: Int
-        when (event.whichButton()) {
-            0 -> {
-                tierCost = 1
-                randomTome = listOf(Item.TOME_OF_DISCHARGE, Item.TOME_OF_PROMOTION).random()
-            }
-            1 -> {
-                tierCost = 2
-                randomTome = listOf(Item.TOME_OF_IMITATION, Item.TOME_OF_EXPENDITURE).random()
-            }
-            2 -> {
-                tierCost = 3
-                randomTome = listOf(Item.TOME_OF_AVARICE, Item.TOME_OF_HARMONY).random()
-            }
-            else -> {
-                tierCost = 0
-                randomTome = listOf(Item.TOME_OF_HARMONY).random()
-            }
-        }
-        with(event.enchantBlock.world) {
-            val enchantLocation = event.enchantBlock.location.clone().toCenterLocation()
-            spawnParticle(Particle.CRIT, enchantLocation, 75, 0.5, 0.5, 0.5)
-            spawnParticle(Particle.HAPPY_VILLAGER, enchantLocation, 35, 0.5, 0.5, 0.5)
-            playSound(enchantLocation, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 2.5F, 0.9F)
-            playSound(enchantLocation, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 2.5F, 1.3F)
-        }
-        val advancement = event.enchanter.server.getAdvancement(NamespacedKey.fromString("odyssey:odyssey/enchant_a_tome")!!)
-        if (advancement != null) {
-            event.enchanter.getAdvancementProgress(advancement).awardCriteria("requirement")
-        }
-        (event.inventory as EnchantingInventory).item = randomTome.newItemStack(1)
-        event.enchanter.level -= minOf(tierCost, event.enchanter.level)
-        event.isCancelled = true
-    }
-
 
     private fun arcaneBookHandler(event: EnchantItemEvent) {
         addChiseledBookshelfBonus(event)

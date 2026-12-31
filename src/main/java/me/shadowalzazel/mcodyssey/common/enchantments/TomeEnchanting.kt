@@ -52,10 +52,6 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
             item
         }
 
-        if (dischargeEnchant.isCursed) {
-            awardAdvancement(viewers, "odyssey:odyssey/discharge_a_curse")
-        }
-        viewers.forEach { it.broadcastBarMessage("Removing Enchantment: ${dischargeEnchant.key.key}") }
         return result
     }
 
@@ -98,9 +94,6 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
 
         item.writeEnchants(enchants + (ench to newLevel))
 
-        if (newLevel >= ench.maxLevel) {
-            awardAdvancement(viewers, "odyssey:odyssey/use_promotion_tome")
-        }
         return item
     }
 
@@ -126,34 +119,10 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
         val imitatedBook = ItemStack(Material.ENCHANTED_BOOK, 1)
         imitatedBook.writeEnchants(mapOf(ench to checkedLevel))
 
-        if (checkedLevel >= ench.maxLevel) {
-            awardAdvancement(viewers, "odyssey:odyssey/use_imitation_tome")
-        }
         return imitatedBook
     }
 
-    fun tomeOfExtractionOnItem(item: ItemStack, viewers: List<HumanEntity>): ItemStack? {
-        val enchants = item.readEnchants()
-        if (enchants.isEmpty()) {
-            viewers.forEach { it.broadcastBarMessage("This item needs to be enchanted to use this tome.") }
-            return null
-        }
-
-        val (ench, level) = enchants.toList().random()
-        val extractedBook = ItemStack(Material.ENCHANTED_BOOK, 1)
-        extractedBook.writeEnchants(mapOf(ench to minOf(ench.maxLevel, level)))
-        return extractedBook
-    }
-
-    fun tomeOfExtractionPostEffect(item: ItemStack, book: ItemStack, viewers: List<HumanEntity>): ItemStack? {
-        val extracted = book.getData(DataComponentTypes.STORED_ENCHANTMENTS)
-            ?.enchantments()?.keys?.firstOrNull() ?: return null
-
-        item.writeEnchants(item.readEnchants() - extracted)
-        return item
-    }
-
-    fun tomeOfExpenditureOnItem(item: ItemStack, viewers: List<HumanEntity>): ItemStack? {
+    fun previewExtractedBook(item: ItemStack, viewers: List<HumanEntity>): ItemStack? {
         val enchants = item.readEnchants()
         if (enchants.isEmpty()) {
             viewers.forEach { it.broadcastBarMessage("This item needs to be enchanted to use this tome.") }
@@ -174,17 +143,46 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
         return ItemStack(Material.BOOK, 1)
     }
 
-    fun tomeOfAvaricePostEffect(item: ItemStack, viewers: List<HumanEntity>) {
-        val totalLevels = item.readEnchants().values.sum()
-        if (totalLevels <= 0) return
 
-        val reward = totalLevels * 50
-        viewers.forEach {
-            if (it is Player) {
-                it.giveExp(reward)
-                it.playSound(it.location, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.5F, 0.9F)
-            }
+    fun completeDischarge(input: ItemStack, result: ItemStack, player: Player) {
+        val enchantment = (input.readEnchants().keys - result.readEnchants().keys).singleOrNull() ?: return
+        if (enchantment.isCursed) awardAdvancement(listOf(player), "odyssey:odyssey/discharge_a_curse")
+        player.broadcastBarMessage("Removing Enchantment: " + enchantment.key.key)
+    }
+
+    fun completePromotion(input: ItemStack, result: ItemStack, player: Player) {
+        val before = input.readEnchants()
+        if (result.readEnchants().any { (enchant, level) -> level >= enchant.maxLevel && level > (before[enchant] ?: 0) }) {
+            awardAdvancement(listOf(player), "odyssey:odyssey/use_promotion_tome")
         }
+    }
+
+    fun completeImitation(input: ItemStack, result: ItemStack, player: Player) {
+        if (result.readEnchants().any { (enchant, level) -> level >= enchant.maxLevel }) {
+            awardAdvancement(listOf(player), "odyssey:odyssey/use_imitation_tome")
+        }
+        returnTomeInput(player, input)
+    }
+
+    fun completeReplication(input: ItemStack, result: ItemStack, player: Player) {
+        returnTomeInput(player, input)
+    }
+
+    fun completeExtraction(input: ItemStack, result: ItemStack, player: Player) {
+        val extracted = result.readEnchants().keys.singleOrNull() ?: return
+        input.writeEnchants(input.readEnchants() - extracted)
+        returnTomeInput(player, input)
+    }
+
+    fun completeAvarice(input: ItemStack, result: ItemStack, player: Player) {
+        val totalLevels = input.readEnchants().values.sum()
+        if (totalLevels <= 0) return
+        player.giveExp(totalLevels * 50)
+        player.playSound(player.location, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.5F, 0.9F)
+    }
+
+    private fun returnTomeInput(player: Player, input: ItemStack) {
+        player.inventory.addItem(input).values.forEach { player.world.dropItem(player.location, it) }
     }
 
     private fun LivingEntity.broadcastBarMessage(reason: String, color: TextColor = CustomColors.ENCHANT.color) {

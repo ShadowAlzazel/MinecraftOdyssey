@@ -1,6 +1,7 @@
 package me.shadowalzazel.mcodyssey.common.listeners
 
 import me.shadowalzazel.mcodyssey.common.arcane.RuneInscribing
+import me.shadowalzazel.mcodyssey.common.enchantments.TomeKind
 import me.shadowalzazel.mcodyssey.common.smithing.ArmorUpgrading
 import me.shadowalzazel.mcodyssey.common.smithing.CustomTrimming
 import me.shadowalzazel.mcodyssey.common.smithing.SmithingMaps
@@ -48,6 +49,7 @@ object SmithingListeners : Listener, CustomTrimming, ToolUpgrading, ArmorUpgradi
     @EventHandler(priority = EventPriority.HIGH)
     fun smithingDoneHandler(event: SmithItemEvent) {
         val smithingInventory = event.inventory
+        if (TomeKind.forSmithing(smithingInventory) != null) return
         val result = smithingInventory.result ?: return
         val template = smithingInventory.inputTemplate ?: return
         val mineral = smithingInventory.inputMineral ?: return

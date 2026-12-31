@@ -1,6 +1,7 @@
 package me.shadowalzazel.mcodyssey
 
 
+import me.shadowalzazel.mcodyssey.common.enchantments.TomeTable
 import me.shadowalzazel.mcodyssey.common.StructureDetector
 import me.shadowalzazel.mcodyssey.common.arcane.MobSpellCastManager
 import me.shadowalzazel.mcodyssey.common.boss.BossListener
@@ -127,6 +128,7 @@ class Odyssey : JavaPlugin() {
             SmithingListeners,
             AlchemyListeners,
             EnchantingListeners,
+            TomeTable,
             DisarmListeners,
             ArmorListeners,
             MeleeListeners,
