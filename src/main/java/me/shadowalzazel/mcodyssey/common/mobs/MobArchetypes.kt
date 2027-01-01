@@ -7,6 +7,7 @@ import me.shadowalzazel.mcodyssey.common.items.ToolMaterial
 import me.shadowalzazel.mcodyssey.common.items.ToolType
 import me.shadowalzazel.mcodyssey.util.EquipmentGenerator
 import me.shadowalzazel.mcodyssey.util.constants.AttributeTags
+import me.shadowalzazel.mcodyssey.util.constants.EliteMobsData
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import net.kyori.adventure.text.Component
 import org.bukkit.Material
@@ -179,8 +180,9 @@ internal object MobArchetypes : EquipmentGenerator {
     )
 
     internal fun buildVanguardWeapon(): ItemStack {
-        val type = listOf(ToolType.POLEAXE, ToolType.HALBERD).random()
-        val weapon = createToolStack(ToolMaterial.IRON, type)
+        val weapon = generateCompositeWeapon(
+            listOf(ToolType.POLEAXE, ToolType.HALBERD), listOf(ToolMaterial.IRON), EliteMobsData.ALL_PARTS,
+        )
 
         val rolled = ItemStack(Material.GOLDEN_SWORD).enchantWithLevels(30, false, Random()).enchantments
 
@@ -201,7 +203,9 @@ internal object MobArchetypes : EquipmentGenerator {
     }
 
     internal fun buildSavageKnightWeapon(): ItemStack {
-        return createToolStack(ToolMaterial.COPPER, ToolType.LONGAXE).apply {
+        return generateCompositeWeapon(
+            listOf(ToolType.LONGAXE), listOf(ToolMaterial.COPPER), EliteMobsData.ALL_PARTS,
+        ).apply {
             addUnsafeEnchantment(OdysseyEnchantments.HEMORRHAGE, 4)
             itemMeta.displayName(Component.text("Brutal Longaxe"))
         }

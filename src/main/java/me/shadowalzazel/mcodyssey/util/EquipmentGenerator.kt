@@ -1,14 +1,13 @@
 package me.shadowalzazel.mcodyssey.util
 
 import io.papermc.paper.datacomponent.DataComponentTypes
-import io.papermc.paper.datacomponent.item.CustomModelData
 import io.papermc.paper.datacomponent.item.ItemArmorTrim
 import io.papermc.paper.registry.set.RegistryKeySet
 import me.shadowalzazel.mcodyssey.api.LootTableManager
 import me.shadowalzazel.mcodyssey.common.items.ToolMaker
 import me.shadowalzazel.mcodyssey.common.items.ToolMaterial
 import me.shadowalzazel.mcodyssey.common.items.ToolType
-import me.shadowalzazel.mcodyssey.util.constants.ItemDataTags
+import me.shadowalzazel.mcodyssey.common.smithing.WeaponModelParts
 import me.shadowalzazel.mcodyssey.util.constants.EliteMobsData
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
@@ -59,23 +58,13 @@ interface EquipmentGenerator : ToolMaker, ItemToolTipManager {
     }
 
     fun generateCompositeWeapon(weaponTypes: List<ToolType>, toolMaterials: List<ToolMaterial>, partSet: List<String>): ItemStack {
-        val weapon = generateNewRandomWeapon(weaponTypes, toolMaterials)
-        weapon.apply {
-            val weaponType = getStringTag(ItemDataTags.TOOL_TYPE)!!
-            setData(DataComponentTypes.CUSTOM_MODEL_DATA, generateRandomWeaponPartsData(partSet, weaponType))
+        return generateNewRandomWeapon(weaponTypes, toolMaterials).apply {
+            WeaponModelParts.randomize(this, partSet)
         }
-        return weapon
     }
 
     fun generateNewRandomWeapon(weaponTypes: List<ToolType>, toolMaterials: List<ToolMaterial>): ItemStack {
         return createToolStack(toolMaterials.random(), weaponTypes.random())
-    }
-
-    private fun generateRandomWeaponPartsData(patterns: List<String>, toolType: String): CustomModelData.Builder {
-        val pat = { name: String -> "${patterns.random()}_${name}"}
-        val parts = mutableListOf(toolType, pat("blade"), pat("handle"), pat("hilt"), pat("pommel"), "no_trim")
-        val customData = CustomModelData.customModelData().addStrings(parts)
-        return customData
     }
 
     private fun generateRandomArmorTrim(materials: List<TrimMaterial>, patterns: List<TrimPattern>): ArmorTrim {

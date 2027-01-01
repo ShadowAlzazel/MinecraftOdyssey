@@ -47,6 +47,22 @@ class WeaponPartChangeTest {
     }
 
     @Test
+    fun spawnedWeaponsRollOnlyPartsTheirModelsSupport() {
+        val pattern = listOf("voyager")
+        assertEquals(
+            listOf("poleaxe", "voyager_blade", "voyager_handle", "voyager_hilt", "voyager_pommel", "no_trim"),
+            WeaponModelParts.styledSlots(emptyList(), "poleaxe", pattern),
+        )
+        assertEquals(
+            listOf("longsword", "voyager_blade", "handle", "voyager_hilt", "voyager_pommel", "jade", "extra"),
+            WeaponModelParts.styledSlots(
+                listOf("longsword", "blade", "handle", "hilt", "pommel", "jade", "extra"), "longsword", pattern,
+            ),
+        )
+        assertEquals(emptyList<String>(), WeaponModelParts.styledSlots(emptyList(), "scythe", pattern))
+    }
+
+    @Test
     fun workbenchAndRecipeResolveTheSameChange() {
         val recipeChange = WeaponPartChange.fromIds("voyager_part_pattern", "hilt_part_upgrade_template")
         assertNotNull(recipeChange)

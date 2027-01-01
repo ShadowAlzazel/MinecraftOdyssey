@@ -8,7 +8,6 @@ import me.shadowalzazel.mcodyssey.util.constants.CustomColors
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.Material
-import org.bukkit.NamespacedKey
 import org.bukkit.Sound
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.HumanEntity
@@ -24,15 +23,6 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
         if (enchants.isEmpty()) unsetData(component)
         else setData(component, ItemEnchantments.itemEnchantments().addAll(enchants))
         updateToolTip()
-    }
-
-    private fun awardAdvancement(viewers: List<HumanEntity>, key: String) {
-        val namespaced = NamespacedKey.fromString(key) ?: return
-        for (v in viewers) {
-            if (v !is Player) continue
-            val advancement = v.server.getAdvancement(namespaced) ?: continue
-            v.getAdvancementProgress(advancement).awardCriteria("requirement")
-        }
     }
 
     fun tomeOfDischargeOnItem(item: ItemStack, viewers: List<HumanEntity>): ItemStack? {
@@ -147,26 +137,29 @@ internal interface TomeEnchanting : EnchantabilityHandler, AdvancementManager, I
 
     fun completeDischarge(input: ItemStack, result: ItemStack, player: Player) {
         val enchantment = (input.readEnchants().keys - result.readEnchants().keys).singleOrNull() ?: return
-        if (enchantment.isCursed) awardAdvancement(listOf(player), "odyssey:odyssey/discharge_a_curse")
+        if (enchantment.isCursed) rewardAdvancement(listOf(player), "odyssey/discharge_a_curse")
         player.broadcastBarMessage("Removing Enchantment: " + enchantment.key.key)
     }
 
     fun completePromotion(input: ItemStack, result: ItemStack, player: Player) {
         val before = input.readEnchants()
         if (result.readEnchants().any { (enchant, level) -> level >= enchant.maxLevel && level > (before[enchant] ?: 0) }) {
-            awardAdvancement(listOf(player), "odyssey:odyssey/use_promotion_tome")
+            rewardAdvancement(listOf(player), "odyssey/use_promotion_tome")
         }
     }
 
     fun completeImitation(input: ItemStack, result: ItemStack, player: Player) {
         if (result.readEnchants().any { (enchant, level) -> level >= enchant.maxLevel }) {
-            awardAdvancement(listOf(player), "odyssey:odyssey/use_imitation_tome")
+            rewardAdvancement(listOf(player), "odyssey/use_imitation_tome")
         }
         returnTomeInput(player, input)
     }
 
     fun completeReplication(input: ItemStack, result: ItemStack, player: Player) {
         returnTomeInput(player, input)
+        if (result.readEnchants().count { (enchant, level) -> level >= enchant.maxLevel } >= 5) {
+            rewardAdvancement(listOf(player), "odyssey/use_replication_tome")
+        }
     }
 
     fun completeExtraction(input: ItemStack, result: ItemStack, player: Player) {

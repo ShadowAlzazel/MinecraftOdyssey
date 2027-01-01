@@ -16,14 +16,17 @@ object EliteMobsData {
 
     private val conjunctions = listOf("with", "of", "master of", "joined with", "imbued by", "keeper of", "holder of")
 
+    // Pikes stay out of elite rolls. Their charge behavior is player-facing.
+    private val polearms = listOf(
+        ToolType.POLEAXE, ToolType.LONGAXE, ToolType.GLAIVE,
+        ToolType.WARHAMMER, ToolType.HALBERD, ToolType.DOUBLE_AXE,
+    )
+
     val ALL_WEAPONS = listOf(
         ToolType.SABER, ToolType.KATANA, ToolType.LONGSWORD, ToolType.CUTLASS, ToolType.RAPIER,
         ToolType.CLAYMORE, ToolType.KRIEGSMESSER,
-        ToolType.POLEAXE, ToolType.LONGAXE, ToolType.GLAIVE,
-        ToolType.WARHAMMER, ToolType.SCYTHE, ToolType.HALBERD,
-        ToolType.DOUBLE_AXE,
-        ToolType.DAGGER, ToolType.SICKLE, ToolType.CHAKRAM
-    )
+        ToolType.DAGGER, ToolType.SICKLE, ToolType.CHAKRAM, ToolType.SCYTHE,
+    ) + polearms
     val ALL_PARTS = listOf(
         "crusader", "danger", "fancy", "humble", "imperial", "marauder", "seraph", "vandal", "voyager")
 

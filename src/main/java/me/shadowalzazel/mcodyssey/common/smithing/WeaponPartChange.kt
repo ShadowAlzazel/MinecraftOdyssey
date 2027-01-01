@@ -19,13 +19,6 @@ internal data class WeaponPartChange(val part: String, val pattern: String, val 
     companion object : DataTagManager {
         private val recipe = NamespacedKey("odyssey", "custom_part_upgrading")
 
-        private val modelIndex = mapOf(
-            "blade" to 1,
-            "handle" to 2,
-            "hilt" to 3,
-            "pommel" to 4,
-        )
-
         private val partFromItem = mapOf(
             "blade_part_upgrade_template" to "blade",
             "handle_part_upgrade_template" to "handle",
@@ -46,7 +39,7 @@ internal data class WeaponPartChange(val part: String, val pattern: String, val 
         )
 
         fun currentPart(part: String, strings: List<String>): String {
-            val value = modelIndex[part]?.let(strings::getOrNull) ?: part
+            val value = WeaponModelParts.indexOf(part)?.let(strings::getOrNull) ?: part
             return if (value == part || value.isBlank()) "Standard"
             else value.removeSuffix("_" + part).replace('_', ' ').replaceFirstChar { it.uppercase() }
         }
@@ -55,7 +48,7 @@ internal data class WeaponPartChange(val part: String, val pattern: String, val 
 
         fun fromPart(part: String, patternId: String): WeaponPartChange? {
             val pattern = patternName(patternId) ?: return null
-            val index = modelIndex[part] ?: return null
+            val index = WeaponModelParts.indexOf(part) ?: return null
             return WeaponPartChange(part, pattern, index)
         }
 
@@ -75,6 +68,22 @@ internal data class WeaponPartChange(val part: String, val pattern: String, val 
 
 @Suppress("UnstableApiUsage")
 internal object WeaponModelParts : DataTagManager {
+    private val slots = listOf("blade", "handle", "hilt", "pommel")
+
+    fun indexOf(part: String): Int? = (slots.indexOf(part) + 1).takeIf { it > 0 }
+
+    fun randomize(item: ItemStack, patterns: List<String>) {
+        val toolType = item.getStringTag(ItemDataTags.TOOL_TYPE) ?: return
+        val old = item.getData(DataComponentTypes.CUSTOM_MODEL_DATA)
+        val values = styledSlots(old?.strings().orEmpty(), toolType, patterns)
+        if (values != old?.strings().orEmpty()) write(item, old, values)
+    }
+
+    fun styledSlots(strings: List<String>, toolType: String, patterns: List<String>): List<String> =
+        WeaponPartCatalog.partsFor(toolType).fold(strings) { values, part ->
+            replaceSlot(values, toolType, requireNotNull(indexOf(part)), "${patterns.random()}_$part")
+        }
+
     fun strings(item: ItemStack): List<String> =
         item.getData(DataComponentTypes.CUSTOM_MODEL_DATA)?.strings().orEmpty()
 
@@ -109,7 +118,7 @@ internal object WeaponModelParts : DataTagManager {
     }
 
     fun replaceSlot(strings: List<String>, toolType: String, index: Int, value: String): List<String> {
-        val defaults = listOf(toolType, "blade", "handle", "hilt", "pommel", "no_trim")
+        val defaults = listOf(toolType) + slots + "no_trim"
         require(index in defaults.indices)
         val result = strings.toMutableList()
         result.addAll(defaults.drop(result.size))
