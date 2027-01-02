@@ -5,12 +5,17 @@ import me.shadowalzazel.mcodyssey.common.enchantments.registry.EnchantmentManage
 import me.shadowalzazel.mcodyssey.common.enchantments.effects.tasks.RemoveEntityLater
 import me.shadowalzazel.mcodyssey.util.constants.EntityTags
 import org.bukkit.Color
+import org.bukkit.GameMode
 import org.bukkit.Material
+import org.bukkit.Tag
 import org.bukkit.block.Block
+import org.bukkit.block.BlockFace
+import org.bukkit.block.data.Ageable
 import org.bukkit.entity.BlockDisplay
 import org.bukkit.entity.Display
 import org.bukkit.entity.EntityType
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockDropItemEvent
@@ -52,6 +57,34 @@ object ToolListeners : Listener, EnchantmentManager {
             }
         }
 
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun growCropsAfterHarvest(event: BlockBreakEvent) {
+        if (!event.isDropItems || event.player.gameMode == GameMode.CREATIVE) return
+        val crop = event.block
+        if (!Tag.CROPS.isTagged(crop.type)) return
+        val growth = crop.blockData as? Ageable ?: return
+        if (growth.age != growth.maximumAge) return
+
+        val hoe = event.player.inventory.itemInMainHand
+        if (!Tag.ITEMS_HOES.isTagged(hoe.type)) return
+        val bountiful = getOdysseyEnchantmentFromString("bountiful") ?: return
+        val level = hoe.getEnchantmentLevel(bountiful)
+        if (level <= 0) return
+
+        val neighbors = buildList {
+            for (x in -1..1) {
+                for (z in -1..1) {
+                    if (x == 0 && z == 0) continue
+                    val candidate = crop.getRelative(x, 0, z)
+                    if (!Tag.CROPS.isTagged(candidate.type)) continue
+                    val state = candidate.blockData as? Ageable ?: continue
+                    if (state.age < state.maximumAge) add(candidate)
+                }
+            }
+        }
+        neighbors.shuffled().take(level).forEach { it.applyBoneMeal(BlockFace.UP) }
     }
 
     private fun metabolicEnchantment(event: BlockBreakEvent, level: Int) {

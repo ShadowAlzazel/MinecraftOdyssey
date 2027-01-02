@@ -1,9 +1,11 @@
 package me.shadowalzazel.mcodyssey.common.listeners
 
+import io.papermc.paper.event.server.ServerResourcesReloadedEvent
 import me.shadowalzazel.mcodyssey.api.AdvancementManager
 import me.shadowalzazel.mcodyssey.common.recipes.RecipeUnlocks
 import me.shadowalzazel.mcodyssey.common.recipes.UnlockContext
 import me.shadowalzazel.mcodyssey.common.recipes.UnlockTrigger
+import me.shadowalzazel.mcodyssey.datagen.RecipeLoader
 import org.bukkit.Keyed
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
@@ -64,6 +66,11 @@ object RecipeListeners : Listener, AdvancementManager {
         val player = event.entity as? Player ?: return
         if (!RecipeUnlocks.hasRulesFor(UnlockTrigger.PICKUP)) return
         RecipeUnlocks.onItem(player, event.item.itemStack, UnlockTrigger.PICKUP)
+    }
+
+    @EventHandler
+    fun onResourcesReloaded(event: ServerResourcesReloadedEvent) {
+        RecipeLoader().registerMissingRecipes()
     }
 
     @EventHandler

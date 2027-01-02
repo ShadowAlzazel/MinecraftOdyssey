@@ -8,6 +8,8 @@ import org.bukkit.Keyed
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
+import org.bukkit.inventory.BrewingRecipe
+import org.bukkit.inventory.ComplexRecipe
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.Recipe
 import java.util.EnumMap
@@ -123,8 +125,6 @@ object RecipeUnlocks {
     var debug: Boolean = false
     var maxCascadeDepth: Int = 8
 
-    var dedupePickups: Boolean = true
-
     private val rulesByTrigger: EnumMap<UnlockTrigger, MutableList<UnlockRule>> =
         EnumMap(UnlockTrigger::class.java)
 
@@ -133,7 +133,6 @@ object RecipeUnlocks {
 
     private val groups = mutableMapOf<String, MutableSet<String>>()
     private val running = HashSet<UUID>()
-    private val lastPickup = HashMap<UUID, String>()
 
     private val triggerCounts: EnumMap<UnlockTrigger, Int> = EnumMap(UnlockTrigger::class.java)
 
@@ -182,12 +181,6 @@ object RecipeUnlocks {
         triggerCounts.clear()
     }
 
-    /** Call from PlayerQuitEvent so the dedupe map does not leak. */
-    fun forget(player: Player) {
-        lastPickup.remove(player.uniqueId)
-        running.remove(player.uniqueId)
-    }
-
     fun onRecipe(player: Player, key: NamespacedKey, trigger: UnlockTrigger = UnlockTrigger.DISCOVER): Int {
         if (!hasRulesFor(trigger)) return 0
         return dispatch(UnlockContext(player, trigger, key.key.lowercase(), key.namespace, recipeKey = key))
@@ -196,10 +189,6 @@ object RecipeUnlocks {
     fun onItem(player: Player, item: ItemStack, trigger: UnlockTrigger, recipe: Recipe? = null): Int {
         if (!hasRulesFor(trigger)) return 0
         val id = item.unlockId()
-
-        if (trigger == UnlockTrigger.PICKUP && dedupePickups) {
-            if (lastPickup.put(player.uniqueId, id) == id) return 0
-        }
 
         val key = (recipe as? Keyed)?.key
         return dispatch(
@@ -219,39 +208,49 @@ object RecipeUnlocks {
         return dispatch(UnlockContext(player, trigger, id.normaliseId()))
     }
 
-    fun give(player: Player, vararg recipes: String): Int =
-        player.discoverRecipes(recipes.map { it.toRecipeKey() }.filter { canDiscover(player, it) })
+    internal fun registeredRecipeKeys(namespace: String): List<NamespacedKey> =
+        Bukkit.recipeIterator().asSequence()
+            .filterNot { it is ComplexRecipe || it is BrewingRecipe }
+            .mapNotNull { (it as? Keyed)?.key }
+            .filter { it.namespace == namespace }
+            .toList()
 
-    fun dispatch(context: UnlockContext): Int {
-        val player = context.player
-        if (!running.add(player.uniqueId)) return 0
+    fun give(player: Player, vararg recipes: String): Int =
+        give(player, recipes.map { it.toRecipeKey() })
+
+    fun dispatch(context: UnlockContext): Int =
+        give(context.player, keysFor(listOf(context)))
+
+    internal fun give(player: Player, recipes: Collection<NamespacedKey>): Int {
+        if (recipes.isEmpty() || !running.add(player.uniqueId)) return 0
         try {
             var granted = 0
-            var frontier = listOf(context)
+            var wanted: Collection<NamespacedKey> = recipes.distinct()
             val seenKeys = HashSet<NamespacedKey>()
-            var depth = 0
 
-            while (frontier.isNotEmpty() && depth < maxCascadeDepth) {
-                depth++
-                val wanted = LinkedHashSet<NamespacedKey>()
-
-                for (ctx in frontier) {
-                    collectTable(ctx, wanted)
-                    collectRules(ctx, wanted)
-                }
-
+            // Always grant the requested keys. The depth limit bounds follow-up discovery rules.
+            repeat(maxCascadeDepth.coerceAtLeast(1)) {
                 val pending = wanted.filter { seenKeys.add(it) && canDiscover(player, it) }
-                if (pending.isEmpty()) break
+                if (pending.isEmpty()) return granted
 
-                granted += player.discoverRecipes(pending)
-
-                frontier = pending.map {
-                    UnlockContext(player, UnlockTrigger.DISCOVER, it.key, it.namespace, recipeKey = it)
-                }
+                // Paper resolves these keys against its live RecipeManager, including runtime recipes.
+                player.discoverRecipes(pending)
+                val discovered = pending.filter(player::hasDiscoveredRecipe)
+                granted += discovered.size
+                wanted = keysFor(discovered.map { key ->
+                    UnlockContext(player, UnlockTrigger.DISCOVER, key.key, key.namespace, recipeKey = key)
+                })
             }
             return granted
         } finally {
             running.remove(player.uniqueId)
+        }
+    }
+
+    private fun keysFor(contexts: List<UnlockContext>): Set<NamespacedKey> = buildSet {
+        for (context in contexts) {
+            collectTable(context, this)
+            collectRules(context, this)
         }
     }
 

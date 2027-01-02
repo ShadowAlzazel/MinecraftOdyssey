@@ -124,14 +124,23 @@ object MeleeListeners : Listener, EnchantmentManager {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun projectileBlock(event: EntityDamageByEntityEvent) {
-        if (event.cause == EntityDamageEvent.DamageCause.PROJECTILE) {
-            ProjectileBlockEffects.onHit(event)
+    fun confirmedBlock(event: EntityDamageByEntityEvent) {
+        when (event.cause) {
+            EntityDamageEvent.DamageCause.PROJECTILE -> ProjectileBlockEffects.onHit(event)
+            EntityDamageEvent.DamageCause.ENTITY_ATTACK, EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK -> {
+                val aggressor = event.damager as? LivingEntity ?: return
+                val shield = blockingItem(event)?.takeIf { it.type == Material.SHIELD } ?: return
+                MeleeBlockEffects.onConfirmedShieldBlock(event.entity, aggressor, shield)
+            }
+            else -> Unit
         }
     }
 
     @EventHandler
     fun mainMeleeDeathHandler(event: EntityDeathEvent) = MeleeAftermathEffects.onDeath(event)
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun reaperKill(event: EntityDeathEvent) = MeleeAftermathEffects.reaperKill(event)
 
     @EventHandler
     fun entityKnockBackHandler(event: EntityKnockbackByEntityEvent) = MeleeAftermathEffects.onKnockback(event)

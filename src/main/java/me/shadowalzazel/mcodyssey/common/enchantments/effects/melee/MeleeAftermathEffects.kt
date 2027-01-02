@@ -9,11 +9,13 @@ import me.shadowalzazel.mcodyssey.common.enchantments.registry.EnchantmentManage
 import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.Sound
+import org.bukkit.Tag
 import org.bukkit.damage.DamageSource
 import org.bukkit.damage.DamageType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.event.entity.EntityDeathEvent
+import org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason
 import org.bukkit.inventory.ItemStack
 import org.bukkit.util.Vector
 import org.bukkit.SoundCategory
@@ -44,6 +46,17 @@ internal object MeleeAftermathEffects : EnchantmentManager, AttackHelper {
                 }
             }
         }
+    }
+
+    fun reaperKill(event: EntityDeathEvent) {
+        val killer = event.entity.killer ?: return
+        if (event.damageSource.directEntity != killer || event.damageSource.damageType != DamageType.PLAYER_ATTACK) return
+        val hoe = killer.inventory.itemInMainHand
+        if (!Tag.ITEMS_HOES.isTagged(hoe.type)) return
+
+        val reaper = getOdysseyEnchantmentFromString("reaper") ?: return
+        val level = hoe.getEnchantmentLevel(reaper)
+        if (level > 0) killer.heal(level.toDouble(), RegainReason.MAGIC)
     }
 
     fun onKnockback(event: EntityKnockbackByEntityEvent) {

@@ -2,6 +2,12 @@ package me.shadowalzazel.mcodyssey.common.enchantments.registry
 
 internal object OdysseyDescriptions {
     fun lines(name: String, level: Int): List<String>? = when (name) {
+        "spikes" -> listOf(
+            "- A shield block deals $level=[level] damage to the melee attacker.")
+        "reaper" -> listOf(
+            "- Heal $level=[level] health when you kill an enemy with this hoe.")
+        "bountiful" -> listOf(
+            "- Harvesting a mature crop with this hoe bonemeals up to $level=[level] adjacent crops.")
         "aerosion_aspect" -> listOf(
             "- Applies Aerosion. Targets have their armor shredded by ${level * 4}%=[level x 4] for 6 seconds.")
         "agile" -> listOf(

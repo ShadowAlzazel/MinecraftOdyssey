@@ -27,7 +27,7 @@ internal object CauldronRecipes {
         result = Item.POTION_OF_STONE_SKIN.newItemStack(3),
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
-            IngredientChoice.ItemNameChoice("crystalline_potion"),
+            IngredientChoice.OdysseyItemChoice(Item.CRYSTALLINE_POTION),
             IngredientChoice.MaterialChoice(Material.STONE, 1),
             IngredientChoice.MaterialChoice(Material.LEATHER, 1),
             IngredientChoice.MaterialChoice(Material.ARMADILLO_SCUTE, 1)))
@@ -37,8 +37,8 @@ internal object CauldronRecipes {
         result = Item.POTION_OF_WRATH.newItemStack(3),
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
-            IngredientChoice.ItemNameChoice("crystalline_potion"),
-            IngredientChoice.ItemNameChoice("coagulated_blood"),
+            IngredientChoice.OdysseyItemChoice(Item.CRYSTALLINE_POTION),
+            IngredientChoice.OdysseyItemChoice(Item.COAGULATED_BLOOD),
             IngredientChoice.MaterialChoice(Material.CRIMSON_FUNGUS, 1),
             IngredientChoice.MaterialChoice(Material.WARPED_FUNGUS, 1)))
 
@@ -47,7 +47,7 @@ internal object CauldronRecipes {
         result = Item.POTION_OF_ZOOM.newItemStack(3),
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
-            IngredientChoice.ItemNameChoice("crystalline_potion"),
+            IngredientChoice.OdysseyItemChoice(Item.CRYSTALLINE_POTION),
             IngredientChoice.MaterialChoice(Material.SUGAR, 1),
             IngredientChoice.MaterialChoice(Material.COCOA_BEANS, 1),
             IngredientChoice.MaterialChoice(Material.FEATHER, 1)))
@@ -57,7 +57,7 @@ internal object CauldronRecipes {
         result = Item.POTION_OF_RECOUP.newItemStack(3),
         fuels = CauldronFuels.FIRE_FUELS,
         ingredients = listOf(
-            IngredientChoice.ItemNameChoice("crystalline_potion"),
+            IngredientChoice.OdysseyItemChoice(Item.CRYSTALLINE_POTION),
             IngredientChoice.MaterialChoice(Material.GHAST_TEAR, 1),
             IngredientChoice.MaterialChoice(Material.HONEYCOMB, 1),
             IngredientChoice.MaterialChoice(Material.APPLE, 1)))
@@ -67,7 +67,7 @@ internal object CauldronRecipes {
         result = Item.POTION_OF_SHIMMER.newItemStack(3),
         fuels = CauldronFuels.SOUL_FIRE_FUELS,
         ingredients = listOf(
-            IngredientChoice.ItemNameChoice("crystalline_potion"),
+            IngredientChoice.OdysseyItemChoice(Item.CRYSTALLINE_POTION),
             IngredientChoice.MaterialChoice(Material.DIAMOND, 1),
             IngredientChoice.MaterialChoice(Material.GLOW_BERRIES, 1),
             IngredientChoice.MaterialChoice(Material.AMETHYST_SHARD, 1)))

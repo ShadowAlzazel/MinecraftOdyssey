@@ -4,12 +4,16 @@ package me.shadowalzazel.mcodyssey.common.enchantments.effects.melee
 
 import java.util.UUID
 import me.shadowalzazel.mcodyssey.common.combat.AttackHelper
+import me.shadowalzazel.mcodyssey.common.enchantments.registry.EnchantmentManager
 import me.shadowalzazel.mcodyssey.util.AttributeManager
 import me.shadowalzazel.mcodyssey.util.constants.AttributeTags
 import org.bukkit.Material
 import org.bukkit.Particle
 import org.bukkit.Sound
 import org.bukkit.attribute.Attribute
+import org.bukkit.damage.DamageSource
+import org.bukkit.damage.DamageType
+import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.inventory.EquipmentSlot
@@ -17,7 +21,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
 
-internal object MeleeBlockEffects : AttackHelper, AttributeManager {
+internal object MeleeBlockEffects : AttackHelper, AttributeManager, EnchantmentManager {
     private data class BlockCharge(val timeMillis: Long, val shield: Boolean)
 
     private val successfulBlocks = mutableMapOf<UUID, BlockCharge>()
@@ -36,6 +40,18 @@ internal object MeleeBlockEffects : AttackHelper, AttributeManager {
                 "riposte" -> riposteOnBlockEnchantment(blocker, aggressor, item, level)
             }
         }
+    }
+
+    fun onConfirmedShieldBlock(blocker: Entity, aggressor: LivingEntity, shield: ItemStack) {
+        val spikes = getOdysseyEnchantmentFromString("spikes") ?: return
+        val level = shield.getEnchantmentLevel(spikes)
+        if (level <= 0) return
+
+        val source = DamageSource.builder(DamageType.THORNS)
+            .withCausingEntity(blocker)
+            .withDirectEntity(blocker)
+            .build()
+        aggressor.damage(level.toDouble(), source)
     }
 
     fun finishAttack(attacker: LivingEntity) {

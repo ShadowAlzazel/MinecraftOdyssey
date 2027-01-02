@@ -41,12 +41,9 @@ internal object WeaponPartWorkbench : Listener, DataTagManager, AdvancementManag
     fun click(event: InventoryClickEvent) {
         val menu = event.view.topInventory.getHolder(false) as? WeaponPartWorkbenchMenu ?: return
         event.isCancelled = true
-        if (event.click != ClickType.LEFT && event.click != ClickType.RIGHT || !event.cursor.isEmpty) return
+        if (event.click != ClickType.LEFT && event.click != ClickType.RIGHT) return
         val player = event.whoClicked as? Player ?: return
-        val table = menu.table
-        if (player.world != table.world || player.location.distanceSquared(table.location.toCenterLocation()) > 64.0 ||
-            table.type != Material.SMITHING_TABLE || player.inventory.itemInMainHand.getItemNameId() != TEMPLATE
-        ) {
+        if (!canUse(player, menu)) {
             hint(player, "Return to the smithing table with the empty template.")
             return
         }
@@ -54,15 +51,18 @@ internal object WeaponPartWorkbench : Listener, DataTagManager, AdvancementManag
         val view = event.view
         val top = view.topInventory
         val reviewing = top != menu.inventory
-        if (event.rawSlot !in 0 until top.size) {
-            if (!reviewing && event.clickedInventory == player.inventory &&
-                event.slot in player.inventory.storageContents.indices
-            ) {
-                val weapon = player.inventory.getItem(event.slot) ?: return
-                if (WeaponPartCatalog.partsOf(weapon).isNotEmpty()) menu.selectWeapon(event.slot, weapon)
-            }
+        if (!reviewing && event.clickedInventory == player.inventory &&
+            event.slot in player.inventory.storageContents.indices
+        ) {
+            clickStorage(event, menu, player)
             return
         }
+        if (!reviewing && event.rawSlot == WeaponPartWorkbenchMenu.WEAPON_SLOT) {
+            if (event.cursor.isEmpty) menu.clearWeapon()
+            else selectCursorWeapon(player, menu, event.cursor)
+            return
+        }
+        if (event.rawSlot !in 0 until top.size || !event.cursor.isEmpty) return
 
         val selected = menu.weapon ?: return
         if (player.inventory.getItem(selected.slot) != selected.stack) {
@@ -77,7 +77,10 @@ internal object WeaponPartWorkbench : Listener, DataTagManager, AdvancementManag
                 WeaponPartWorkbenchMenu.BACK_SLOT -> afterClick(player, top) { player.openInventory(menu.inventory) }
                 WeaponPartWorkbenchMenu.CONFIRM_SLOT -> {
                     apply(player, menu, selected)
-                    afterClick(player, top) { player.openInventory(menu.inventory) }
+                    afterClick(player, top) {
+                        if (canUse(player, menu)) player.openInventory(menu.inventory)
+                        else player.closeInventory()
+                    }
                 }
             }
             return
@@ -102,6 +105,51 @@ internal object WeaponPartWorkbench : Listener, DataTagManager, AdvancementManag
         }
     }
 
+    private fun clickStorage(event: InventoryClickEvent, menu: WeaponPartWorkbenchMenu, player: Player) {
+        val stack = player.inventory.getItem(event.slot)
+        if (!event.cursor.isEmpty) {
+            if (WeaponPartCatalog.partsOf(event.cursor).isNotEmpty() && (stack == null || stack.isEmpty)) {
+                menu.weaponCursorOrigin = null
+                event.isCancelled = false
+            }
+            return
+        }
+        if (stack == null || WeaponPartCatalog.partsOf(stack).isEmpty()) return
+        if (event.click == ClickType.RIGHT) {
+            if (menu.weapon?.slot == event.slot) menu.clearWeapon()
+            menu.weaponCursorOrigin = event.slot
+            event.isCancelled = false
+        } else {
+            menu.selectWeapon(event.slot, stack)
+        }
+    }
+
+    private fun selectCursorWeapon(player: Player, menu: WeaponPartWorkbenchMenu, cursor: ItemStack) {
+        if (WeaponPartCatalog.partsOf(cursor).isEmpty()) return
+        val expected = cursor.clone()
+        afterClick(player, menu.inventory) {
+            if (!canUse(player, menu) || player.itemOnCursor != expected) return@afterClick
+            val inventory = player.inventory
+            val originalSlot = menu.weaponCursorOrigin?.takeIf { inventory.getItem(it)?.isEmpty != false }
+            val slot = originalSlot ?: inventory.firstEmpty()
+            if (slot < 0) {
+                hint(player, "Make room in your inventory to select this weapon.")
+                return@afterClick
+            }
+
+            player.setItemOnCursor(null)
+            inventory.setItem(slot, expected)
+            menu.weaponCursorOrigin = null
+            menu.selectWeapon(slot, expected)
+        }
+    }
+
+    private fun canUse(player: Player, menu: WeaponPartWorkbenchMenu): Boolean {
+        val table = menu.table
+        return player.world == table.world && player.location.distanceSquared(table.location.toCenterLocation()) <= 64.0 &&
+            table.type == Material.SMITHING_TABLE && player.inventory.itemInMainHand.getItemNameId() == TEMPLATE
+    }
+
     private fun afterClick(player: Player, top: Inventory, action: () -> Unit) {
         player.scheduler.run(Odyssey.instance, {
             if (player.openInventory.topInventory == top) action()
@@ -111,7 +159,12 @@ internal object WeaponPartWorkbench : Listener, DataTagManager, AdvancementManag
 
     @EventHandler(ignoreCancelled = true)
     fun drag(event: InventoryDragEvent) {
-        if (event.view.topInventory.getHolder(false) is WeaponPartWorkbenchMenu) event.isCancelled = true
+        val top = event.view.topInventory
+        val menu = top.getHolder(false) as? WeaponPartWorkbenchMenu ?: return
+        event.isCancelled = true
+        if (top != menu.inventory || event.rawSlots != setOf(WeaponPartWorkbenchMenu.WEAPON_SLOT)) return
+        val player = event.whoClicked as? Player ?: return
+        selectCursorWeapon(player, menu, event.oldCursor)
     }
 
     private fun apply(player: Player, menu: WeaponPartWorkbenchMenu, weapon: WeaponPartWorkbenchMenu.Weapon) {
@@ -125,7 +178,11 @@ internal object WeaponPartWorkbench : Listener, DataTagManager, AdvancementManag
             return
         }
 
+        val template = inventory.itemInMainHand
+        if (template.isEmpty || template.getItemNameId() != TEMPLATE) return
+
         inventory.setItem(patternSlot, consumeOne(pattern))
+        inventory.setItemInMainHand(consumeOne(template))
         inventory.setItem(weapon.slot, offer.result.clone())
         menu.selectWeapon(weapon.slot, offer.result, offer.change.part)
         rewardAdvancement(listOf(player), "odyssey/smith_with_any_part")
@@ -133,8 +190,8 @@ internal object WeaponPartWorkbench : Listener, DataTagManager, AdvancementManag
         player.sendActionBar(Component.text("Weapon pattern applied.", WeaponPartFolio.gold))
     }
 
-    private fun consumeOne(pattern: ItemStack): ItemStack? =
-        if (pattern.amount == 1) null else pattern.clone().apply { amount-- }
+    private fun consumeOne(stack: ItemStack): ItemStack? =
+        if (stack.amount == 1) null else stack.clone().apply { amount-- }
 
     private fun hint(player: Player, text: String) {
         player.sendActionBar(Component.text(text, NamedTextColor.YELLOW))

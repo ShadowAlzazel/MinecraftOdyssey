@@ -1,11 +1,13 @@
 package me.shadowalzazel.mcodyssey.common.smithing
 
+import io.papermc.paper.datacomponent.DataComponentTypes
 import me.shadowalzazel.mcodyssey.Odyssey
 import me.shadowalzazel.mcodyssey.common.ui.ParchmentButton
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
+import org.bukkit.NamespacedKey
 import org.bukkit.block.Block
 import org.bukkit.entity.Player
 import org.bukkit.inventory.Inventory
@@ -24,6 +26,7 @@ internal class WeaponPartWorkbenchMenu(val table: Block, private val player: Pla
         private set
     var offer: Offer? = null
         private set
+    var weaponCursorOrigin: Int? = null
     private var part: String? = null
     private val parts = mutableMapOf<Int, String>()
     private val patterns = mutableMapOf<Int, String>()
@@ -50,7 +53,7 @@ internal class WeaponPartWorkbenchMenu(val table: Block, private val player: Pla
         review.setItem(BACK_SLOT, control(ParchmentButton.BACK.icon(), "Back", "Return to the pattern picker."))
         review.setItem(CONFIRM_SLOT, control(
             ParchmentButton.APPLY.icon(), "Apply ${title(selection.change.pattern)} ${title(selection.change.part)}",
-            "Uses one ${title(selection.change.pattern)} Pattern.",
+            "Uses one ${title(selection.change.pattern)} Pattern and one Empty Part Upgrade Template.",
         ))
         player.openInventory(review)
     }
@@ -81,15 +84,14 @@ internal class WeaponPartWorkbenchMenu(val table: Block, private val player: Pla
 
         val stack = weapon?.stack
         val selected = offer
-        menu.setItem(BEFORE_SLOT, stack?.let { previewIcon(it, "Current weapon") }
-            ?: control(ItemStack(Material.IRON_SWORD), "Select a weapon", "Click an Odyssey weapon in your inventory below."))
-        if (stack != null) renderParts(stack)
+        menu.setItem(WEAPON_SLOT, stack?.let { previewIcon(it, "Current weapon | Click to clear") })
+        renderParts(stack)
         if (stack != null) part?.let { renderPatterns(stack, it) }
 
         menu.setItem(AFTER_SLOT, selected?.let { previewIcon(it.result, "Preview") }
             ?: control(ItemStack(Material.PAPER), "Pattern preview", "Choose a part and a pattern to see the result."))
         val hint = when {
-            stack == null -> "Click a weapon in your inventory below."
+            stack == null -> "Click a weapon below, or right-click to pick it up and drop it in Before."
             part == null -> "Choose a part to customize."
             patterns.isEmpty() -> "Carry a pattern that changes the selected part."
             selected == null -> "Choose a pattern to preview."
@@ -102,16 +104,21 @@ internal class WeaponPartWorkbenchMenu(val table: Block, private val player: Pla
         ))
     }
 
-    private fun renderParts(stack: ItemStack) {
-        val supported = WeaponPartCatalog.partsOf(stack)
-        val strings = WeaponModelParts.strings(stack)
+    private fun renderParts(stack: ItemStack?) {
+        val supported = stack?.let(WeaponPartCatalog::partsOf).orEmpty()
+        val strings = stack?.let(WeaponModelParts::strings).orEmpty()
         for (button in PART_BUTTONS) {
-            if (button.part !in supported) continue
-            parts[button.slot] = button.part
-            val current = WeaponPartChange.currentPart(button.part, strings)
-            menu.setItem(button.slot, control(
-                ItemStack(button.icon), title(button.part), "Current style: $current", part == button.part,
-            ))
+            val hint = when {
+                stack == null -> "Select a weapon first."
+                button.part !in supported -> "This weapon has no customizable ${button.part}."
+                else -> {
+                    parts[button.slot] = button.part
+                    "Current style: ${WeaponPartChange.currentPart(button.part, strings)}"
+                }
+            }
+            val icon = ItemStack(button.fallback)
+            icon.setData(DataComponentTypes.ITEM_MODEL, button.model)
+            menu.setItem(button.slot, control(icon, title(button.part), hint, part == button.part))
         }
     }
 
@@ -151,7 +158,9 @@ internal class WeaponPartWorkbenchMenu(val table: Block, private val player: Pla
 
     private fun title(name: String): String = name.replace('_', ' ').replaceFirstChar { it.uppercase() }
 
-    private data class PartButton(val part: String, val slot: Int, val icon: Material)
+    private data class PartButton(val part: String, val slot: Int, val fallback: Material) {
+        val model = NamespacedKey("odyssey", "ui/weapon_parts/$part")
+    }
 
     companion object {
         const val REVIEW_SLOT = 46
@@ -159,7 +168,7 @@ internal class WeaponPartWorkbenchMenu(val table: Block, private val player: Pla
         const val CONFIRM_SLOT = 51
         private const val REVIEW_BEFORE_SLOT = 20
         private const val REVIEW_AFTER_SLOT = 24
-        private const val BEFORE_SLOT = 10
+        const val WEAPON_SLOT = 10
         private const val AFTER_SLOT = 28
         private val PART_BUTTONS = listOf(
             PartButton("blade", 12, Material.IRON_SWORD),

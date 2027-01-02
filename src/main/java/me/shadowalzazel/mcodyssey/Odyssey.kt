@@ -1,10 +1,9 @@
 package me.shadowalzazel.mcodyssey
 
 
-import me.shadowalzazel.mcodyssey.common.alchemy.BrewingRule
+import me.shadowalzazel.mcodyssey.common.alchemy.CauldronGuide
 import me.shadowalzazel.mcodyssey.common.alchemy.CauldronManager
 import me.shadowalzazel.mcodyssey.common.effects.EffectListeners
-import me.shadowalzazel.mcodyssey.common.effects.HemorrhagePotion
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeSmithTable
 import me.shadowalzazel.mcodyssey.common.smithing.WeaponPartWorkbench
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeSmithing
@@ -30,7 +29,6 @@ import me.shadowalzazel.mcodyssey.common.world_events.WorldEventsManager
 import me.shadowalzazel.mcodyssey.server.commands.ShowItem
 import net.kyori.adventure.text.Component
 import org.bukkit.command.TabCompleter
-import org.bukkit.Bukkit
 import org.bukkit.NamespacedKey
 import org.bukkit.World
 import org.bukkit.event.Listener
@@ -65,7 +63,7 @@ class Odyssey : JavaPlugin() {
     // Startup order matters: the datapack must be found before the Edge world is looked up,
     // and bosses/effects/recipes are registered before listeners that use them.
     //   config -> main world -> datapack check -> Edge world -> bosses -> spell casters
-    //   -> status effects -> recipes + unlocks -> potion mixes -> listeners -> commands -> server links
+    //   -> status effects -> recipes + unlocks -> listeners -> commands -> server links
     // New listeners go in the list below; new commands also need an entry in plugin.yml.
     override fun onEnable() {
         val timerStart: Long = System.currentTimeMillis()
@@ -118,14 +116,7 @@ class Odyssey : JavaPlugin() {
 
         logger.info("Crafting Recipes...")
         OdysseyUnlocks.register()
-        RecipeLoader().createAllRecipes().forEach {
-            Bukkit.addRecipe(it)
-        }
-
-        logger.info("Mixing Brews...")
-        (BrewingRule.recipes() + HemorrhagePotion.recipe()).forEach { recipe ->
-            if (!Bukkit.addRecipe(recipe)) logger.warning("Could not register brewing recipe ${recipe.key}")
-        }
+        RecipeLoader().registerMissingRecipes()
 
         logger.info("Registering Events...")
         listOf(
@@ -136,6 +127,7 @@ class Odyssey : JavaPlugin() {
             ArcaneListeners,
             SmithingListeners,
             AlchemyListeners,
+            CauldronGuide,
             EnchantingListeners,
             TomeSmithing,
             TomeSmithTable,
@@ -177,6 +169,7 @@ class Odyssey : JavaPlugin() {
         mapOf(
             "summon_boss" to SummonBoss(),
             "summon_mob" to SummonMob(),
+            "odyssey_recipe" to OdysseyRecipe(),
             "show_item" to ShowItem(),
             "equip_to_mob" to EquipToMob(),
             "ender_dragon_boss_battle" to EnderDragonBossBattle()

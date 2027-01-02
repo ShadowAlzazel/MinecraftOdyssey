@@ -14,8 +14,8 @@ class ItemRecipeCreator : ChoiceManager {
         val patterns = listOf(Item.VOYAGER_PART_PATTERN, Item.SERAPH_PART_PATTERN, Item.DANGER_PART_PATTERN, Item.HUMBLE_PART_PATTERN,
             Item.IMPERIAL_PART_PATTERN, Item.MARAUDER_PART_PATTERN, Item.VANDAL_PART_PATTERN, Item.CRUSADER_PART_PATTERN, Item.FANCY_PART_PATTERN)
 
-        val parts = listOf(Item.BLADE_PART_UPGRADE_TEMPLATE, Item.HILT_PART_UPGRADE_TEMPLATE,
-            Item.POMMEL_PART_UPGRADE_TEMPLATE, Item.HANDLE_PART_UPGRADE_TEMPLATE)
+        val parts = listOf(Item.EMPTY_PART_UPGRADE_TEMPLATE, Item.BLADE_PART_UPGRADE_TEMPLATE,
+            Item.HILT_PART_UPGRADE_TEMPLATE, Item.POMMEL_PART_UPGRADE_TEMPLATE, Item.HANDLE_PART_UPGRADE_TEMPLATE)
 
         return mutableListOf<ShapedRecipe>().apply {
             addAll(patterns.map { patternReplicateRecipe(it) })

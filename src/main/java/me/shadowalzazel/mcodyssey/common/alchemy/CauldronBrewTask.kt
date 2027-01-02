@@ -114,6 +114,6 @@ internal class CauldronBrewTask(
 
     companion object {
         const val PERIOD_TICKS = 2L
-        private const val BREW_TICKS = 10L * 20L
+        const val BREW_TICKS = 10L * 20L
     }
 }

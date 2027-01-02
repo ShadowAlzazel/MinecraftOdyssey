@@ -46,3 +46,13 @@ Add an enchantment to the table for the event and phase that should own it. Use 
 - **Fishing.** Paper's cast or reel hand selects the rod. Yank adds its bonus to the native pull. Lengthy Line increases cast velocity, and Scourer checks for junk before creating its reward.
 
 For the live check, use a piercing crossbow with Cluster Shot on two lined-up targets, and try a tipped arrow and a spectral arrow. Block an arrow with Mirror Force and compare to a shield without it. Try Guarding Strike after a blocked arrow and Blowback with a shield versus a parrying weapon. Fish with an enchanted rod in each hand, try Yank on a hooked mob, and compare Scourer on junk and on treasure.
+
+## Spikes, Reaper, and Bountiful
+
+| Enchantment | Item | Effect at levels I–III |
+| --- | --- | --- |
+| Spikes | Shield | A confirmed melee block deals 1, 2, or 3 points of thorns damage to the attacker. |
+| Reaper | Hoe | A direct kill heals you for 1, 2, or 3 health points. |
+| Bountiful | Hoe | Harvesting a mature crop applies bone meal to up to 1, 2, or 3 nearby immature crops in the surrounding 3×3 area. |
+
+For a live check, use `/enchant @s odyssey:spikes 3` with a shield or `/enchant @s odyssey:reaper 3` and `/enchant @s odyssey:bountiful 3` with a hoe. Swap the shield between hands and compare a melee block with an arrow block. Compare a direct hoe kill with a projectile kill while holding the hoe. Harvest a mature crop in a mixed-age 3×3 patch, then try harvesting an immature crop.

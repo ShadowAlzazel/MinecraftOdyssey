@@ -34,6 +34,7 @@ object OdysseyUnlocks {
             "tinkered_musket", "builders_gauntlet")
 
         group("part_upgrade_kit",
+            "empty_part_upgrade_template", "empty_part_upgrade_template_replicate",
             "blade_part_upgrade_template", "hilt_part_upgrade_template",
             "handle_part_upgrade_template", "pommel_part_upgrade_template",
             "blade_part_upgrade_template_replicate", "hilt_part_upgrade_template_replicate",
@@ -143,9 +144,12 @@ object OdysseyUnlocks {
     private fun registerSimpleTable() = RecipeUnlocks.table(
         "wheat"   to listOf("tonkatsu", "french_toast"),
         "cooked_beef"      to listOf("steak_and_eggs"),
-        "amethyst_shard"   to listOf("crystal_alloy_ingot", "blank_tome", "crystal_candy",
+        "amethyst_shard"   to listOf("crystal_alloy_ingot", "blank_tome", "cauldron_codex", "crystal_candy",
             "crystalline_compost", "prismatic_name_tag"),
-        "book"             to listOf("blank_tome"),
+        "book"             to listOf("blank_tome", "cauldron_codex"),
+        "empty_part_upgrade_template" to listOf("empty_part_upgrade_template_replicate"),
+        "gold_ingot"       to listOf("empty_part_upgrade_template"),
+        "lapis_lazuli"     to listOf("empty_part_upgrade_template"),
         "netherite_ingot"  to listOf("auto_crossbow"),
         "heavy_core"       to listOf("auto_crossbow", "tinkered_musket"),
         "gunpowder"        to listOf("sulfur_powder", "gunpowder_from_sulfur", "explosive_arrow"),

@@ -1,6 +1,7 @@
 package me.shadowalzazel.mcodyssey.datagen.recipes.crafting
 
 import me.shadowalzazel.mcodyssey.Odyssey
+import me.shadowalzazel.mcodyssey.api.LootTableManager
 import me.shadowalzazel.mcodyssey.common.items.Item
 import me.shadowalzazel.mcodyssey.datagen.ChoiceManager
 import org.bukkit.Material
@@ -17,13 +18,14 @@ import org.bukkit.inventory.recipe.CraftingBookCategory
 class ItemRecipes : ChoiceManager {
 
     fun getRecipes(): List<Recipe> {
-        return listOf(
+        return listOfNotNull(
             soulSteelUpgradeTemplateRecipe(), titaniumUpgradeTemplateRecipe(), iridiumUpgradeTemplateRecipe(),
             silverIngotRecipe(), silverNuggetRecipe(), iridiumIngotRecipe(), iridiumNuggetRecipe(),
-            mithrilUpgradeTemplateRecipe(), blankTomeRecipe(), clayTotemRecipe(), clayOrbRecipe(), claySkullRecipe(), clayDowelRecipe(),
+            mithrilUpgradeTemplateRecipe(), blankTomeRecipe(), cauldronCodexRecipe(), clayTotemRecipe(), clayOrbRecipe(), claySkullRecipe(), clayDowelRecipe(),
             clayKeyRecipe(), clayRodsRecipe(), scrollRecipe(),
             imperialTrimReplicateRecipe(), voyagerTrimReplicateRecipe(), dangerTrimReplicateRecipe(), leafTrimReplicateRecipe(), ringTrimReplicateRecipe(),
-            pommelPartUpgradeTemplateRecipe(), hiltPartUpgradeTemplateRecipe(), bladePartUpgradeTemplateRecipe(), handlePartUpgradeTemplateRecipe(),
+            emptyPartUpgradeTemplateRecipe(), pommelPartUpgradeTemplateRecipe(), hiltPartUpgradeTemplateRecipe(),
+            bladePartUpgradeTemplateRecipe(), handlePartUpgradeTemplateRecipe(),
             mastercraftedToolTemplateRecipe(), crystalAlloyIngotRecipe(), crystalAlloyUpgradeTemplateRecipe(), spectreglassRecipe(),
             sulfurGunpowderRecipe(), sulfurRecipe(), crystallineCompostRecipe(), prismaticNameTagRecipe(),
             ominousEyeRecipe()
@@ -255,6 +257,28 @@ class ItemRecipes : ChoiceManager {
             setIngredient('L', Material.LAPIS_LAZULI)
         }
         return recipe
+    }
+
+    private fun cauldronCodexRecipe(): ShapelessRecipe? {
+        if (LootTableManager.getResourceLootTable("item/${Item.CAULDRON_CODEX.name}") == null) return null
+        val result = Item.CAULDRON_CODEX.newItemStack()
+        return ShapelessRecipe(NamespacedKey(Odyssey.instance, Item.CAULDRON_CODEX.name), result).apply {
+            addIngredient(RecipeChoice.exactChoice(ItemStack(Material.BOOK)))
+            addIngredient(Material.GLASS_BOTTLE)
+            addIngredient(Material.AMETHYST_SHARD)
+            category = CraftingBookCategory.MISC
+        }
+    }
+
+    private fun emptyPartUpgradeTemplateRecipe(): ShapedRecipe {
+        val result = Item.EMPTY_PART_UPGRADE_TEMPLATE.newItemStack(1)
+        return ShapedRecipe(NamespacedKey(Odyssey.instance, "empty_part_upgrade_template"), result).apply {
+            shape("GGG", "GXG", "GGG")
+            setIngredient('G', Material.GOLD_INGOT)
+            setIngredient('X', Material.LAPIS_LAZULI)
+            category = CraftingBookCategory.MISC
+            group = "part_upgrade_templates"
+        }
     }
 
     private fun bladePartUpgradeTemplateRecipe(): ShapedRecipe {

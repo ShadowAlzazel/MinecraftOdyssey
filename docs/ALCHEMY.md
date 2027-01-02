@@ -40,6 +40,14 @@ The cauldron keeps its original interaction. Set the cauldron above the recipe's
 
 A concoction keeps the selected potions' effects and visibility flags. It accounts for the source potion's native duration multiplier before applying the recipe concentration. The named blend uses 125%. Custom blends use 100%, 80%, 60%, and 40% for two through five bottles. Instant and infinite effects keep their original duration semantics.
 
+## Cauldron Codex
+
+Craft the Codex with a plain Book, an Amethyst Shard, and a Glass Bottle in any arrangement. Hold it in your main hand and right-click the air or a cauldron. For testing, use `/loot give @s loot odyssey:item/cauldron_codex`.
+
+The read-only guide reads the live cauldron recipe catalog. Its three chapters cover seven potions, three named concoctions, and four custom blend sizes. Select a result to see its heat source and ingredients. Hover over an ingredient for its exact quantity or potion requirement. Blends also show their duration multiplier.
+
+The Codex uses one 176 by 108 illustrated parchment for its index, chapter, and recipe pages. Recessed frames are drawn only for slots that contain an icon, so empty recipe spaces stay clear. The index names each chapter, and recipe pages label the heat, yield, brewing instructions and ingredient row. The resource pack's `odyssey:cauldron_codex` font places `textures/gui/alchemy/codex.png` behind the upper five rows.
+
 ## Odyssey custom effects
 
 Look in [`common.effects`](../src/main/java/me/shadowalzazel/mcodyssey/common/effects) for effect definitions, active status handling, legacy task effects, item and cloud selectors, and delivery listeners. `EffectPayload` reads and writes existing effect IDs, durations and amplifiers for both items and clouds. `EffectListeners` connects drinks, splash, arrows, and tagged clouds to those effects. `StatusEffect` and `StatusEffectManager` handle the newer definitions. `EffectsManager` keeps the legacy dispatcher and its tasks available for older callers. The Hemorrhage potion is an example in the same package.

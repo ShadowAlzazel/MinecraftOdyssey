@@ -2,11 +2,13 @@
 
 ## Weapon Part Workbench
 
-Hold an Empty Part Upgrade Template in your main hand and right-click a smithing table. Click a weapon in the lower inventory, choose a part in the middle, then choose a carried pattern on the right. The Before and After recesses preview the actual weapon and its proposed result. Click Review for larger Before and After weapon renders. Confirm spends one copy of the selected pattern and replaces the weapon in its original slot. The template is reusable.
+Hold an Empty Part Upgrade Template in your main hand and right-click a smithing table. Left-click a weapon in the lower inventory to select it. You can also right-click to pick it up, then click or drag it into the Before slot. Choose an illustrated part in the middle and a carried pattern on the right. The Before and After recesses preview the actual weapon and its proposed result. Click Review for larger Before and After weapon renders. Confirm spends one blank template and one copy of the selected pattern, then replaces the weapon in its original slot. The workbench closes when the last blank is spent.
 
-The screen reads selections from player storage without moving the items into the workbench. The review repeats the parchment skin and keeps Back and Confirm alongside the larger renders. Back restores the picker with the same selection. The plugin rechecks the table, held template, weapon, and available pattern before applying and awards the existing part-smithing advancement.
+The Before slot is a preview. A weapon placed there goes back into player storage, using its original slot when available. The review repeats the parchment skin and keeps Back and Confirm alongside the larger renders. Back restores the picker with the same selection. The plugin rechecks the table, held template, weapon, and available pattern before applying and awards the existing part-smithing advancement.
 
 [WeaponPartCatalog](../src/main/java/me/shadowalzazel/mcodyssey/common/smithing/WeaponPartCatalog.kt) limits each weapon to slots that have visual variants in the resource pack. [WeaponPartChange](../src/main/java/me/shadowalzazel/mcodyssey/common/smithing/WeaponPartChange.kt) resolves the pattern and part into a single model string. It preserves other part strings, custom model data channels, and item metadata. The workbench uses one resolved result for comparison and application.
+
+Craft one Empty Part Upgrade Template with one Lapis Lazuli in the center and eight Gold Ingots surrounding it. To clone it, put a Gold Ingot directly above an existing blank to get two. Picking up an ingredient unlocks the crafting recipe. Obtaining a blank unlocks cloning. Operators can also use `/odyssey_recipe empty_part_upgrade_template`.
 
 ## Parchment skin
 
@@ -74,6 +76,10 @@ After adding or editing weapon part PNGs in `OdysseyResourcePack`:
 
 The lower inventory is selectable within the workbench. Hovering over weapons, parts, patterns, or Apply shows their names and tooltips. Without the resource pack, the plain inventory title and tooltips provide the fallback.
 
+## Weapon part icons
+
+The Blade, Hilt, Pommel, and Handle buttons use `odyssey:ui/weapon_parts/<part>`. These GUI models use the longsword blade and hilt, a short warhammer grip, and a claymore pommel. One source pixel maps to one GUI pixel. The pommel sits toward the back of its slot. The icons appear before a weapon is selected, and the tooltip shows which parts the selected weapon supports.
+
 ## Reusing parchment buttons
 
 The workbench uses four shared item models for its action icons.
@@ -98,6 +104,6 @@ Grant the existing template with `/loot give @s loot odyssey:item/empty_part_upg
 - Check both inventory sections at two GUI scales. The outline of each recess (`BLADE`, `HILT`, `POMMEL`, `HANDLE`) should surround its item cleanly.
 - Select the `longsword` or `zweihander` and check for **Blade, Hilt, and Pommel**. Select any polearm (`halberd`, `glaive`, `warhammer`, `poleaxe`, `pike`, `double_axe`, `longaxe`) and check for **Blade, Hilt, Pommel, and Handle**.
 - Preview a style (including `Handle` on a polearm), switch patterns or weapons, and close the table. Check that no items were spent.
-- Reopen, review a pattern, and inspect the blade tip, shaft, and pommel in both oversized panels. Try Back, then reopen the review and confirm. Check that exactly one pattern is spent and the changed weapon stays in its original slot.
+- Reopen, review a pattern, and inspect the blade tip, shaft, and pommel in both oversized panels. Try Back, then reopen the review and confirm. Check that exactly one blank and one pattern are spent and the changed weapon stays in its original slot. Confirm that using the last blank closes the workbench.
 - Check that the equipped style is omitted for that part. Try another style and check the other model layers and item metadata.
 - Open the normal smithing table without holding the blank and try the original recipe (including `handle_part_upgrade_template` on a polearm).

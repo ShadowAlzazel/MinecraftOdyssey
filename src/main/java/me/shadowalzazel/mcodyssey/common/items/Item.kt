@@ -28,6 +28,7 @@ open class Item(
     @Suppress("unused")
     companion object {
         val ARCANE_BOOK = DataItem("arcane_book")
+        val CAULDRON_CODEX = DataItem("cauldron_codex")
         val ARCANE_PEN = DataItem("arcane_pen")
         val ARCANE_POINTY_HAT = DataItem("arcane_pointy_hat")
         val ARCANE_WITCH_HAT = DataItem("arcane_witch_hat")
