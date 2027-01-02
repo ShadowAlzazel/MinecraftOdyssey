@@ -55,6 +55,7 @@ open class Item(
         val SHADOW_TRIAL_KEY = DataItem("shadow_trial_key")
         val CRYSTAL_ALLOY_INGOT = DataItem("crystal_alloy_ingot")
         val SPECTREGLASS = DataItem("spectreglass")
+        val SPECTREGLASS_CHISEL = DataItem("spectreglass_chisel")
         val PRISMATIC_NAME_TAG = DataItem("prismatic_name_tag")
         val IRIDIUM_NUGGET = DataItem("iridium_nugget")
         val CINNABAR_SHARD = DataItem("cinnabar_shard")

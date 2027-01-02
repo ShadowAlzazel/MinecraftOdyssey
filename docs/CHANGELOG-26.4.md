@@ -23,6 +23,7 @@ Release candidate for Paper 26.4.1. The release includes MinecraftOdyssey, Odyss
 - Consolidated brewery recipe registration and per-slot resolution. Drinking a vial discards its bottle. Cauldron recipes match distinct ingredients and refund batches interrupted by heat or water loss. Consolidated custom effects and switched Odyssey's freezing bindings to vanilla Freezing. ODSY-15.
 - Added the craftable Cauldron Codex. Its illustrated pages show all 14 cauldron recipes, with labels for heat, yield, and ingredients.
 - Added Spectreglass made from Crystal Alloy and Ectoplasm. Wearing a full armor set makes the wearer much harder for susceptible mobs to detect. ODSY-9.
+- Added the Spectreglass Chisel. Craft it with one Spectreglass directly above a Stick. Mining leaves the broken block as a non-solid display and spends one durability in survival. Sneak-right-click the display with the chisel to clear it.
 
 ## Advancements
 

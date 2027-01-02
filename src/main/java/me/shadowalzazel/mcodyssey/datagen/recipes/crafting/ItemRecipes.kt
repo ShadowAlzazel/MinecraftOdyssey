@@ -26,7 +26,7 @@ class ItemRecipes : ChoiceManager {
             imperialTrimReplicateRecipe(), voyagerTrimReplicateRecipe(), dangerTrimReplicateRecipe(), leafTrimReplicateRecipe(), ringTrimReplicateRecipe(),
             emptyPartUpgradeTemplateRecipe(), pommelPartUpgradeTemplateRecipe(), hiltPartUpgradeTemplateRecipe(),
             bladePartUpgradeTemplateRecipe(), handlePartUpgradeTemplateRecipe(),
-            mastercraftedToolTemplateRecipe(), crystalAlloyIngotRecipe(), crystalAlloyUpgradeTemplateRecipe(), spectreglassRecipe(),
+            mastercraftedToolTemplateRecipe(), crystalAlloyIngotRecipe(), crystalAlloyUpgradeTemplateRecipe(), spectreglassRecipe(), spectreglassChiselRecipe(),
             sulfurGunpowderRecipe(), sulfurRecipe(), crystallineCompostRecipe(), prismaticNameTagRecipe(),
             ominousEyeRecipe()
         )
@@ -348,6 +348,17 @@ class ItemRecipes : ChoiceManager {
             addIngredient(Item.CRYSTAL_ALLOY_INGOT.toRecipeChoice())
             repeat(3) { addIngredient(Item.ECTOPLASM.toRecipeChoice()) }
             category = CraftingBookCategory.MISC
+        }
+    }
+
+    private fun spectreglassChiselRecipe(): ShapedRecipe? {
+        val id = Item.SPECTREGLASS_CHISEL.name
+        if (LootTableManager.getResourceLootTable("item/$id") == null) return null
+        return ShapedRecipe(NamespacedKey(Odyssey.instance, id), Item.SPECTREGLASS_CHISEL.newItemStack()).apply {
+            shape("S", "H")
+            setIngredient('S', Item.SPECTREGLASS.toRecipeChoice())
+            setIngredient('H', Material.STICK)
+            category = CraftingBookCategory.EQUIPMENT
         }
     }
 

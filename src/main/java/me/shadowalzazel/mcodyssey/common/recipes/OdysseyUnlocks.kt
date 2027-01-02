@@ -113,7 +113,7 @@ object OdysseyUnlocks {
         rule("spectreglass_gear") {
             on(DISCOVER, PICKUP, CRAFT)
             whenIdIs("spectreglass")
-            grant(*armorSet("spectreglass").toTypedArray())
+            grant(armorSet("spectreglass") + "spectreglass_chisel")
         }
 
         rule("weapon_part_patterns_and_upgrades") {

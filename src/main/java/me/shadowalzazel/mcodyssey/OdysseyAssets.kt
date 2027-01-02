@@ -14,8 +14,8 @@ object OdysseyAssets : RegistryTagManager {
     // Release step: `python tools/build_pack.py <mc version>` in OdysseyResourcePack prints the SHA-1 for HASH.
     // The link points at a commit (or release tag) so the file can never change under this hash.
     // A Dropbox link works too; the hash stays the same.
-    private const val ODYSSEY_RESOURCE_PACK_HASH = "f8f64f5c490b8ee12a319c913844d213260f2014"
-    private const val ODYSSEY_RESOURCE_PACK_LINK = "https://raw.githubusercontent.com/ShadowAlzazel/OdysseyResourcePack/2778dd85f928674eef0fa493e1ddb753e2b89101/odyssey-resource-pack-v26.4.zip"
+    private const val ODYSSEY_RESOURCE_PACK_HASH = "cf4e159d1522301355d00b18b8fc72e101dae8d0"
+    private const val ODYSSEY_RESOURCE_PACK_LINK = "https://raw.githubusercontent.com/ShadowAlzazel/OdysseyResourcePack/048eb2a8adfc58cc7e1ffa76f8d7a664c4306d62/odyssey-resource-pack-v26.4.zip"
 
     private const val VAILCRAFT_RESOURCE_PACK_HASH = "2368f44985eb5c93eb8a33a7fdaebbee9d27c448"
     private const val VAILCRAFT_RESOURCE_PACK_LINK = "https://www.dropbox.com/scl/fi/lyjdqmgpgpya84brop36z/vailcraft-resourece-pack-v26.2.zip?rlkey=qndn6b1hl2sfzyuevpgvcgrvq&st=lgx0om56&dl=1"

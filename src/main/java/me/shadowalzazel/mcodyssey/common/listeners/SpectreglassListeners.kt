@@ -28,6 +28,10 @@ import java.util.UUID
  */
 object SpectreglassListeners : Listener, DataTagManager, RegistryTagManager {
 
+    private val armorIds = setOf(
+        "spectreglass_helmet", "spectreglass_chestplate", "spectreglass_leggings", "spectreglass_boots",
+    )
+
     private const val SHATTER_RADIUS = 16.0
     private const val SHATTER_INVISIBILITY_TICKS = 20 * 5
 
@@ -45,7 +49,7 @@ object SpectreglassListeners : Listener, DataTagManager, RegistryTagManager {
 
     @EventHandler
     fun shatterHandler(event: PlayerItemBreakEvent) {
-        if (!event.brokenItem.getItemNameId().startsWith("spectreglass_")) return
+        if (event.brokenItem.getItemNameId() !in armorIds) return
         val player = event.player
 
         hidingPlayers.values.removeIf { it.untilTick <= Bukkit.getCurrentTick() }

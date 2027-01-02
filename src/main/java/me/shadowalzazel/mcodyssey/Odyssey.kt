@@ -5,6 +5,7 @@ import me.shadowalzazel.mcodyssey.common.alchemy.CauldronGuide
 import me.shadowalzazel.mcodyssey.common.alchemy.CauldronManager
 import me.shadowalzazel.mcodyssey.common.effects.EffectListeners
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeSmithTable
+import me.shadowalzazel.mcodyssey.common.items.custom.SpectreglassChisel
 import me.shadowalzazel.mcodyssey.common.smithing.WeaponPartWorkbench
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeSmithing
 import me.shadowalzazel.mcodyssey.common.enchantments.TomeTable
@@ -157,6 +158,7 @@ class Odyssey : JavaPlugin() {
             PetListener,
             InventoryListeners,
             SpectreglassListeners,
+            SpectreglassChisel,
             WorldEventsListener,
             StructureListeners,
             RecipeListeners,
